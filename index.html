@@ -271,7 +271,7 @@ details summary::-webkit-details-marker{display:none}
         <div class="bf grow"><label for="placa">Placa</label><input id="placa" type="text" autocomplete="off" autocapitalize="characters" placeholder="ABC1D23" style="text-transform:uppercase"></div>
         <button class="fbtn" id="foto-btn" type="button">Foto da ordem</button>
       </div>
-      <input id="foto-in" type="file" accept="image/*" capture="environment" hidden>
+      <input id="foto-in" type="file" accept="image/*" capture="environment" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">
       <div class="tipos" id="tipos" role="group" aria-label="Tipo de animal"></div>
       <div class="peso"><label for="pv" class="sr">Peso vivo</label><input id="pv" type="text" inputmode="decimal" autocomplete="off" placeholder="Peso vivo"><span>kg</span></div>
       <div class="bres">
@@ -1126,7 +1126,7 @@ window.addEventListener("error",e=>{const t=document.getElementById("toast");if(
     const e=x=>String(x).replace(/"/g,"&quot;").replace(/</g,"&lt;");
     $("doc-cams").innerHTML=ks.map((k,i)=>{const d=camDoc(l,k);return `<div class="dcam"><div class="t">Caminhão ${e(k)} <span style="font-weight:500;color:var(--muted)">(${m[k].cab} cab)</span></div>
       <div><label for="doc-pl-${i}">Placa${m[k].placa?"":" (não informada na pesagem)"}</label><input id="doc-pl-${i}" data-k="${e(k)}" data-f="placa" type="text" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase" placeholder="ABC1D23" value="${e(m[k].placa)}"></div>
-      <div><label>Ordem de carregamento</label><div class="dfoto" data-fk="${e(fkey(l,k))}" data-tt="Caminhão ${e(k)}${m[k].placa?" · "+e(m[k].placa):""}"></div></div>
+      <div><label>Ordem de carregamento</label><div class="dfoto" data-fk="${e(fkey(l==="Sem lote"?"":l,k))}" data-tt="Caminhão ${e(k)}${m[k].placa?" · "+e(m[k].placa):""}"></div></div>
       <div class="row2"><div><label for="doc-nf-${i}">Nº da nota fiscal</label><input id="doc-nf-${i}" data-k="${e(k)}" data-f="nf" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex.: 3645" value="${e(d.nf)}"></div>
       <div><label for="doc-gta-${i}">Nº da GTA</label><input id="doc-gta-${i}" data-k="${e(k)}" data-f="gta" type="text" autocomplete="off" placeholder="Ex.: 123456" value="${e(d.gta)}"></div></div></div>`;}).join("");
     fillDocFotos(l);
@@ -1194,7 +1194,7 @@ window.addEventListener("error",e=>{const t=document.getElementById("toast");if(
     }
     // fotos das ordens de carregamento
     const anexos=[];for(const l of ls){const key=l==="Sem lote"?"":l;const rs=regs.filter(r=>(r.lote||"")===key);const m=porCam(rs);
-      for(const k of Object.keys(m).sort((a,b)=>(+a||999)-(+b||999))){const img=await fotoGet(fkey(l,k));if(img)anexos.push({l,k,placa:m[k].placa,img});}}
+      for(const k of Object.keys(m).sort((a,b)=>(+a||999)-(+b||999))){const img=await fotoGet(fkey(l==="Sem lote"?"":l,k));if(img)anexos.push({l,k,placa:m[k].placa,img});}}
     const posAnexo=anexos.length;
     // resumo geral
     if(y>235){doc.addPage();cab();y=40;}
@@ -1280,16 +1280,17 @@ window.addEventListener("error",e=>{const t=document.getElementById("toast");if(
       const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
       let q=.7,out=c.toDataURL("image/jpeg",q);while(out.length>230000&&q>.35){q-=.1;out=c.toDataURL("image/jpeg",q);}res(out);};im.src=fr.result;};fr.readAsDataURL(file);});}
   let fotoAlvo=null;
-  function pedirFoto(l,cam){if(!l){toast("Informe a venda em Dados da venda / lote antes de tirar a foto.");return;}fotoAlvo=fkey(l,cam);$("foto-in").value="";$("foto-in").click();}
+  function pedirFoto(l,cam){fotoAlvo=fkey(l||"",cam);$("foto-in").value="";$("foto-in").click();}
   $("foto-in").addEventListener("change",async()=>{const f=$("foto-in").files&&$("foto-in").files[0];if(!f||!fotoAlvo)return;
     try{const img=await reduzir(f);await fotoPut(fotoAlvo,img);toast("Foto da ordem de carregamento salva.");}
     catch(e){toast("Não foi possível salvar a foto. Tente de novo.");}
     fotoAlvo=null;renderFotoBtn();renderDocs(true);});
-  async function renderFotoBtn(){const l=loteForm(),cam=$("cam").value||"—";const img=l?await fotoGet(fkey(l,cam)):null;
+  async function renderFotoBtn(){const l=loteForm(),cam=$("cam").value||"—";const img=await fotoGet(fkey(l||"",cam));
     const b=$("foto-btn");b.classList.toggle("ok",!!img);b.innerHTML=img?`<img src="${img}" alt="">Ordem ✓`:"Foto da ordem";
     b.setAttribute("aria-label",img?"Foto da ordem de carregamento salva. Toque para ver":"Tirar foto da ordem de carregamento");}
-  $("foto-btn").addEventListener("click",async()=>{const l=loteForm(),cam=$("cam").value||"—";const img=l?await fotoGet(fkey(l,cam)):null;
-    if(img)abrirFoto(fkey(l,cam),`Caminhão ${cam}${$("placa").value?" · "+$("placa").value.toUpperCase():""}`);else pedirFoto(l,cam);});
+  $("foto-btn").addEventListener("click",()=>{const l=loteForm()||"",cam=$("cam").value||"—",k=fkey(l,cam);
+    const img=fotoCache[k];
+    if(img)abrirFoto(k,`Caminhão ${cam}${$("placa").value?" · "+$("placa").value.toUpperCase():""}`);else pedirFoto(l,cam);});
   $("cam").addEventListener("input",()=>renderFotoBtn());
   $("lote").addEventListener("change",()=>renderFotoBtn());
   let fvKey=null;
