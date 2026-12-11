@@ -1414,7 +1414,7 @@ window.dash={
   const folha27 = () => { const m = Array(12).fill(0); FOLHA27.forEach(([d, v]) => { if (String(d).startsWith(ANO)) m[+String(d).slice(5, 7) - 1] += +v || 0; }); return m; };
   const PAD = () => ({
     cab: Array(12).fill(0), salG: 70, salSaco: 25, salPreco: 140, protG: 0, protKg: 3, seca: [5, 10], san: 8, iatfVacas: 0, iatfRs: 140, iatfMes: 11,
-    moFix: 0, usarFolha: true, sim: { vPeso: 450, vRend: 50, bMachos: 50, bPesoM: 210, bPesoF: 190, cen: 0 }, vd: [{ m: 3, q: '', p: '' }, { m: 5, q: '', p: '' }, { m: 6, q: '', p: '' }], desmama: 95, maq: 600, ben: 400, ger: 300, adm: 500, pastoPct: 10
+    moFix: 0, usarFolha: true, sim: { vPeso: 450, vRend: 50, bMachos: 50, bPesoM: 255, bPesoF: 230, cen: 0 }, vd: [{ m: 3, q: '', p: '' }, { m: 5, q: '', p: '' }, { m: 6, q: '', p: '' }], desmama: 95, maq: 600, ben: 400, ger: 300, adm: 500, pastoPct: 10
   });
   let P = PAD(); try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   let cfgDoc = null, local = true;
@@ -1424,7 +1424,7 @@ window.dash={
   const MKT = { data: '10/12/2026', b3: { 1: 399.85, 2: 403.10, 3: 403.00, 5: 399.50 }, fisSP: 395.80, boiGO: 386.00, vacaGO: 368.00,
     desmamaGOkg: 18.54, desmamaGO: 3615.38, bezerraGOkg: 15.02, bezerraGO: 3155.16, bezerroGO: 4139.32, bezMS: 3694.65 };
   const b3Mes = (m) => MKT.b3[m] || MKT.b3[m - 1] || MKT.b3[m + 1] || MKT.b3[5];
-  const simVenda = (v) => { const S = Object.assign({ vPeso: 450, vRend: 50, bMachos: 50, bPesoM: 210, bPesoF: 190, cen: 0 }, P.sim || {}); const f = 1 + (+S.cen || 0) / 100;
+  const simVenda = (v) => { const S = Object.assign({ vPeso: 450, vRend: 50, bMachos: 50, bPesoM: 255, bPesoF: 230, cen: 0 }, P.sim || {}); const f = 1 + (+S.cen || 0) / 100;
     if (v.tipo === 'vaca') { const arr = (+S.vPeso || 0) * (+S.vRend || 0) / 100 / 15; const preco = (b3Mes(v.m) - (MKT.fisSP - MKT.vacaGO)) * f; return { arr, preco, cab: arr * preco, base: 'B3 ' + MESES[v.m - 1] + ' ' + R2(b3Mes(v.m)) + ' − diferença vaca GO × boi SP ' + R2(MKT.fisSP - MKT.vacaGO) }; }
     const ajuste = b3Mes(v.m) / MKT.fisSP; const pm = (+S.bMachos || 0) / 100;
     const kgM = MKT.desmamaGOkg * ajuste * f, kgF = MKT.bezerraGOkg * ajuste * f;
@@ -1502,7 +1502,7 @@ window.dash={
         return '<tr><td>' + MESES[i] + '</td><td>' + cel(recPv[i], recRl[i]) + '</td><td>' + cel(o.tot, rl[i].tot) + '</td><td class="' + (sp < 0 ? 'pj-up' : 'pj-dn') + '">' + cel(sp, sr) + '</td><td class="' + (acP < 0 ? 'pj-up' : 'pj-dn') + '">' + cel(acP, acR) + '</td></tr>'; }).join('') +
       '<tr class="t"><td>Ano</td><td>' + R0(recAno) + '</td><td>' + R0(pvAno) + '</td><td>' + R0(recAno - pvAno) + '</td><td></td></tr></table>' +
       '<p class="rx-ref" style="margin:6px 0 0">Valores de cima = previsto; "real" = realizado (receitas do SIDAGO/planilha e despesas pagas). Os meses sem venda ficam negativos: o acumulado mostra quanto caixa a fazenda precisa ter até a venda seguinte.</p>';
-    const S = Object.assign({ vPeso: 450, vRend: 50, bMachos: 50, bPesoM: 210, bPesoF: 190, cen: 0 }, P.sim || {});
+    const S = Object.assign({ vPeso: 450, vRend: 50, bMachos: 50, bPesoM: 255, bPesoF: 230, cen: 0 }, P.sim || {});
     const sims = V.map((v) => Object.assign({ v }, simVenda(v))); const simTot = sims.reduce((a, x) => a + x.cab * x.v.q, 0);
     const si = (k, val, st) => '<input data-pjs="' + k + '" type="number" inputmode="decimal" step="' + (st || '1') + '" value="' + val + '">';
     document.getElementById('pj-sim-v').textContent = R0(simTot);
