@@ -874,6 +874,9 @@ window.dash={
 
   function desenhar(manterAbertos) {
     const k = calc();
+    window.pfGadoI = (() => { const I = G.iatf || {}; const pr = (I.resultado || {})['Prenha Normal'] || 0; const pc = (f) => { let q = 0, v = 0; Object.entries(k.v26.por).forEach(([c, o]) => { if (f(c)) { q += o.q; v += o.v; } }); return q ? v / q : 0; };
+      return { expostas: I.expostas || 0, vazias: Math.max(0, (I.expostas || 0) - pr), partos: k.partosTot || 0, matrizes: k.matrizes || 0,
+        pVaca: pc((c) => c.startsWith('F|36+')), pBez: pc((c) => c.split('|')[1] === '0-12') }; })();
     window.pfGado = { cats: k.cats.map((c) => ({ n: c.n, cab: c.cab, kgU: c.kgU, arrU: c.kgU / (+P.kgArroba || 30) })), cab: k.cab, arr: k.arr, kg: k.kg, preco: +P.preco || 0 };
     try { document.dispatchEvent(new Event('gado:calc')); } catch (e) {}
     const t = document.getElementById('rx-tiles'); if (t) t.innerHTML = tiles(k);
@@ -919,6 +922,7 @@ window.dash={
       <button type="button" class="pf-home-item" data-ir="gado" style="--pf-c:#1F3D2E"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9c0-2 1.5-3 3-3h10c1.5 0 3 1 3 3v3c0 3-2 5-4 5H8c-2 0-4-2-4-5z"/><path d="M7 6 5 3M17 6l2-3M9 17v3M15 17v3"/><circle cx="9.5" cy="11" r=".8"/><circle cx="14.5" cy="11" r=".8"/></svg></span><span class="pf-home-t">Controle de gado</span><span class="pf-home-s">Rebanho, @, IATF e partos</span></button>
       <button type="button" class="pf-home-item" data-ir="manejo" style="--pf-c:#6A994E"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20c0-6 3-10 7-12M12 8c3 1 6 4 7 12M9 20c0-4 1-7 3-9"/></svg></span><span class="pf-home-t">Manejo de pasto</span><span class="pf-home-s">Sal, proteinado e insumos por pasto</span></button>
       <button type="button" class="pf-home-item" data-ir="mapa" style="--pf-c:#2fa38a"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span class="pf-home-t">Mapa da fazenda</span><span class="pf-home-s">Pastos, áreas e plantas do INCRA</span></button>
+      <button type="button" class="pf-home-item" data-ir="projecao" style="--pf-c:#C79A2E"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-6"/><path d="M17 7h3v3"/></svg></span><span class="pf-home-t">Projeção 2027</span><span class="pf-home-s">Custo previsto × realizado por mês</span></button>
       <button type="button" class="pf-home-item" data-ir="semana" style="--pf-c:#4a8fe7"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="pf-home-t">Vencimentos da semana</span><span class="pf-home-s">Próximos 7 dias</span></button>
       <button type="button" class="pf-home-item" data-ir="boletos" style="--pf-c:#e0a526"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6v12M7 6v12M10.5 6v12M14 6v12M17 6v12M20 6v12"/></svg></span><span class="pf-home-t">Boletos</span><span class="pf-home-s">NF e boleto na pasta</span></button>
       <button type="button" class="pf-home-item" data-ir="pagar" style="--pf-c:#e0645a"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15 15h3"/></svg></span><span class="pf-home-t">Contas a pagar</span><span class="pf-home-s">Em aberto e vencidos</span></button>
@@ -1010,6 +1014,7 @@ window.dash={
     <button type="button" role="tab" data-tab="gado">Controle de gado</button>
     <button type="button" role="tab" data-tab="manejo">Manejo de pasto</button>
     <button type="button" role="tab" data-tab="mapa">Mapa da fazenda</button>
+    <button type="button" role="tab" data-tab="projecao">Projeção 2027</button>
   </div>
   </nav>
 
@@ -1139,6 +1144,7 @@ window.dash={
   const precoKg = (p) => p.peso ? p.preco / p.peso : 0;
   const R2 = (v) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function desenharIns() {
+    try { window.pfInsumos = ins.map((p) => ({ tipo: p.tipo, produto: p.produto, peso: +p.peso || 0, preco: +p.preco || 0, porUn: precoKg(p), un: unI(p) })); document.dispatchEvent(new Event('insumos:calc')); } catch (e) {}
     document.getElementById('mj-ins-n').textContent = ins.length + (ins.length === 1 ? ' produto' : ' produtos');
     const L = ins.slice().sort((a, b) => (a.tipo + a.produto).localeCompare(b.tipo + b.produto));
     document.getElementById('mj-ins-lista').innerHTML = !L.length ? '<p class="rx-ref" style="margin-top:8px">Nenhum insumo cadastrado ainda.</p>' :
@@ -1351,6 +1357,248 @@ window.dash={
     } catch (er) { respondeu = true; clearTimeout(t); usarLocal('Banco do painel indisponível; lançamentos ficam só neste aparelho.'); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(iniciar, 80)); else setTimeout(iniciar, 80);
+})();
+</script>
+
+<style>
+  .pj-tb { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .pj-tb th, .pj-tb td { padding: 6px 3px; border-bottom: 1px solid var(--color-border-line); text-align: right; vertical-align: top; }
+  .pj-tb th:first-child, .pj-tb td:first-child { text-align: left; }
+  .pj-tb small { display: block; color: var(--color-fg-muted); font-size: 10.5px; }
+  .pj-tb tr.t td { font-weight: 700; border-top: 2px solid #1F3D2E; }
+  .pj-up { color: #b3261e; } .pj-dn { color: #2e7d32; }
+  .pj-bar { height: 5px; border-radius: 3px; margin-top: 3px; background: #E8E1CF; position: relative; overflow: hidden; }
+  .pj-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #C79A2E; }
+  .pj-bar b { position: absolute; left: 0; top: 0; bottom: 0; background: #1F3D2E; opacity: .85; height: 2px; top: auto; }
+  .pj-f { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 6px 8px; align-items: center; font-size: 12.5px; }
+  .pj-f input, .pj-f select { font: 16px inherit; padding: 5px 6px; border: 1px solid #C79A2E; border-radius: 8px; background: #FFFDF6; width: 100%; box-sizing: border-box; text-align: right; }
+  .pj-f small { display: block; color: var(--color-fg-muted); font-size: 10.5px; }
+  .pj-cab { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .pj-cab label { font-size: 10.5px; color: var(--color-fg-muted); display: grid; gap: 2px; }
+  .pj-cab input { font: 16px inherit; padding: 4px; border: 1px solid #C79A2E; border-radius: 8px; background: #FFFDF6; width: 100%; box-sizing: border-box; text-align: right; }
+</style>
+<section class="pf-page" id="projecao" role="tabpanel" hidden>
+  <h2 class="gd-h">Projeção 2027 · previsto × realizado</h2>
+  <p class="rx-sub">Fazenda Formiguinha · custo do rebanho mês a mês</p>
+  <p class="pf-muted">O previsto parte do rebanho de hoje no Controle de gado. O sal mineral é projetado em kg (cabeças × dias × consumo por cabeça) e valorizado pelo preço médio do sal cadastrado no Manejo (das notas de compra); sem cadastro, usa o preço do saco das premissas. Somam-se sanidade, IATF, a folha do funcionário e as despesas fixas. O realizado sai das despesas pagas lançadas na planilha RECEITAS E DESPESAS (compra de gado fica fora, porque é investimento). O custo do pasto não é desembolso: entra só no custo total, pela regra de 10% da @ por cabeça/mês (Cepea/CNA), para mostrar o custo econômico. Altere qualquer premissa e o painel recalcula na hora.</p>
+  <div id="pj-kpi"></div>
+  <div class="cx-card open" id="pj-mes-card"><button type="button" class="cx-h"><span class="cx-t">Mês a mês<small>previsto × realizado · desembolso</small></span><b class="cx-v" id="pj-mes-v"></b><i>›</i></button><div class="cx-body" id="pj-mes"></div></div>
+  <div class="cx-card open" id="pj-res-card"><button type="button" class="cx-h"><span class="cx-t">Receitas e resultado<small>vendas de mar, mai e jun · previsto × realizado</small></span><b class="cx-v" id="pj-res-v"></b><i>›</i></button><div class="cx-body" id="pj-res"></div></div>
+  <div class="cx-card open" id="pj-sim-card"><button type="button" class="cx-h"><span class="cx-t">Mercado futuro e simulador de vendas<small>B3, Cepea e Scot · 10/12/2026</small></span><b class="cx-v" id="pj-sim-v"></b><i>›</i></button><div class="cx-body" id="pj-sim"></div></div>
+  <div class="cx-card" id="pj-lin-card"><button type="button" class="cx-h"><span class="cx-t">Por grupo de custo<small>ano 2027 · previsto × realizado</small></span><b class="cx-v" id="pj-lin-v"></b><i>›</i></button><div class="cx-body" id="pj-lin"></div></div>
+  <div class="cx-card" id="pj-prem-card"><button type="button" class="cx-h"><span class="cx-t">Premissas da projeção<small>toque para ajustar</small></span><b class="cx-v">editar</b><i>›</i></button><div class="cx-body" id="pj-prem"></div></div>
+  <div class="cx-card" id="pj-ref-card"><button type="button" class="cx-h"><span class="cx-t">Referência de mercado · Goiás<small>custo médio na cria</small></span><b class="cx-v" id="pj-ref-v"></b><i>›</i></button><div class="cx-body" id="pj-ref"></div></div>
+  <p class="mj-st" id="pj-st"></p>
+</section>
+<script>
+(() => {
+  const ANO = '2027';
+  const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const R0 = (v) => 'R$ ' + Math.round(v || 0).toLocaleString('pt-BR');
+  const R2 = (v) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const n0 = (v) => Math.round(v || 0).toLocaleString('pt-BR');
+  const dd = (id) => { try { if (typeof RAW !== 'undefined' && Array.isArray(RAW[id])) return RAW[id]; } catch (e) {} try { return (window.dash.data(id) || {}).data || []; } catch (e) { return []; } };
+  const KEY = 'proj27|formiguinha';
+  // linhas de custo: id, nome, contas do plano que formam o realizado
+  const LIN = [
+    ['sup', 'Sal mineral e suplementação', ['Rações e suplementos']],
+    ['san', 'Sanidade e reprodução (IATF)', ['Medicamentos e materiais de uso geral', 'Vacinas', 'Carrapaticidas']],
+    ['mo', 'Mão de obra e encargos', null, '3.1.3'],
+    ['maq', 'Máquinas e combustível', null, '3.1.4'],
+    ['ben', 'Cercas e benfeitorias', null, '3.1.5'],
+    ['ger', 'Gerais de produção', null, '3.1.6'],
+    ['adm', 'Administrativas', null, '3.2.2']
+  ];
+  const linDe = (r) => { if (r.conta === 'Aquisição de gado') return null; for (const l of LIN) { if (l[2] && l[2].includes(r.conta)) return l[0]; if (l[3] && String(r.grupo || '').startsWith(l[3])) return l[0]; } return String(r.grupo || '').startsWith('3.1.2') ? 'san' : null; };
+  const FOLHA27 = /*FOLHA27*/[]/*FIM*/;
+  const folha27 = () => { const m = Array(12).fill(0); FOLHA27.forEach(([d, v]) => { if (String(d).startsWith(ANO)) m[+String(d).slice(5, 7) - 1] += +v || 0; }); return m; };
+  const PAD = () => ({
+    cab: Array(12).fill(0), salG: 70, salSaco: 25, salPreco: 140, protG: 0, protKg: 3, seca: [5, 10], san: 8, iatfVacas: 0, iatfRs: 140, iatfMes: 11,
+    moFix: 0, usarFolha: true, sim: { vPeso: 450, vRend: 50, bMachos: 50, bPesoM: 210, bPesoF: 190, cen: 0 }, vd: [{ m: 3, q: '', p: '' }, { m: 5, q: '', p: '' }, { m: 6, q: '', p: '' }], desmama: 95, maq: 600, ben: 400, ger: 300, adm: 500, pastoPct: 10
+  });
+  let P = PAD(); try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  let cfgDoc = null, local = true;
+  const G = () => window.pfGado || { cab: 0, preco: 0 };
+  const GI = () => window.pfGadoI || {};
+  // mercado em 10/12/2026 (B3 fechamento, Cepea, Scot Consultoria)
+  const MKT = { data: '10/12/2026', b3: { 1: 399.85, 2: 403.10, 3: 403.00, 5: 399.50 }, fisSP: 395.80, boiGO: 386.00, vacaGO: 368.00,
+    desmamaGOkg: 18.54, desmamaGO: 3615.38, bezerraGOkg: 15.02, bezerraGO: 3155.16, bezerroGO: 4139.32, bezMS: 3694.65 };
+  const b3Mes = (m) => MKT.b3[m] || MKT.b3[m - 1] || MKT.b3[m + 1] || MKT.b3[5];
+  const simVenda = (v) => { const S = Object.assign({ vPeso: 450, vRend: 50, bMachos: 50, bPesoM: 210, bPesoF: 190, cen: 0 }, P.sim || {}); const f = 1 + (+S.cen || 0) / 100;
+    if (v.tipo === 'vaca') { const arr = (+S.vPeso || 0) * (+S.vRend || 0) / 100 / 15; const preco = (b3Mes(v.m) - (MKT.fisSP - MKT.vacaGO)) * f; return { arr, preco, cab: arr * preco, base: 'B3 ' + MESES[v.m - 1] + ' ' + R2(b3Mes(v.m)) + ' − diferença vaca GO × boi SP ' + R2(MKT.fisSP - MKT.vacaGO) }; }
+    const ajuste = b3Mes(v.m) / MKT.fisSP; const pm = (+S.bMachos || 0) / 100;
+    const kgM = MKT.desmamaGOkg * ajuste * f, kgF = MKT.bezerraGOkg * ajuste * f;
+    const cab = pm * (+S.bPesoM || 0) * kgM + (1 - pm) * (+S.bPesoF || 0) * kgF; const kgMed = pm * (+S.bPesoM || 0) + (1 - pm) * (+S.bPesoF || 0);
+    return { arr: kgMed / 30, preco: cab / (kgMed / 30 || 1), cab, kgM, kgF, base: 'desmama GO ' + R2(MKT.desmamaGOkg) + '/kg e bezerra GO ' + R2(MKT.bezerraGOkg) + '/kg × B3 ' + MESES[v.m - 1] + '/físico (' + (ajuste >= 1 ? '+' : '') + ((ajuste - 1) * 100).toFixed(1).replace('.', ',') + '%)' }; };
+  const VD = [['Vacas vazias da IATF de dezembro (engordadas)', 'vaca'], ['Bezerros e bezerras Angus', 'bez'], ['Vacas vazias após a desmama', 'vaca']];
+  const vend = () => VD.map((d, j) => { const o = (P.vd || [])[j] || {}; const pPad = d[1] === 'vaca' ? GI().pVaca : GI().pBez;
+    const qPad = j === 0 ? GI().vazias : j === 1 ? Math.round((GI().partos || 0) * (+P.desmama || 0) / 100) : 0;
+    const q = o.q === '' || o.q == null ? qPad : +o.q, pr = o.p === '' || o.p == null ? pPad : +o.p;
+    return { nome: d[0], tipo: d[1], m: +o.m || [3, 5, 6][j], q: q || 0, p: pr || 0, qPad, pPad, v: (q || 0) * (pr || 0) }; });
+  const cabMes = (i) => { if (+P.cab[i]) return +P.cab[i]; let c = G().cab || 0; vend().forEach((v) => { if (v.tipo === 'vaca' && v.m - 1 < i) c -= v.q; }); return Math.max(0, c); };
+  const DIAS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const salRsKg = () => { const L = (window.pfInsumos || []).filter((p) => /sal mineral/i.test(p.tipo) && p.porUn > 0 && /kg/i.test(p.un));
+    if (L.length) { const v = L.reduce((s, p) => s + p.porUn, 0) / L.length; return { v, fonte: 'média de ' + L.length + ' sal(is) mineral(is) cadastrado(s) no Manejo' }; }
+    return { v: (+P.salPreco || 0) / (+P.salSaco || 25), fonte: 'premissa: saco de ' + n0(P.salSaco) + ' kg a ' + R2(+P.salPreco) }; };
+  const seca = (i) => i + 1 >= P.seca[0] && i + 1 <= P.seca[1];
+
+  function previsto() {
+    const fol = folha27(); const temFolha = P.usarFolha && fol.some((v) => v > 0);
+    const vacas = +P.iatfVacas || ((window.pfGadoI || {}).expostas) || 0;
+    return MESES.map((_, i) => { const c = cabMes(i); const o = {
+      salKg: c * DIAS[i] * (+P.salG || 0) / 1000, protKg: seca(i) ? c * DIAS[i] * (+P.protG || 0) / 1000 : 0,
+      san: c * +P.san + (i + 1 === +P.iatfMes ? vacas * +P.iatfRs : 0),
+      mo: temFolha ? fol[i] : +P.moFix, maq: +P.maq, ben: +P.ben, ger: +P.ger, adm: +P.adm };
+      o.sup = o.salKg * salRsKg().v + o.protKg * (+P.protKg || 0);
+      o.tot = LIN.reduce((s, l) => s + (o[l[0]] || 0), 0); o.cab = c; o.pasto = c * (+P.pastoPct / 100) * (G().preco || 0); return o; });
+  }
+  function realizado() {
+    const m = MESES.map(() => { const o = { tot: 0, n: 0 }; LIN.forEach((l) => { o[l[0]] = 0; }); return o; });
+    dd('fc_real').forEach((r) => { const mes = String(r.mes || ''); if (!mes.startsWith(ANO)) return; const l = linDe(r); if (!l) return; const o = m[+mes.slice(5, 7) - 1]; o[l] += +r.valor || 0; o.tot += +r.valor || 0; o.n++; });
+    return m;
+  }
+
+  function desenhar() {
+    const pv = previsto(), rl = realizado();
+    const hojeMes = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); })();
+    const fechado = (i) => (ANO + '-' + String(i + 1).padStart(2, '0')) < hojeMes || rl[i].n > 0;
+    const pvAno = pv.reduce((s, o) => s + o.tot, 0), pastoAno = pv.reduce((s, o) => s + o.pasto, 0);
+    const salAno = pv.reduce((s, o) => s + o.salKg, 0);
+    const cabMed = pv.reduce((s, o) => s + o.cab, 0) / 12 || 1;
+    const idx = MESES.map((_, i) => i).filter(fechado);
+    const pvAte = idx.reduce((s, i) => s + pv[i].tot, 0), rlAte = idx.reduce((s, i) => s + rl[i].tot, 0);
+    const cabAte = idx.reduce((s, i) => s + pv[i].cab, 0) || 1;
+    const dif = rlAte - pvAte;
+    const V = vend(); const recPv = MESES.map((_, i) => V.filter((v) => v.m - 1 === i).reduce((s2, v) => s2 + v.v, 0));
+    const recRl = MESES.map(() => 0); dd('receitas').forEach((r) => { const m = String(r.mes || r.data || ''); if (m.startsWith(ANO)) recRl[+m.slice(5, 7) - 1] += +r.valor || 0; });
+    const recAno = recPv.reduce((a, b) => a + b, 0), recRlAno = idx.reduce((a, i) => a + recRl[i], 0);
+    document.getElementById('pj-kpi').innerHTML = '<div class="gd-res" style="margin-top:0">' +
+      '<div><span>Receita prevista 2027</span><b>' + R0(recAno) + '</b><small>' + V.map((v) => MESES[v.m - 1]).filter((m, i, a) => a.indexOf(m) === i).join(', ') + ' · ' + n0(V.reduce((a, v) => a + v.q, 0)) + ' cab.</small></div>' +
+      '<div><span>Resultado previsto</span><b class="' + (recAno - pvAno < 0 ? 'pj-up' : 'pj-dn') + '">' + R0(recAno - pvAno) + '</b><small>receita − desembolso · com pasto: ' + R0(recAno - pvAno - pastoAno) + '</small></div>' +
+      '<div><span>Previsto 2027 · desembolso</span><b>' + R0(pvAno) + '</b><small>' + R2(pvAno / cabMed / 12) + ' por cab./mês · ' + n0(cabMed) + ' cab. em média</small></div>' +
+      '<div><span>Custo total previsto (com pasto)</span><b>' + R0(pvAno + pastoAno) + '</b><small>' + R2((pvAno + pastoAno) / cabMed / 12) + ' por cab./mês</small></div>' +
+      '<div><span>Sal mineral previsto 2027</span><b>' + n0(salAno) + ' kg</b><small>' + n0(salAno / (+P.salSaco || 25)) + ' sacos de ' + n0(P.salSaco) + ' kg · ' + R2(salRsKg().v) + '/kg · ' + R0(salAno * salRsKg().v) + '</small></div>' +
+      '<div><span>Realizado até agora</span><b>' + (idx.length ? R0(rlAte) : '—') + '</b><small>' + (idx.length ? idx.length + ' ' + (idx.length > 1 ? 'meses' : 'mês') + ' · ' + R2(rlAte / cabAte) + ' por cab./mês' : 'começa a contar em janeiro/2027') + '</small></div>' +
+      '<div><span>Diferença no período</span><b class="' + (idx.length ? (dif > 0 ? 'pj-up' : 'pj-dn') : '') + '">' + (idx.length ? (dif > 0 ? '+' : '') + R0(dif) : '—') + '</b><small>' + (idx.length ? (pvAte ? (dif > 0 ? '+' : '') + n0(dif / pvAte * 100) + '% sobre o previsto' : '') : 'realizado − previsto') + '</small></div></div>';
+    const mx = Math.max(1, ...pv.map((o) => o.tot), ...rl.map((o) => o.tot));
+    document.getElementById('pj-mes-v').textContent = R0(pvAno);
+    document.getElementById('pj-mes').innerHTML = '<table class="pj-tb"><tr><th>Mês</th><th>Cab.</th><th>Previsto</th><th>Realizado</th><th>Dif.</th></tr>' +
+      pv.map((o, i) => { const r = rl[i], f = fechado(i), d = r.tot - o.tot;
+        return '<tr><td>' + MESES[i] + (seca(i) ? ' <small>seca</small>' : '') + '<div class="pj-bar"><i style="width:' + (o.tot / mx * 100) + '%"></i>' + (f ? '<b style="width:' + (r.tot / mx * 100) + '%"></b>' : '') + '</div></td><td>' + n0(o.cab) + '<small>' + n0(o.salKg / (+P.salSaco || 25)) + ' sc sal</small></td>' +
+          '<td>' + R0(o.tot) + '<small>' + R2(o.tot / (o.cab || 1)) + '/cab.</small></td>' +
+          '<td>' + (f ? R0(r.tot) + '<small>' + R2(r.tot / (o.cab || 1)) + '/cab.</small>' : '<small>—</small>') + '</td>' +
+          '<td>' + (f ? '<span class="' + (d > 0 ? 'pj-up' : 'pj-dn') + '">' + (d > 0 ? '+' : '') + R0(d) + '</span>' : '') + '</td></tr>'; }).join('') +
+      '<tr class="t"><td>Ano</td><td>' + n0(cabMed) + '</td><td>' + R0(pvAno) + '<small>' + R2(pvAno / cabMed / 12) + '/cab./mês</small></td><td>' + (idx.length ? R0(rlAte) : '—') + '</td><td>' + (idx.length ? '<span class="' + (dif > 0 ? 'pj-up' : 'pj-dn') + '">' + (dif > 0 ? '+' : '') + R0(dif) + '</span>' : '') + '</td></tr></table>' +
+      '<p class="rx-ref" style="margin:6px 0 0">Barra dourada = previsto · linha verde = realizado. Vermelho = gastou mais que o previsto; verde = gastou menos. A diferença do ano compara só os meses já fechados ou com lançamento.</p>' +
+      '<p class="rx-ref" style="margin:4px 0 0">Custo do pasto (não desembolsado, ' + n0(P.pastoPct) + '% da @ de ' + R2(G().preco) + '): ' + R0(pastoAno) + ' no ano → custo total ' + R0(pvAno + pastoAno) + '.</p>';
+    let acP = 0, acR = 0;
+    document.getElementById('pj-res-v').textContent = R0(recAno);
+    document.getElementById('pj-res').innerHTML = '<table class="pj-tb"><tr><th>Venda prevista</th><th>Cab.</th><th>R$/cab.</th><th>Total</th></tr>' +
+      V.map((v) => '<tr><td>' + MESES[v.m - 1] + ' · ' + v.nome + '</td><td>' + n0(v.q) + '</td><td>' + R0(v.p) + '</td><td>' + R0(v.v) + '</td></tr>').join('') +
+      '<tr class="t"><td>Receita prevista</td><td>' + n0(V.reduce((a, v) => a + v.q, 0)) + '</td><td></td><td>' + R0(recAno) + '</td></tr></table>' +
+      '<h4 style="margin:12px 0 4px;font-size:13px">Caixa mês a mês</h4><table class="pj-tb"><tr><th>Mês</th><th>Receita</th><th>Custo</th><th>Saldo</th><th>Acumulado</th></tr>' +
+      pv.map((o, i) => { const f = fechado(i); acP += recPv[i] - o.tot; acR += recRl[i] - rl[i].tot; const sp = recPv[i] - o.tot, sr = recRl[i] - rl[i].tot;
+        const cel = (p2, r2) => R0(p2) + (f ? '<small>real ' + R0(r2) + '</small>' : '');
+        return '<tr><td>' + MESES[i] + '</td><td>' + cel(recPv[i], recRl[i]) + '</td><td>' + cel(o.tot, rl[i].tot) + '</td><td class="' + (sp < 0 ? 'pj-up' : 'pj-dn') + '">' + cel(sp, sr) + '</td><td class="' + (acP < 0 ? 'pj-up' : 'pj-dn') + '">' + cel(acP, acR) + '</td></tr>'; }).join('') +
+      '<tr class="t"><td>Ano</td><td>' + R0(recAno) + '</td><td>' + R0(pvAno) + '</td><td>' + R0(recAno - pvAno) + '</td><td></td></tr></table>' +
+      '<p class="rx-ref" style="margin:6px 0 0">Valores de cima = previsto; "real" = realizado (receitas do SIDAGO/planilha e despesas pagas). Os meses sem venda ficam negativos: o acumulado mostra quanto caixa a fazenda precisa ter até a venda seguinte.</p>';
+    const S = Object.assign({ vPeso: 450, vRend: 50, bMachos: 50, bPesoM: 210, bPesoF: 190, cen: 0 }, P.sim || {});
+    const sims = V.map((v) => Object.assign({ v }, simVenda(v))); const simTot = sims.reduce((a, x) => a + x.cab * x.v.q, 0);
+    const si = (k, val, st) => '<input data-pjs="' + k + '" type="number" inputmode="decimal" step="' + (st || '1') + '" value="' + val + '">';
+    document.getElementById('pj-sim-v').textContent = R0(simTot);
+    document.getElementById('pj-sim').innerHTML = '<h4 style="margin:0 0 4px;font-size:13px">Mercado hoje (' + MKT.data + ')</h4><table class="pj-tb"><tr><th>Referência</th><th>Preço</th></tr>' +
+      '<tr><td>Boi gordo B3 · janeiro/27</td><td>' + R2(MKT.b3[1]) + '/@</td></tr><tr><td>Boi gordo B3 · fevereiro/27</td><td>' + R2(MKT.b3[2]) + '/@</td></tr><tr><td>Boi gordo B3 · março/27</td><td>' + R2(MKT.b3[3]) + '/@</td></tr><tr><td>Boi gordo B3 · maio/27</td><td>' + R2(MKT.b3[5]) + '/@</td></tr>' +
+      '<tr><td>Boi gordo físico SP (Cepea, 09/12)</td><td>' + R2(MKT.fisSP) + '/@</td></tr><tr><td>Boi gordo GO à vista (Scot)</td><td>' + R2(MKT.boiGO) + '/@</td></tr><tr><td>Vaca gorda GO à vista (Scot)</td><td>' + R2(MKT.vacaGO) + '/@</td></tr>' +
+      '<tr><td>Desmama macho GO · 8 m, 195 kg</td><td>' + R0(MKT.desmamaGO) + '<small>' + R2(MKT.desmamaGOkg) + '/kg</small></td></tr><tr><td>Bezerra GO · 12 m, 210 kg</td><td>' + R0(MKT.bezerraGO) + '<small>' + R2(MKT.bezerraGOkg) + '/kg</small></td></tr>' +
+      '<tr><td>Bezerro GO · 12 m, 240 kg</td><td>' + R0(MKT.bezerroGO) + '</td></tr><tr><td>Bezerro Cepea MS</td><td>' + R0(MKT.bezMS) + '</td></tr></table>' +
+      '<p class="rx-ref" style="margin:4px 0 0">B3 não tem contrato de junho; para junho o simulador usa maio. Bezerro não tem bolsa: o preço futuro é o de hoje em Goiás corrigido pela curva do boi gordo até o mês da venda.</p>' +
+      '<h4 style="margin:12px 0 4px;font-size:13px">Premissas do simulador</h4><div class="pj-f">' +
+      '<span>Peso da vaca vazia na venda<small>kg vivo</small></span>' + si('vPeso', S.vPeso, '5') + '<span>Rendimento de carcaça · vaca<small>%</small></span>' + si('vRend', S.vRend, '0.5') +
+      '<span>Bezerros machos no lote<small>% (o resto são bezerras)</small></span>' + si('bMachos', S.bMachos, '1') +
+      '<span>Peso do bezerro na venda<small>kg vivo (Angus desmamado)</small></span>' + si('bPesoM', S.bPesoM, '5') + '<span>Peso da bezerra na venda<small>kg vivo</small></span>' + si('bPesoF', S.bPesoF, '5') +
+      '<span>Cenário de preço<small>% sobre o mercado (ex.: −5 ou +5)</small></span>' + si('cen', S.cen, '1') + '</div>' +
+      '<h4 style="margin:12px 0 4px;font-size:13px">Simulação das vendas de 2027</h4><table class="pj-tb"><tr><th>Venda</th><th>Cab.</th><th>@/cab.</th><th>R$/@</th><th>R$/cab.</th><th>Total</th></tr>' +
+      sims.map((x, j) => '<tr><td>' + MESES[x.v.m - 1] + ' · ' + x.v.nome + '<small>' + x.base + '</small>' + (Math.round(x.cab) !== Math.round(x.v.p) ? '<button type="button" class="gd-bt" data-pjuse="' + j + '" style="margin:4px 0 0;font-size:11px;padding:3px 8px">usar na projeção</button>' : '<small class="pj-dn">em uso na projeção</small>') + '</td><td>' + n0(x.v.q) + '</td><td>' + x.arr.toFixed(1).replace('.', ',') + '</td><td>' + R2(x.preco) + '</td><td>' + R0(x.cab) + '</td><td>' + R0(x.cab * x.v.q) + '</td></tr>').join('') +
+      '<tr class="t"><td>Total simulado</td><td>' + n0(V.reduce((a, v) => a + v.q, 0)) + '</td><td></td><td></td><td></td><td>' + R0(simTot) + '</td></tr></table>' +
+      '<p class="rx-ref" style="margin:6px 0 0">Vaca: @ de carcaça (peso vivo × rendimento ÷ 15) × preço da vaca gorda em GO projetado pela B3 do mês. Bezerros: @ de 30 kg vivo. Previsto na projeção: ' + R0(recAno) + ' · simulado: ' + R0(simTot) + ' (' + (simTot >= recAno ? '+' : '') + R0(simTot - recAno) + '). "Usar na projeção" troca o R$/cab. da venda pelo simulado.</p>';
+    const pl = {}, rlA = {}; LIN.forEach((l) => { pl[l[0]] = pv.reduce((s, o) => s + o[l[0]], 0); rlA[l[0]] = idx.reduce((s, i) => s + rl[i][l[0]], 0); });
+    const plAte = {}; LIN.forEach((l) => { plAte[l[0]] = idx.reduce((s, i) => s + pv[i][l[0]], 0); });
+    document.getElementById('pj-lin-v').textContent = R0(pvAno);
+    document.getElementById('pj-lin').innerHTML = '<table class="pj-tb"><tr><th>Grupo</th><th>Previsto ano</th><th>Prev. até hoje</th><th>Realizado</th></tr>' +
+      LIN.map((l) => { const d = rlA[l[0]] - plAte[l[0]]; return '<tr><td>' + l[1] + '<small>' + R2(pl[l[0]] / cabMed / 12) + '/cab./mês · ' + n0(pl[l[0]] / (pvAno || 1) * 100) + '%</small></td><td>' + R0(pl[l[0]]) + '</td><td>' + (idx.length ? R0(plAte[l[0]]) : '—') + '</td><td>' + (idx.length ? R0(rlA[l[0]]) + '<small class="' + (d > 0 ? 'pj-up' : 'pj-dn') + '">' + (d > 0 ? '+' : '') + R0(d) + '</small>' : '—') + '</td></tr>'; }).join('') +
+      '<tr><td>Pasto (não desembolsado)<small>' + R2(pastoAno / cabMed / 12) + '/cab./mês</small></td><td>' + R0(pastoAno) + '</td><td></td><td></td></tr>' +
+      '<tr class="t"><td>Custo total</td><td>' + R0(pvAno + pastoAno) + '</td><td>' + (idx.length ? R0(pvAte) : '—') + '</td><td>' + (idx.length ? R0(rlAte) : '—') + '</td></tr></table>';
+    // premissas
+    const fol = folha27(); const temFolha = fol.some((v) => v > 0);
+    const inp = (k, v, st) => '<input data-pj="' + k + '" type="number" inputmode="decimal" step="' + (st || '1') + '" value="' + v + '">';
+    const mesSel = (k, v) => '<select data-pj="' + k + '">' + MESES.map((m, i) => '<option value="' + (i + 1) + '"' + (+v === i + 1 ? ' selected' : '') + '>' + m + '</option>').join('') + '</select>';
+    document.getElementById('pj-prem').innerHTML =
+      '<h4 style="margin:0 0 6px;font-size:13px">Rebanho por mês</h4><p class="rx-ref" style="margin:0 0 6px">Em branco = rebanho de hoje (' + n0(G().cab) + ' cab.) menos as vacas das vendas previstas. Digite um número para trocar o de algum mês.</p>' +
+      '<div class="pj-cab">' + MESES.map((m, i) => '<label>' + m + '<input data-pjc="' + i + '" type="number" inputmode="numeric" min="0" placeholder="' + n0(cabMes(i)) + '" value="' + (+P.cab[i] || '') + '"></label>').join('') + '</div>' +
+      '<h4 style="margin:12px 0 6px;font-size:13px">Vendas previstas</h4><p class="rx-ref" style="margin:0 0 6px">Em branco = sugestão do painel: vazias da última IATF (' + n0(GI().vazias) + '), bezerros = partos previstos (' + n0(GI().partos) + ') × % de desmama, preços médios de 2026 por categoria. As vacas vendidas saem do rebanho no mês seguinte.</p>' +
+      V.map((v, j) => '<div class="pj-f" style="margin-bottom:8px"><span><b>' + v.nome + '</b></span><select data-pjv="' + j + '|m">' + MESES.map((m, i) => '<option value="' + (i + 1) + '"' + (v.m === i + 1 ? ' selected' : '') + '>' + m + '</option>').join('') + '</select>' +
+        '<span>Cabeças</span><input data-pjv="' + j + '|q" type="number" inputmode="numeric" min="0" placeholder="' + n0(v.qPad) + '" value="' + ((P.vd[j] || {}).q ?? '') + '">' +
+        '<span>R$ por cabeça</span><input data-pjv="' + j + '|p" type="number" inputmode="decimal" min="0" step="10" placeholder="' + Math.round(v.pPad) + '" value="' + ((P.vd[j] || {}).p ?? '') + '"></div>').join('') +
+      '<div class="pj-f"><span>% de desmama<small>para a sugestão de bezerros</small></span>' + inp('desmama', P.desmama, '1') + '</div>' +
+      '<h4 style="margin:12px 0 6px;font-size:13px">Custos por cabeça</h4><div class="pj-f">' +
+      '<span>Consumo de sal mineral<small>g por cabeça por dia (Embrapa: 50 a 80 g)</small></span>' + inp('salG', P.salG, '5') +
+      '<span>Preço do sal por kg<small>' + salRsKg().fonte + '</small></span><b style="text-align:right">' + R2(salRsKg().v) + '</b>' +
+      '<span>Saco de sal · kg<small>usado se não houver sal cadastrado no Manejo</small></span>' + inp('salSaco', P.salSaco, '1') +
+      '<span>Saco de sal · R$<small>usado se não houver sal cadastrado no Manejo</small></span>' + inp('salPreco', P.salPreco, '1') +
+      '<span>Proteinado/resíduo na seca<small>g por cabeça por dia · 0 = não usa</small></span>' + inp('protG', P.protG, '50') +
+      '<span>Proteinado/resíduo · R$/kg</span>' + inp('protKg', P.protKg, '0.1') +
+      '<span>Seca começa em</span>' + mesSel('seca0', P.seca[0]) + '<span>Seca termina em</span>' + mesSel('seca1', P.seca[1]) +
+      '<span>Sanidade<small>R$ por cab./mês (vacinas, vermífugo, carrapaticida)</small></span>' + inp('san', P.san, '0.5') +
+      '<span>IATF · vacas<small>em branco = expostas da última estação</small></span>' + inp('iatfVacas', P.iatfVacas || '') +
+      '<span>IATF · R$ por vaca<small>protocolo + sêmen</small></span>' + inp('iatfRs', P.iatfRs, '5') +
+      '<span>IATF · mês</span>' + mesSel('iatfMes', P.iatfMes) + '</div>' +
+      '<h4 style="margin:12px 0 6px;font-size:13px">Custos fixos por mês</h4><div class="pj-f">' +
+      (temFolha ? '<span>Mão de obra<small>usar a folha prevista de 2027 do painel · 1 funcionário (' + R0(fol.reduce((s, v) => s + v, 0)) + ' no ano)</small></span><select data-pj="usarFolha"><option value="1"' + (P.usarFolha ? ' selected' : '') + '>Folha</option><option value="0"' + (!P.usarFolha ? ' selected' : '') + '>Valor fixo</option></select>' : '') +
+      '<span>Mão de obra fixa<small>R$/mês com encargos' + (temFolha ? ', se não usar a folha' : '') + '</small></span>' + inp('moFix', P.moFix, '50') +
+      '<span>Máquinas e combustível</span>' + inp('maq', P.maq, '50') + '<span>Cercas e benfeitorias</span>' + inp('ben', P.ben, '50') +
+      '<span>Gerais de produção</span>' + inp('ger', P.ger, '50') + '<span>Administrativas<small>energia, impostos, assessoria</small></span>' + inp('adm', P.adm, '50') +
+      '<span>Custo do pasto<small>% da @ por cab./mês (não desembolsado)</small></span>' + inp('pastoPct', P.pastoPct, '0.5') + '</div>' +
+      '<p class="rx-ref" style="margin:8px 0 0">Os valores iniciais são uma base para começar. Troque pelos seus números; o preço da @ vem das premissas do Controle de gado.</p>';
+    // referência
+    document.getElementById('pj-ref-v').textContent = R2(pvAno / cabMed / 12) + '/cab.';
+    document.getElementById('pj-ref').innerHTML = '<table class="pj-tb"><tr><th>Referência</th><th>R$/cab./mês</th></tr>' +
+      '<tr><td>Sua projeção 2027 · desembolso</td><td>' + R2(pvAno / cabMed / 12) + '</td></tr>' +
+      '<tr><td>Sua projeção 2027 · com pasto</td><td>' + R2((pvAno + pastoAno) / cabMed / 12) + '</td></tr>' +
+      '<tr><td>Faixa de mercado · vaca de cria a pasto<small>custo operacional, inclui pasto (AgroDecisão, nov/2026)</small></td><td>100 a 250</td></tr>' +
+      '<tr><td>Exemplo de fazenda de cria com 200 vacas<small>pasto 37,50 + sal 12,60 + sanidade 10 + mão de obra 40 + reprodução 7,50</small></td><td>107,60</td></tr></table>' +
+      '<p class="rx-ref" style="margin:6px 0 0">Na cria, o número que mais pesa é o custo por bezerro desmamado: custo anual da vaca ÷ taxa de desmama. Com R$ 1.291 por vaca/ano, sai R$ 1.519 a 85% de desmama e R$ 2.152 a 60%. O bezerro em Goiás estava em R$ 3.400 a R$ 3.570/cab. em 2026 (Cepea/Scot). No Campo Futuro (CNA) de Goiás, a suplementação foi o maior item do COE da cria, seguida da mão de obra.</p>';
+  }
+
+  function salvar() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} if (cfgDoc && !local) { try { cfgDoc.set(P); } catch (e) {} } }
+  document.addEventListener('change', (e) => {
+    const sk = e.target.getAttribute && e.target.getAttribute('data-pjs');
+    if (sk) { P.sim = Object.assign({}, P.sim || {}); P.sim[sk] = parseFloat(String(e.target.value).replace(',', '.')) || 0; salvar(); desenhar(); return; }
+    const vj = e.target.getAttribute && e.target.getAttribute('data-pjv');
+    if (vj) { const [j, f] = vj.split('|'); P.vd = (P.vd || []).map((o) => Object.assign({}, o)); P.vd[+j] = P.vd[+j] || {}; P.vd[+j][f] = e.target.value === '' ? '' : parseFloat(String(e.target.value).replace(',', '.')) || 0; salvar(); desenhar(); return; }
+    const c = e.target.getAttribute && e.target.getAttribute('data-pjc');
+    const k = e.target.getAttribute && e.target.getAttribute('data-pj');
+    if (c == null && !k) return;
+    const v = parseFloat(String(e.target.value).replace(',', '.')) || 0;
+    if (c != null) { P.cab = P.cab.slice(); P.cab[+c] = v; }
+    else if (k === 'seca0') P.seca = [v, P.seca[1]]; else if (k === 'seca1') P.seca = [P.seca[0], v];
+    else if (k === 'usarFolha') P.usarFolha = e.target.value === '1'; else P[k] = v;
+    salvar(); desenhar(); });
+  document.addEventListener('click', (e) => { const u = e.target.closest('[data-pjuse]'); if (u) { const j = +u.getAttribute('data-pjuse'); const v = vend()[j]; const x = simVenda(v); P.vd = (P.vd || []).map((o) => Object.assign({}, o)); P.vd[j] = Object.assign({ m: v.m }, P.vd[j] || {}, { p: Math.round(x.cab) }); salvar(); desenhar(); return; }
+    const h = e.target.closest('#projecao .cx-h'); if (h) h.parentElement.classList.toggle('open'); });
+  document.addEventListener('gado:calc', () => { try { desenhar(); } catch (e) {} });
+  document.addEventListener('insumos:calc', () => { try { desenhar(); } catch (e) {} });
+  const st = document.getElementById('pj-st');
+  (async () => {
+    try { desenhar(); } catch (e) {}
+    try {
+      const db = window.claude && window.claude.use ? await window.claude.use('db') : null;
+      if (!db) { st.textContent = 'Premissas salvas neste aparelho.'; return; }
+      local = false; cfgDoc = db.doc('config/projecao2027');
+      cfgDoc.onSnapshot((s) => { if (s.exists) { P = Object.assign(PAD(), s.data()); try { desenhar(); } catch (e) {} } }, () => {});
+      st.textContent = 'Premissas salvas no painel.';
+    } catch (e) { st.textContent = 'Premissas salvas neste aparelho.'; }
+    setTimeout(() => { try { desenhar(); } catch (e) {} }, 1500);
+  })();
 })();
 </script>
   <!-- VENCIMENTOS DA SEMANA -->
