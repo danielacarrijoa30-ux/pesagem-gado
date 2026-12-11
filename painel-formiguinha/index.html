@@ -1,4 +1,16 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>#filtro-pessoa,#filtro-uf{display:none!important}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head>
+<meta name="painel-versao" content="20261211142639">
+<script>
+(function(){
+  var V='20261211142639';
+  function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
+  window.addEventListener('pageshow',function(){ checar(); });
+  setInterval(checar, 300000);
+  document.addEventListener('DOMContentLoaded',function(){ var d=V; var el=document.createElement('div'); el.style.cssText='text-align:center;font-size:10.5px;color:#8a8170;margin:14px 0 18px'; el.textContent='Versão de '+d.slice(6,8)+'/'+d.slice(4,6)+'/'+d.slice(0,4)+' '+d.slice(8,10)+':'+d.slice(10,12)+' · atualiza sozinho ao abrir'; document.body.appendChild(el); });
+})();
+</script>
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>#filtro-pessoa,#filtro-uf{display:none!important}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Painel Financeiro · Fazenda Formiguinha</title>
 <style>
 :root{--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
