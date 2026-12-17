@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261211142639">
+<meta name="painel-versao" content="20261217130459">
 <script>
 (function(){
-  var V='20261211142639';
+  var V='20261217130459';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -642,6 +642,15 @@ window.dash={
   .mp-tg { font: 600 12px inherit; background: #fff; border: 1px solid #C79A2E; color: #8a6610; border-radius: 14px; padding: 3px 10px; cursor: pointer; }
   .mp-tg[aria-pressed="true"] { background: #C79A2E; color: #fff; }
   .mp-info { font-size: 12.5px; margin: 6px 2px 0; min-height: 18px; }
+  .mp-svg.sat .pa { fill-opacity: .3; stroke: #fff; stroke-width: 1.6; }
+  .mp-svg.sat .pa.on { fill-opacity: .55; stroke: #FFD45C; stroke-width: 3.5; }
+  .mp-svg.sat.sel .pa:not(.on) { opacity: 1; fill-opacity: 0; }
+  .mp-svg.sat .lim { stroke: #FFD45C; stroke-width: 2.4; }
+  .mp-svg.sat text { fill: #fff; stroke: rgba(0,0,0,.75); stroke-width: 3px; }
+  .mp-svg.sat .arz { fill: none; stroke: #FFD45C; }
+  .mp-vis { display: inline-flex; gap: 0; border: 1px solid #C79A2E; border-radius: 14px; overflow: hidden; }
+  .mp-vis button { font: 600 12px inherit; background: #fff; color: #8a6610; border: 0; padding: 3px 10px; cursor: pointer; }
+  .mp-vis button[aria-pressed="true"] { background: #C79A2E; color: #fff; }
   .mp-img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--color-border-line); display: block; }
 </style>
 <script>
@@ -663,6 +672,20 @@ window.dash={
   const pt = (p) => [pad + (p[0] - minX) * k * sx, pad + (maxY - p[1]) * sx];
   const path = (pts) => 'M' + pts.map((p) => pt(p).map((v) => v.toFixed(1)).join(',')).join('L') + 'Z';
   const cen = (pts) => { let a = 0, x = 0, y = 0; const q = pts.map(pt); for (let i = 0; i < q.length - 1; i++) { const f = q[i][0] * q[i + 1][1] - q[i + 1][0] * q[i][1]; a += f; x += (q[i][0] + q[i + 1][0]) * f; y += (q[i][1] + q[i + 1][1]) * f; } a /= 2; return a ? [x / (6 * a), y / (6 * a)] : q[0]; };
+  // satélite (Esri World Imagery): blocos de 256 px posicionados no mesmo desenho
+  let SAT = true, SAT_OK = null; try { SAT = localStorage.getItem('mp|vis') !== 'desenho'; } catch (e) {}
+  const Z = 17, n2z = Math.pow(2, Z);
+  const tX = (lon) => (lon + 180) / 360 * n2z, tY = (lat) => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n2z; };
+  const lonOf = (x) => x / n2z * 360 - 180, latOf = (y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n2z))) * 180 / Math.PI;
+  const marg = 1.2 * pad / sx;
+  const TX0 = Math.floor(tX(minX - marg / k)), TX1 = Math.floor(tX(maxX + marg / k)), TY0 = Math.floor(tY(maxY + marg)), TY1 = Math.floor(tY(minY - marg));
+  const TILE = (x, y) => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + Z + '/' + y + '/' + x;
+  function tiles() { let s = ''; for (let x = TX0; x <= TX1; x++) for (let y = TY0; y <= TY1; y++) { const a = pt([lonOf(x), latOf(y)]), b = pt([lonOf(x + 1), latOf(y + 1)]); s += '<image href="' + TILE(x, y) + '" x="' + a[0].toFixed(2) + '" y="' + a[1].toFixed(2) + '" width="' + (b[0] - a[0] + .6).toFixed(2) + '" height="' + (b[1] - a[1] + .6).toFixed(2) + '" preserveAspectRatio="none"/>'; } return s; }
+  (() => { const im = new Image(); im.onload = () => { SAT_OK = true; redraw(); }; im.onerror = () => { SAT_OK = false; redraw(); }; im.src = TILE(TX0, TY0); })();
+  const usaSat = () => SAT && SAT_OK === true;
+  const visBt = () => '<span class="mp-vis" role="group" aria-label="Visão do mapa"><button type="button" data-vis="sat" aria-pressed="' + SAT + '">Satélite</button><button type="button" data-vis="desenho" aria-pressed="' + !SAT + '">Desenho</button></span>';
+  const satNota = () => SAT && SAT_OK === false ? '<p class="mp-info">A imagem de satélite não carrega nesta janela. Ela aparece pelo link do painel (GitHub).</p>' : '';
+  function redraw() { try { mini(); pagina(); mjMapa(); const sel = document.querySelector('#mj-form select[name=pasto]'); if (sel && sel.value) window.pfMapaSel(sel.value); } catch (er) { console.error('mapa', er); } }
   window.pfMapaPastos = pastos.map((p) => nome(p.nome));
   const haPasto = pastos.reduce((s, p) => s + p.ha, 0);
   window.pfMapa = { haTotal: M.plantas.reduce((s, p) => s + p.ha, 0), haPasto, pastos: pastos.length };
@@ -679,20 +702,22 @@ window.dash={
   }
   function svg(id, comArroz) {
     const D = distribuir();
-    let s = '<svg class="mp-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Mapa da Fazenda Formiguinha com os pastos"><defs><pattern id="mp-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#C79A2E" stroke-width="1.6" opacity=".55"/></pattern></defs>';
-    s += '<path d="' + path(lim.pts) + '" fill="#E4DCC3"/>';
+    const st = usaSat();
+    let s = '<svg class="mp-svg' + (st ? ' sat' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Mapa da Fazenda Formiguinha com os pastos"><defs><clipPath id="mp-clip-' + id + '"><rect width="' + W + '" height="' + H + '" rx="8"/></clipPath><pattern id="mp-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#C79A2E" stroke-width="1.6" opacity=".55"/></pattern></defs>';
+    if (st) s += '<g clip-path="url(#mp-clip-' + id + ')">' + tiles() + '</g>'; else s += '<path d="' + path(lim.pts) + '" fill="#E4DCC3"/>';
     pastos.forEach((p, i) => { s += '<path class="pa" data-mp="' + id + '" data-i="' + i + '" d="' + path(p.pts) + '" fill="' + CORES[i % CORES.length] + '" fill-opacity=".85"/>'; });
     if (comArroz) arroz.forEach((p) => { s += '<path class="arz" d="' + path(p.pts) + '"/>'; });
     s += '<path class="lim" d="' + path(lim.pts) + '"/>';
     pastos.forEach((p, i) => { const c = cen(p.pts); s += '<text x="' + c[0].toFixed(0) + '" y="' + c[1].toFixed(0) + '" text-anchor="middle">' + nome(p.nome) + '</text><text class="ha" x="' + c[0].toFixed(0) + '" y="' + (c[1] + 12).toFixed(0) + '" text-anchor="middle">' + n1(p.ha) + ' ha' + (D ? ' · ' + D[i].cab + ' cab.' : '') + '</text>' + (D ? '<text class="ha" x="' + c[0].toFixed(0) + '" y="' + (c[1] + 24).toFixed(0) + '" text-anchor="middle">' + Math.round(D[i].arr).toLocaleString('pt-BR') + ' @</text>' : ''); });
-    const nb = pt([maxX, maxY]); s += '<text x="' + (W - 22) + '" y="26" text-anchor="middle">N</text><path d="M' + (W - 22) + ',30 l-5,12 l5,-4 l5,4z" fill="#1F3D2E"/>';
+    const nb = pt([maxX, maxY]); s += '<text x="' + (W - 22) + '" y="26" text-anchor="middle">N</text><path d="M' + (W - 22) + ',30 l-5,12 l5,-4 l5,4z" fill="' + (st ? '#fff' : '#1F3D2E') + '"/>';
+    if (st) s += '<text x="' + (W - 6) + '" y="' + (H - 6) + '" text-anchor="end" style="font-size:8px;font-weight:400">Imagem: Esri, Maxar</text>';
     return s + '</svg>';
   }
   const leg = () => '<div class="mp-leg">' + pastos.map((p, i) => '<span><i style="background:' + CORES[i % CORES.length] + '"></i>' + nome(p.nome) + ' ' + n1(p.ha) + ' ha</span>').join('') + '<span><i style="background:#E4DCC3;border:2px solid #1F3D2E"></i>Limite ' + n1(lim.ha) + ' ha</span></div>';
 
   function mini() {
     const el = document.getElementById('rx-mapa'); if (!el) return;
-    el.innerHTML = '<div class="mp-wrap">' + svg('rx', false) + '</div>' + leg() + '<p class="mp-info" id="rx-mp-info">Toque num pasto para ver cabeças e arrobas (rebanho distribuído pela área). Mapa completo e plantas do INCRA no menu Mapa da fazenda.</p>';
+    el.innerHTML = '<div style="display:flex;justify-content:flex-end;margin-top:8px">' + visBt() + '</div><div class="mp-wrap" style="margin-top:6px">' + svg('rx', false) + '</div>' + satNota() + leg() + '<p class="mp-info" id="rx-mp-info">Toque num pasto para ver cabeças e arrobas (rebanho distribuído pela área). Mapa completo e plantas do INCRA no menu Mapa da fazenda.</p>';
   }
   let ARZ = true;
   function pagina() {
@@ -705,14 +730,14 @@ window.dash={
     const gp = D ? '<div class="cx-card open" id="mp-gado"><button type="button" class="cx-h"><span class="cx-t">Gado e arrobas por pasto<small>rebanho distribuído pela área de cada pasto</small></span><b class="cx-v">' + Math.round(window.pfGado.arr).toLocaleString('pt-BR') + ' @</b><i>›</i></button><div class="cx-body"><table class="rx-tb"><tr><th>Pasto</th><th>Cab.</th><th>@</th><th>UA/ha</th></tr>' +
       D.map((d) => '<tr><td>' + nome(d.p.nome) + '<div class="rx-ref">' + n1(d.p.ha) + ' ha · ' + n1(d.arr / d.p.ha) + ' @/ha · ' + Object.entries(d.por).map(([c, q]) => c.replace(/ m$/, 'm') + ' ' + q).join(', ') + '</div></td><td>' + d.cab + '</td><td>' + Math.round(d.arr).toLocaleString('pt-BR') + '</td><td>' + n2(d.kg / 450 / d.p.ha) + '</td></tr>').join('') +
       '<tr class="t"><td>Total</td><td>' + window.pfGado.cab + '</td><td>' + Math.round(window.pfGado.arr).toLocaleString('pt-BR') + '</td><td>' + n2(window.pfGado.kg / 450 / haPasto) + '</td></tr></table><p class="rx-ref">Cada categoria do rebanho foi dividida entre os pastos na proporção da área (ha) de cada um. Arrobas pelas premissas de peso do Controle de gado (kg de peso vivo ÷ kg por @); UA = 450 kg. Quando o manejo indicar onde cada lote está, a distribuição pode seguir os lançamentos.</p></div></div>' : '';
-    el.innerHTML = '<div class="pf-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Pastos e limite</h3><button type="button" class="mp-tg" id="mp-arz" aria-pressed="' + ARZ + '">Arroz</button></div><div class="mp-wrap">' + svg('pg', ARZ) + '</div>' + leg() + '<p class="mp-info" id="pg-mp-info">Toque num pasto para ver área, cabeças e arrobas.</p></div>' + gp +
+    el.innerHTML = '<div class="pf-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Pastos e limite</h3><span style="display:flex;gap:6px;flex-wrap:wrap">' + visBt() + '<button type="button" class="mp-tg" id="mp-arz" aria-pressed="' + ARZ + '">Arroz</button></span></div><div class="mp-wrap">' + svg('pg', ARZ) + '</div>' + satNota() + leg() + '<p class="mp-info" id="pg-mp-info">Toque num pasto para ver área, cabeças e arrobas.</p></div>' + gp +
       '<div class="gd-res"><div><span>Área total (INCRA)</span><b>' + n2(window.pfMapa.haTotal) + ' ha</b><small>G-01 + G-02 · matrícula 372</small></div><div><span>Pastos (KML)</span><b>' + n1(haPasto) + ' ha</b><small>' + pastos.length + ' pastos · ' + n1(haPasto / window.pfMapa.haTotal * 100) + '% da área</small></div></div>' +
       '<div class="cx-card open" id="mp-pastos"><button type="button" class="cx-h"><span class="cx-t">Pastos<small>áreas medidas no KML</small></span><b class="cx-v">' + n1(haPasto) + ' ha</b><i>›</i></button><div class="cx-body">' + tb + '</div></div>' + plantas +
       '<div class="cx-card" id="mp-doc"><button type="button" class="cx-h"><span class="cx-t">Dados do imóvel<small>plantas certificadas no SIGEF</small></span><b class="cx-v">INCRA</b><i>›</i></button><div class="cx-body"><table class="rx-tb">' +
       [['Código INCRA/SNCR', M.incra], ['Matrícula', '372 · ' + M.cartorio], ['Município', M.municipio], ['Proprietário na planta', M.proprietario], ['Certificação', M.certificacao], ['Responsável técnico', M.rt]].map(([a, b]) => '<tr><td>' + a + '</td><td style="white-space:normal">' + b + '</td></tr>').join('') + '</table></div></div>';
   }
   const infoTxt = (i) => { const P = pastos[i], D = distribuir(), d = D ? D[i] : null; return '<b>' + nome(P.nome) + '</b>: ' + n2(P.ha) + ' ha' + (d ? ' · ' + d.cab + ' cab. · ' + Math.round(d.arr).toLocaleString('pt-BR') + ' @ · ' + n2(d.kg / 450 / P.ha) + ' UA/ha · ' + n1(d.arr / P.ha) + ' @/ha' : ''); };
-  function mjMapa() { const el = document.getElementById('mj-mapa'); if (!el) return; el.innerHTML = '<div class="mp-wrap">' + svg('mj', false) + '</div><p class="mp-info" id="mj-mp-info">Escolha o pasto no formulário ou toque nele no mapa.</p>'; }
+  function mjMapa() { const el = document.getElementById('mj-mapa'); if (!el) return; el.innerHTML = '<div style="display:flex;justify-content:flex-end">' + visBt() + '</div><div class="mp-wrap" style="margin-top:6px">' + svg('mj', false) + '</div>' + satNota() + '<p class="mp-info" id="mj-mp-info">Escolha o pasto no formulário ou toque nele no mapa.</p>'; }
   window.pfMapaSel = (n) => { const i = pastos.findIndex((p) => nome(p.nome) === n); document.querySelectorAll('.mp-svg .pa[data-mp="mj"]').forEach((x) => x.classList.toggle('on', +x.dataset.i === i)); const sv = document.querySelector('#mj-mapa .mp-svg'); if (sv) sv.classList.toggle('sel', i >= 0); const on = document.querySelector('#mj-mapa .pa.on'); if (on) on.parentNode.insertBefore(on, document.querySelector('#mj-mapa .lim')); const inf = document.getElementById('mj-mp-info'); if (inf) inf.innerHTML = i >= 0 ? infoTxt(i) : (n ? '<b>' + n + '</b>: fora do mapa dos pastos' : 'Escolha o pasto no formulário ou toque nele no mapa.'); };
   document.addEventListener('click', (e) => {
     const p = e.target.closest('.mp-svg .pa');
@@ -720,6 +745,7 @@ window.dash={
     if (p) { const i = +p.dataset.i, P = pastos[i], id = p.dataset.mp; document.querySelectorAll('.mp-svg .pa[data-mp="' + id + '"]').forEach((x) => x.classList.toggle('on', x === p));
       const inf = document.getElementById(id + '-mp-info'); if (inf) inf.innerHTML = infoTxt(i); return; }
     if (e.target.id === 'mp-arz') { ARZ = !ARZ; pagina(); return; }
+    const vb = e.target.closest('[data-vis]'); if (vb) { SAT = vb.dataset.vis === 'sat'; try { localStorage.setItem('mp|vis', SAT ? 'sat' : 'desenho'); } catch (er) {} redraw(); return; }
     const h = e.target.closest('#mp-det .cx-h'); if (h) h.parentElement.classList.toggle('open');
   });
   document.addEventListener('gado:calc', () => { try { mini(); pagina(); mjMapa(); const sel = document.querySelector('#mj-form select[name=pasto]'); if (sel && sel.value) window.pfMapaSel(sel.value); } catch (er) { console.error('mapa', er); } });
