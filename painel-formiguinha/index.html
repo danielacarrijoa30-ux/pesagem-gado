@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261221071513">
+<meta name="painel-versao" content="20261221072757">
 <script>
 (function(){
-  var V='20261221071513';
+  var V='20261221072757';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1309,6 +1309,7 @@ window.dash={
   <div class="pf-seg" role="group" aria-label="Seção do manejo" id="mj-seg" style="display:flex;gap:6px;margin:4px 0 10px">
     <button type="button" class="mj-tab gd-bt" data-sec="pasto" style="margin:0;background:#1F3D2E;color:#fff">Pastos e insumos</button>
     <button type="button" class="mj-tab gd-bt" data-sec="trat" style="margin:0">Tratamento por animal</button>
+    <button type="button" class="mj-tab gd-bt" data-sec="rel" style="margin:0">Relatório</button>
   </div>
   <div id="mj-sec-trat" hidden>
     <div class="pf-card">
@@ -1328,6 +1329,34 @@ window.dash={
       <datalist id="tr-animais"></datalist>
     </div>
     <div id="tr-det"></div>
+  </div>
+  <div id="mj-sec-rel" hidden>
+    <style>
+      #mj-sec-rel .rl-f { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      #mj-sec-rel .rl-f label { font-size:11.5px; color:var(--color-fg-muted); display:grid; gap:3px; min-width:0; }
+      #mj-sec-rel .rl-f select, #mj-sec-rel .rl-f input { font:16px inherit; padding:7px 8px; border:1px solid #C79A2E; border-radius:8px; background:#FFFDF6; color:var(--color-fg); width:100%; box-sizing:border-box; min-width:0; }
+      #mj-sec-rel .rl-bts { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 0; }
+      #mj-sec-rel .rl-bts button { flex:1 1 140px; font:700 13.5px inherit; border-radius:10px; padding:10px 12px; cursor:pointer; border:1px solid #1F3D2E; background:#fff; color:#1F3D2E; }
+      #mj-sec-rel .rl-bts button.pri { background:#1F3D2E; color:#fff; }
+      #mj-sec-rel .rl-head { background:#1F3D2E; color:#fff; border-radius:12px; padding:10px 12px; margin:12px 0 8px; }
+      #mj-sec-rel .rl-head b { font-size:15px; } #mj-sec-rel .rl-head small { display:block; color:#E8D29A; font-size:12px; margin-top:2px; }
+      #mj-sec-rel .rl-est { font-size:10px; font-weight:700; background:#FFF6DF; color:#8a6610; border:1px solid #E8D29A; border-radius:6px; padding:0 5px; margin-left:4px; }
+      #mj-sec-rel table td, #mj-sec-rel table th { overflow-wrap:anywhere; }
+    </style>
+    <div class="pf-card">
+      <h3 style="margin-top:0">Relatório do manejo</h3>
+      <div class="rl-f">
+        <label>Período<select id="rl-per">
+          <option value="mes">Este mês</option><option value="mesant">Mês passado</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="ano">Este ano</option><option value="tudo">Desde o 1º lançamento</option><option value="pers">Escolher datas</option>
+        </select></label>
+        <label>Pasto<select id="rl-pasto"><option value="">Todos os pastos</option></select></label>
+        <label id="rl-ini-l" hidden>De<input type="date" id="rl-ini"></label>
+        <label id="rl-fim-l" hidden>Até<input type="date" id="rl-fim"></label>
+      </div>
+      <div class="rl-bts"><button type="button" class="pri" id="rl-copiar">Copiar para o WhatsApp</button><button type="button" id="rl-imprimir">Imprimir / salvar PDF</button></div>
+      <p class="mj-st" id="rl-st"></p>
+    </div>
+    <div id="rl-res"></div>
   </div>
   <div id="mj-sec-pasto">
   <div class="cx-card" id="mj-insumos-card"><button type="button" class="cx-h" id="mj-ins-h"><span class="cx-t">Relação de insumos e preços<small>sal, proteinado, resíduo, medicamentos… · das notas fiscais de compra</small></span><b class="cx-v" id="mj-ins-n">0</b><i>›</i></button><div class="cx-body">
@@ -1428,6 +1457,7 @@ window.dash={
   }
 
   function desenhar() {
+    try { desenharRel(); } catch (e) {}
     const R = rows.slice().sort((a, b) => (b.data + b.criado).localeCompare(a.data + a.criado));
     // consumo: para cada lançamento, até o próximo do mesmo pasto+insumo
     const asc = rows.slice().sort((a, b) => a.data.localeCompare(b.data));
@@ -1518,7 +1548,94 @@ window.dash={
     const c = custoTrat({ dose, un: tf.un.value }, p);
     el.textContent = ('Preço: ' + R2(p.preco) + ' por ' + n1(p.peso).replace(',0', '') + ' ' + unI(p) + ' (' + R2(precoKg(p)) + '/' + unI(p) + ')' + (c != null && dose ? ' · ' + R2(c) + ' por animal' + (n > 1 ? ' · ' + n + ' animais = ' + R2(c * n) : '') : (c == null && dose ? ' · unidade da dose diferente da embalagem' : '')));
   }
+  // ---------- Relatório do manejo ----------
+  let relTexto = '', relHtml = '';
+  function relPeriodo() {
+    const per = document.getElementById('rl-per').value, h = hoje(), d = new Date(h + 'T12:00');
+    const iso = (x) => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+    const menos = (n) => { const x = new Date(d); x.setDate(x.getDate() - n); return iso(x); };
+    document.getElementById('rl-ini-l').hidden = document.getElementById('rl-fim-l').hidden = per !== 'pers';
+    if (per === 'mes') return [h.slice(0, 8) + '01', h, 'Mês de ' + d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })];
+    if (per === 'mesant') { const a = new Date(d.getFullYear(), d.getMonth() - 1, 1), b = new Date(d.getFullYear(), d.getMonth(), 0); return [iso(a), iso(b), 'Mês de ' + a.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })]; }
+    if (per === '30') return [menos(29), h, 'Últimos 30 dias'];
+    if (per === '90') return [menos(89), h, 'Últimos 90 dias'];
+    if (per === 'ano') return [h.slice(0, 4) + '-01-01', h, 'Ano de ' + h.slice(0, 4)];
+    if (per === 'tudo') { const p = rows.concat(trs).map((r) => r.data).filter(Boolean).sort()[0] || h; return [p, h, 'Desde o 1º lançamento']; }
+    const i = document.getElementById('rl-ini').value || h.slice(0, 8) + '01', f = document.getElementById('rl-fim').value || h;
+    return [i, f, 'Período escolhido'];
+  }
+  function relCusto(r) {
+    if (r.valor) return { v: r.valor, est: false };
+    const ps = ins.filter((p) => p.tipo === r.insumo && precoKg(p) > 0);
+    if (!ps.length) return { v: 0, est: false, sem: true };
+    return { v: r.kg * ps.reduce((s, p) => s + precoKg(p), 0) / ps.length, est: true };
+  }
+  function desenharRel() {
+    const out = document.getElementById('rl-res'); if (!out) return;
+    const selP = document.getElementById('rl-pasto'), atualP = selP.value;
+    const todosP = [...new Set(rows.map((r) => r.pasto))].sort((a, b) => a.localeCompare(b));
+    selP.innerHTML = '<option value="">Todos os pastos</option>' + todosP.map((p) => '<option>' + esc(p) + '</option>').join(''); selP.value = todosP.includes(atualP) ? atualP : '';
+    const [ini, fim, nomePer] = relPeriodo(), pasto = selP.value;
+    const ndias = Math.max(1, dias(ini, fim) + 1);
+    const asc = rows.slice().sort((a, b) => a.data.localeCompare(b.data));
+    const cons = {}; asc.forEach((r, i) => { const prox = asc.slice(i + 1).find((x) => x.pasto === r.pasto && x.insumo === r.insumo); if (prox && r.cab > 0) { const dd = dias(r.data, prox.data); if (dd > 0) cons[r.id] = r.kg / r.cab / dd * 1000; } });
+    const F = asc.filter((r) => r.data >= ini && r.data <= fim && (!pasto || r.pasto === pasto));
+    const T = trs.filter((t) => t.data >= ini && t.data <= fim).sort((a, b) => a.data.localeCompare(b.data));
+    const titulo = 'Relatório do manejo · Fazenda Formiguinha', sub = nomePer + ' · ' + fd(ini) + ' a ' + fd(fim) + (pasto ? ' · pasto ' + pasto : ' · todos os pastos');
+    if (!F.length && !T.length) { out.innerHTML = '<div class="rl-head"><b>' + titulo + '</b><small>' + esc(sub) + '</small></div><div class="pf-card"><p style="margin:0">Nenhum lançamento de pasto ou tratamento neste período.</p></div>'; relTexto = titulo + '\n' + sub + '\nNenhum lançamento no período.'; relHtml = out.innerHTML; return; }
+    let kg = 0, custo = 0, temEst = false, semPreco = 0;
+    const pp = {}, pi = {};
+    F.forEach((r) => { const c = relCusto(r); kg += r.kg; custo += c.v; if (c.est) temEst = true; if (c.sem) semPreco++;
+      const a = pp[r.pasto] = pp[r.pasto] || { kg: 0, v: 0, n: 0, cab: 0, ult: '', g: [], ins: {} }; a.kg += r.kg; a.v += c.v; a.n++; a.cab = Math.max(a.cab, r.cab || 0); if (r.data >= a.ult) a.ult = r.data; if (cons[r.id]) a.g.push(cons[r.id]); a.ins[r.insumo] = (a.ins[r.insumo] || 0) + r.kg;
+      const b = pi[r.insumo] = pi[r.insumo] || { kg: 0, v: 0, n: 0, g: [] }; b.kg += r.kg; b.v += c.v; b.n++; if (cons[r.id]) b.g.push(cons[r.id]); });
+    const cab = Object.values(pp).reduce((s, a) => s + a.cab, 0);
+    const tCusto = T.reduce((s, t) => s + (t.custo || 0), 0), tAnim = T.reduce((s, t) => s + (t.animais || []).length, 0);
+    const media = (v) => v.length ? v.reduce((s, x) => s + x, 0) / v.length : null;
+    const E = (b) => b ? '<span class="rl-est">estimado</span>' : '';
+    let h = '<div class="rl-head"><b>' + titulo + '</b><small>' + esc(sub) + ' · ' + ndias + ' dias</small></div>';
+    h += '<div class="gd-res"><div><span>Insumos fornecidos</span><b>' + n0(kg) + ' kg</b><small>' + F.length + ' lançamentos</small></div>' +
+      '<div><span>Custo dos insumos</span><b>' + R0(custo) + '</b><small>' + (temEst ? 'parte estimada pelos preços cadastrados' : 'valores lançados') + '</small></div>' +
+      '<div><span>Cabeças nos pastos</span><b>' + n0(cab) + ' cab.</b><small>' + Object.keys(pp).length + ' pastos com fornecimento</small></div>' +
+      '<div><span>Custo por cabeça</span><b>' + (cab ? R2(custo / cab) : '–') + '</b><small>' + (cab ? R2(custo / cab / ndias * 30) + ' por mês' : 'sem cabeças lançadas') + '</small></div>' +
+      '<div><span>Tratamentos</span><b>' + T.length + '</b><small>' + n0(tAnim) + ' aplicações por animal</small></div>' +
+      '<div><span>Custo dos tratamentos</span><b>' + R0(tCusto) + '</b><small>pelos preços cadastrados</small></div></div>';
+    if (semPreco) h += '<p class="rx-aviso">' + semPreco + (semPreco === 1 ? ' lançamento está' : ' lançamentos estão') + ' sem valor e sem preço cadastrado do insumo; ficaram fora do custo.</p>';
+    if (F.length) {
+      h += '<h4 style="margin:14px 0 4px;font-size:13px">Por pasto</h4><table class="rx-tb"><tr><th>Pasto</th><th>kg</th><th>R$</th><th>g/cab./dia</th></tr>' +
+        Object.entries(pp).sort((a, b) => b[1].kg - a[1].kg).map(([p, a]) => { const g = media(a.g); return '<tr><td>' + esc(p) + '<div class="rx-ref">' + n0(a.cab) + ' cab. · ' + a.n + ' lanç. · último ' + fd(a.ult) + '<br>' + Object.entries(a.ins).map(([i, q]) => esc(i) + ' ' + n1(q) + ' kg').join(' · ') + '</div></td><td>' + n1(a.kg) + '</td><td>' + R0(a.v) + '</td><td>' + (g == null ? '–' : n0(g)) + '</td></tr>'; }).join('') +
+        '<tr class="t"><td>Total</td><td>' + n1(kg) + '</td><td>' + R0(custo) + '</td><td></td></tr></table>';
+      h += '<h4 style="margin:14px 0 4px;font-size:13px">Por insumo</h4><table class="rx-tb"><tr><th>Insumo</th><th>kg</th><th>R$</th><th>g/cab./dia</th></tr>' +
+        Object.entries(pi).sort((a, b) => b[1].kg - a[1].kg).map(([i, b]) => { const g = media(b.g); return '<tr><td>' + esc(i) + '<div class="rx-ref">' + b.n + ' lanç.</div></td><td>' + n1(b.kg) + '</td><td>' + R0(b.v) + '</td><td>' + (g == null ? '–' : n0(g)) + '</td></tr>'; }).join('') + '</table>' +
+        '<p class="rx-ref">g/cab./dia: média dos intervalos entre fornecimentos do mesmo insumo no mesmo pasto.</p>';
+    }
+    if (T.length) {
+      h += '<h4 style="margin:14px 0 4px;font-size:13px">Tratamentos por animal</h4><table class="rx-tb"><tr><th>Data · animais</th><th>Produto</th><th>R$</th></tr>' +
+        T.map((t) => '<tr><td>' + fd(t.data) + '<div class="rx-ref">' + esc((t.animais || []).join(', ')) + '</div></td><td>' + esc(t.produtoNome || '') + '<div class="rx-ref">' + esc(t.motivo || '') + ' · ' + n3(t.dose) + ' ' + esc(t.un || '') + '/animal</div></td><td>' + (t.custo != null ? R0(t.custo) : '–') + '</td></tr>').join('') + '</table>';
+    }
+    if (F.length) {
+      h += '<h4 style="margin:14px 0 4px;font-size:13px">Lançamentos do período</h4><table class="rx-tb"><tr><th>Data · pasto</th><th>Insumo</th><th>kg</th></tr>' +
+        F.slice().reverse().map((r) => { const c = relCusto(r); return '<tr><td>' + fd(r.data) + ' · ' + esc(r.pasto) + '<div class="rx-ref">' + n0(r.cab) + ' cab.' + (r.lote ? ' · ' + esc(r.lote) : '') + (r.quem ? ' · ' + esc(r.quem) : '') + (r.obs ? ' · ' + esc(r.obs) : '') + '</div></td><td>' + esc(r.insumo) + '<div class="rx-ref">' + (c.v ? R0(c.v) + E(c.est) : 'sem valor') + '</div></td><td>' + n3(r.kg) + '</td></tr>'; }).join('') + '</table>';
+    }
+    out.innerHTML = h; relHtml = h;
+    // texto para o WhatsApp
+    const L = ['*' + titulo + '*', sub + ' (' + ndias + ' dias)', '',
+      '• Insumos: ' + n0(kg) + ' kg · ' + R0(custo) + (temEst ? ' (parte estimada)' : '') + ' · ' + F.length + ' lançamentos',
+      '• Cabeças nos pastos: ' + n0(cab) + (cab ? ' · custo ' + R2(custo / cab) + '/cab. (' + R2(custo / cab / ndias * 30) + '/mês)' : ''),
+      '• Tratamentos: ' + T.length + ' (' + n0(tAnim) + ' aplicações) · ' + R0(tCusto)];
+    if (F.length) { L.push('', '*Por pasto*'); Object.entries(pp).sort((a, b) => b[1].kg - a[1].kg).forEach(([p, a]) => { const g = media(a.g); L.push('• ' + p + ': ' + n1(a.kg) + ' kg · ' + R0(a.v) + ' · ' + n0(a.cab) + ' cab.' + (g == null ? '' : ' · ' + n0(g) + ' g/cab./dia')); });
+      L.push('', '*Por insumo*'); Object.entries(pi).sort((a, b) => b[1].kg - a[1].kg).forEach(([i, b]) => L.push('• ' + i + ': ' + n1(b.kg) + ' kg · ' + R0(b.v))); }
+    if (T.length) { L.push('', '*Tratamentos*'); T.forEach((t) => L.push('• ' + fd(t.data) + ' · ' + (t.produtoNome || '') + ' · ' + (t.motivo || '') + ' · animais ' + (t.animais || []).join(', '))); }
+    relTexto = L.join('\n');
+  }
+  ['rl-per', 'rl-pasto', 'rl-ini', 'rl-fim'].forEach((id) => document.getElementById(id).addEventListener('change', () => { try { desenharRel(); } catch (e) { console.error(e); } }));
+  document.getElementById('rl-copiar').addEventListener('click', async () => { const st = document.getElementById('rl-st'); try { await navigator.clipboard.writeText(relTexto); st.textContent = 'Relatório copiado. Cole na conversa do WhatsApp.'; } catch (e) { st.textContent = 'Não foi possível copiar automaticamente neste aparelho.'; } });
+  (function () { const b = document.getElementById('rl-imprimir'); const noClaude = !(window.claude && window.claude.use);
+    if (!noClaude) { b.hidden = true; return; }
+    b.addEventListener('click', () => { const w = window.open('', '_blank'); if (!w) { window.print(); return; }
+      w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Relatório do manejo · Fazenda Formiguinha</title><style>body{font:13px Arial,sans-serif;color:#222;margin:24px}table{width:100%;border-collapse:collapse;margin:4px 0 10px}td,th{border-bottom:1px solid #ddd;padding:5px;text-align:left;vertical-align:top}th{font-size:11px;color:#666}.rx-ref{font-size:11px;color:#666}.rl-head{background:#1F3D2E;color:#fff;padding:10px 12px;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rl-head small{display:block;color:#E8D29A}.gd-res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.gd-res div{background:#F3EFE3;border-radius:8px;padding:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.gd-res span,.gd-res small{display:block;font-size:11px;color:#666}.gd-res b{font-size:16px;color:#1F3D2E}.rl-est{font-size:10px;color:#8a6610}h4{margin:14px 0 4px}</style></head><body>' + relHtml + '<p style="font-size:11px;color:#888;margin-top:16px">Daniela Carrijo · Assessoria Estratégica em Gestão do Agronegócio</p><script>window.onload=function(){window.print()}<\/script></body></html>');
+      w.document.close(); }); })();
   function desenharTr() {
+    try { desenharRel(); } catch (e) {}
     const ops = ins.slice().sort((a, b) => { const pa = /Medic|Vacin|Verm|Carrap/.test(a.tipo) ? 0 : 1, pb = /Medic|Vacin|Verm|Carrap/.test(b.tipo) ? 0 : 1; return pa - pb || a.produto.localeCompare(b.produto); });
     const atual = tf.produto.value;
     tf.produto.innerHTML = '<option value="">escolha o produto</option>' + ops.map((p) => '<option value="' + esc(p.id) + '">' + esc(p.produto) + ' · ' + esc(p.tipo) + ' · ' + R2(precoKg(p)) + '/' + esc(unI(p)) + '</option>').join('') + '<option value="__sem">Produto sem preço cadastrado</option>';
@@ -1556,7 +1673,7 @@ window.dash={
       else { t.id = 'lt' + Date.now(); trs.push(t); try { localStorage.setItem(KEYT, JSON.stringify(trs)); } catch (er) {} desenharTr(); tst.textContent = 'Tratamento salvo neste aparelho.'; }
       try { localStorage.setItem(KEYT + '|quem', t.quem); } catch (er) {} tf.animais.value = ''; tf.obs.value = ''; } catch (er) { tst.textContent = 'Não foi possível salvar: ' + (er.message || er); }
   });
-  document.addEventListener('click', (e) => { const b = e.target.closest('.mj-tab'); if (!b) return; document.querySelectorAll('.mj-tab').forEach((x) => { const on = x === b; x.style.background = on ? '#1F3D2E' : ''; x.style.color = on ? '#fff' : ''; }); document.getElementById('mj-sec-pasto').hidden = b.dataset.sec !== 'pasto'; document.getElementById('mj-sec-trat').hidden = b.dataset.sec !== 'trat'; });
+  document.addEventListener('click', (e) => { const b = e.target.closest('.mj-tab'); if (!b) return; document.querySelectorAll('.mj-tab').forEach((x) => { const on = x === b; x.style.background = on ? '#1F3D2E' : ''; x.style.color = on ? '#fff' : ''; }); document.getElementById('mj-sec-pasto').hidden = b.dataset.sec !== 'pasto'; document.getElementById('mj-sec-trat').hidden = b.dataset.sec !== 'trat'; document.getElementById('mj-sec-rel').hidden = b.dataset.sec !== 'rel'; if (b.dataset.sec === 'rel') { try { desenharRel(); } catch (er) { console.error(er); } } });
   form.kg.addEventListener('input', calcValor); form.insumo.addEventListener('change', () => { valorAuto = true; calcValor(); });
   form.valor.addEventListener('input', () => { valorAuto = false; });
   fi.addEventListener('submit', async (e) => {
