@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261221060341">
+<meta name="painel-versao" content="20261221070843">
 <script>
 (function(){
-  var V='20261221060341';
+  var V='20261221070843';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1062,14 +1062,15 @@ window.dash={
 
   
 <style>
+  #iatf, #iatf * { box-sizing:border-box; min-width:0; } #iatf { max-width:100%; overflow-x:hidden; }
   #iatf .ia-k { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0; }
-  #iatf .ia-k div { background:#F3EFE3; border-radius:10px; padding:8px 10px; }
+  #iatf .ia-k > div { background:#F3EFE3; border-radius:10px; padding:8px 10px; overflow-wrap:anywhere; }
   #iatf .ia-k span { display:block; font-size:11.5px; color:var(--color-fg-muted); }
   #iatf .ia-k b { font-size:19px; color:#1F3D2E; font-variant-numeric:tabular-nums; }
   #iatf .ia-k small { display:block; font-size:11px; color:var(--color-fg-muted); }
   #iatf .ia-k .ok b { color:#2F7A4C } #iatf .ia-k .ru b { color:#b3261e }
   #iatf h3 { font-size:14px; margin:16px 0 6px; color:#1F3D2E; }
-  #iatf .ia-card { background:var(--color-bg,#fff); border:1px solid #E3DCCB; border-radius:12px; padding:10px 12px; margin:0 0 8px; }
+  #iatf .ia-card { background:var(--color-bg,#fff); border:1px solid #E3DCCB; border-radius:12px; padding:10px 12px; margin:0 0 8px; overflow-wrap:anywhere; }
   #iatf .ia-lin { display:flex; justify-content:space-between; gap:8px; font-size:13px; align-items:baseline; }
   #iatf .ia-bar { display:flex; height:9px; border-radius:6px; overflow:hidden; background:#EEE7D6; margin:5px 0 2px; }
   #iatf .ia-bar i { display:block; height:100%; }
@@ -1081,28 +1082,30 @@ window.dash={
   #iatf .ia-ag { border-left:4px solid #C79A2E; }
   #iatf .ia-ag.feito { border-left-color:#2F7A4C; opacity:.85 }
   #iatf .ia-ag.hoje { border-left-color:#A65F3F; box-shadow:0 0 0 2px #F6E7C1; }
-  #iatf .ia-ag ul { margin:6px 0 0; padding-left:18px; font-size:13px; line-height:1.45; }
+  #iatf .ia-ag ul, #iatf .ia-obs { margin:6px 0 0; padding-left:18px; font-size:13px; line-height:1.45; }
   #iatf .ia-chips { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 8px; }
   #iatf .ia-chips button { font:600 12.5px inherit; border:1px solid #1F3D2E; background:transparent; color:#1F3D2E; border-radius:14px; padding:4px 11px; cursor:pointer; }
   #iatf .ia-chips button[aria-pressed="true"] { background:#1F3D2E; color:#fff; }
-  #iatf table { width:100%; border-collapse:collapse; font-size:12.5px; }
-  #iatf td, #iatf th { padding:6px 4px; border-bottom:1px solid #EEE7D6; text-align:left; }
+  #iatf table { width:100%; border-collapse:collapse; font-size:12.5px; table-layout:fixed; }
+  #iatf td, #iatf th { padding:6px 4px; border-bottom:1px solid #EEE7D6; text-align:left; overflow-wrap:anywhere; }
   #iatf th { font-size:11px; color:var(--color-fg-muted); font-weight:600; }
-  #iatf .ia-obs { font-size:12.5px; line-height:1.5; margin:0; padding-left:18px; }
-  #iatf, #iatf * { box-sizing:border-box; min-width:0; } #iatf { max-width:100%; overflow-x:hidden; }
-  #iatf table { table-layout:fixed; } #iatf td, #iatf th { overflow-wrap:anywhere; }
-  #iatf .ia-k > div, #iatf .ia-card { overflow-wrap:anywhere; }
+  #iatf .ia-ficha { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 12px; font-size:12.5px; }
+  #iatf .ia-ficha div span { display:block; font-size:11px; color:var(--color-fg-muted); }
+  #iatf .ia-an { width:100%; text-align:left; font:inherit; color:inherit; background:none; border:0; padding:8px 2px; display:grid; grid-template-columns:3.2em minmax(0,1fr) auto; gap:8px; align-items:center; cursor:pointer; border-bottom:1px solid #EEE7D6; }
+  #iatf .ia-an small { display:block; font-size:11.5px; color:var(--color-fg-muted); }
+  #iatf .ia-an-d { padding:6px 2px 10px; border-bottom:1px solid #EEE7D6; }
+  #iatf .ia-busca { width:100%; font:16px inherit; padding:7px 9px; border:1px solid #C79A2E; border-radius:8px; background:#FFFDF6; margin:0 0 8px; }
 </style>
 <section class="pf-page" id="iatf" role="tabpanel" hidden>
   <h2 class="gd-h">IATF 2026/27 · Fazenda Formiguinha</h2>
   <p class="rx-sub">FOCO Reprodução e Assessoria Agropecuária · estação de monta 2026/2027</p>
-  <p class="pf-muted">1ª etapa: IATF em 21/11/2026 e diagnóstico de gestação (DG) em 19/12/2026, pelo relatório de lotes da FOCO emitido em 20/12/2026. 2ª etapa: programação enviada pela FOCO, com o protocolo iniciado em 19/12/2026 e a IATF em 30/12/2026. O DG e o parto da 2ª etapa são estimativas do painel (DG cerca de 30 dias depois da IATF; parto pelo mesmo prazo de gestação usado pela FOCO na 1ª etapa).</p>
+  <p class="pf-muted">1ª etapa: dados do relatório "Inseminações do Lote" da FOCO (emitido em 20/12/2026 às 10:16): IATF em 21/11/2026 e diagnóstico de gestação (DG) em 19/12/2026, com todos os campos da planilha por animal. 2ª etapa: programação enviada pela FOCO, com o protocolo iniciado em 19/12/2026 e a IATF em 30/12/2026. O DG da 2ª etapa é uma estimativa do painel (cerca de 30 dias depois da IATF). Campos que vieram vazios na planilha (protocolo, chip, peso, dias de gestação e observações) aparecem como "não informado".</p>
   <div id="ia-res"></div>
 </section>
 <script>
 (function(){
-  const A = [["02", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["04", "LT1", "Multípara", 2.75, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["05", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["09", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["10", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["110", "LT1", "Multípara", 2.75, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["128", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["145", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["162", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["19", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["203", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["23", "LT1", "Multípara", 4.0, "GUZERÁ", "IT 1498", "Vazia Ciclando", ""], ["25", "LT1", "Multípara", 3.0, "", "BULLET PROOF", "Vazia Ciclando", ""], ["33", "LT1", "Multípara", 2.75, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["38", "LT1", "Multípara", 3.5, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["39", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["42", "LT1", "Multípara", 3.5, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["43", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["50", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["53", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["54", "LT1", "Multípara", 2.75, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["57", "LT1", "Multípara", 2.75, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["58", "LT1", "Multípara", 3.5, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["66", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["67", "LT1", "Multípara", 3.25, "", "BULLET PROOF", "Vazia Ciclando", ""], ["70", "LT1", "Multípara", 3.0, "", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["72", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["77", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["78", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["80", "LT1", "Multípara", 2.75, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["96", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["99", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["102", "NOV", "Multípara", 3.75, "", "BULLET PROOF", "Vazia Ciclando", ""], ["104", "NOV", "Primípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["106", "NOV", "Primípara Precoce", 3.5, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["109", "NOV", "Primípara", 3.5, "", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["112", "NOV", "Nulípara Precoce", 3.5, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["113", "NOV", "Nulípara Precoce", 3.5, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["115", "NOV", "Nulípara Precoce", 3.5, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["116", "NOV", "Nulípara", 3.5, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["117", "NOV", "Nulípara Precoce", 3.5, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["119", "NOV", "Nulípara Precoce", 3.5, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["81", "NOV", "Primípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["86", "NOV", "Nulípara", 3.75, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["89", "NOV", "Primípara Precoce", 3.25, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"]];
-  window.pfIatf26 = { n: A.length, p: A.filter((a) => a[6].startsWith('Prenha')).length }; window.pfIatf26.taxa = window.pfIatf26.p / window.pfIatf26.n * 100;
+  const A = [{"n": "02", "l": "LT1", "c": "Multípara", "e": 3.0, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "04", "l": "LT1", "c": "Multípara", "e": 2.75, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "05", "l": "LT1", "c": "Multípara", "e": 3.0, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "09", "l": "LT1", "c": "Multípara", "e": 3.25, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "10", "l": "LT1", "c": "Multípara", "e": 3.0, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Anestro", "pp": "", "ev": "IATF1", "op": ""}, {"n": "110", "l": "LT1", "c": "Multípara", "e": 2.75, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Anestro", "pp": "", "ev": "IATF1", "op": ""}, {"n": "128", "l": "LT1", "c": "Multípara", "e": 3.25, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Anestro", "pp": "", "ev": "IATF1", "op": ""}, {"n": "145", "l": "LT1", "c": "Multípara", "e": 3.0, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "162", "l": "LT1", "c": "Multípara", "e": 3.25, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "19", "l": "LT1", "c": "Multípara", "e": 3.25, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "203", "l": "LT1", "c": "Multípara", "e": 3.25, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "23", "l": "LT1", "c": "Multípara", "e": 4.0, "r": "Guzerá", "t": "IT 1498", "pt": "140725", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "25", "l": "LT1", "c": "Multípara", "e": 3.0, "r": "", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "33", "l": "LT1", "c": "Multípara", "e": 2.75, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "38", "l": "LT1", "c": "Multípara", "e": 3.5, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "39", "l": "LT1", "c": "Multípara", "e": 3.0, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Anestro", "pp": "", "ev": "IATF1", "op": ""}, {"n": "42", "l": "LT1", "c": "Multípara", "e": 3.5, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "43", "l": "LT1", "c": "Multípara", "e": 3.0, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "50", "l": "LT1", "c": "Multípara", "e": 3.0, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "53", "l": "LT1", "c": "Multípara", "e": 3.25, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "54", "l": "LT1", "c": "Multípara", "e": 2.75, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Anestro", "pp": "", "ev": "IATF1", "op": ""}, {"n": "57", "l": "LT1", "c": "Multípara", "e": 2.75, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "58", "l": "LT1", "c": "Multípara", "e": 3.5, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "66", "l": "LT1", "c": "Multípara", "e": 3.25, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "67", "l": "LT1", "c": "Multípara", "e": 3.25, "r": "", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "70", "l": "LT1", "c": "Multípara", "e": 3.0, "r": "", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "72", "l": "LT1", "c": "Multípara", "e": 3.0, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "77", "l": "LT1", "c": "Multípara", "e": 3.0, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "78", "l": "LT1", "c": "Multípara", "e": 3.25, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "80", "l": "LT1", "c": "Multípara", "e": 2.75, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Anestro", "pp": "", "ev": "IATF1", "op": ""}, {"n": "96", "l": "LT1", "c": "Multípara", "e": 3.25, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "99", "l": "LT1", "c": "Multípara", "e": 3.0, "r": "Nelore", "t": "Bullet Proof", "pt": "230126", "pi": "Luiza Sobral", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "102", "l": "NOV", "c": "Multípara", "e": 3.75, "r": "", "t": "Bullet Proof", "pt": "130126", "pi": "Fernando Vilela", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "104", "l": "NOV", "c": "Primípara", "e": 3.25, "r": "Nelore", "t": "Bullet Proof", "pt": "130126", "pi": "Fernando Vilela", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Anestro", "pp": "", "ev": "IATF1", "op": ""}, {"n": "106", "l": "NOV", "c": "Primípara Precoce", "e": 3.5, "r": "Nelore", "t": "Bullet Proof", "pt": "130126", "pi": "Fernando Vilela", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "109", "l": "NOV", "c": "Primípara", "e": 3.5, "r": "", "t": "Bullet Proof", "pt": "130126", "pi": "Fernando Vilela", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "112", "l": "NOV", "c": "Nulípara Precoce", "e": 3.5, "r": "Nelore", "t": "Bullet Proof", "pt": "130126", "pi": "Fernando Vilela", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Anestro", "pp": "", "ev": "IATF1", "op": ""}, {"n": "113", "l": "NOV", "c": "Nulípara Precoce", "e": 3.5, "r": "Nelore", "t": "Bullet Proof", "pt": "130126", "pi": "Fernando Vilela", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Anestro", "pp": "", "ev": "IATF1", "op": ""}, {"n": "115", "l": "NOV", "c": "Nulípara Precoce", "e": 3.5, "r": "Nelore", "t": "Bullet Proof", "pt": "130126", "pi": "Fernando Vilela", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Anestro", "pp": "", "ev": "IATF1", "op": ""}, {"n": "116", "l": "NOV", "c": "Nulípara", "e": 3.5, "r": "Nelore", "t": "Bullet Proof", "pt": "130126", "pi": "Fernando Vilela", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Anestro", "pp": "", "ev": "IATF1", "op": ""}, {"n": "117", "l": "NOV", "c": "Nulípara Precoce", "e": 3.5, "r": "Nelore", "t": "Bullet Proof", "pt": "130126", "pi": "Fernando Vilela", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}, {"n": "119", "l": "NOV", "c": "Nulípara Precoce", "e": 3.5, "r": "Nelore", "t": "Bullet Proof", "pt": "130126", "pi": "Fernando Vilela", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Anestro", "pp": "", "ev": "IATF1", "op": ""}, {"n": "81", "l": "NOV", "c": "Primípara", "e": 3.25, "r": "Nelore", "t": "Bullet Proof", "pt": "130126", "pi": "Fernando Vilela", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "86", "l": "NOV", "c": "Nulípara", "e": 3.75, "r": "Nelore", "t": "Bullet Proof", "pt": "130126", "pi": "Fernando Vilela", "pd": "Fernando Vilela", "g": "Não", "cl": "Vazia Ciclando", "pp": "", "ev": "IATF1", "op": ""}, {"n": "89", "l": "NOV", "c": "Primípara Precoce", "e": 3.25, "r": "Nelore", "t": "Bullet Proof", "pt": "130126", "pi": "Fernando Vilela", "pd": "Fernando Vilela", "g": "Não", "cl": "Prenha", "pp": "2027-08-30", "ev": "IATF1", "op": "IATF1"}];
+  window.pfIatf26 = { n: A.length, p: A.filter((a) => a.cl === 'Prenha').length }; window.pfIatf26.taxa = window.pfIatf26.p / window.pfIatf26.n * 100;
   const LOTE = { LT1: 'LT 1 · paridas fora da estação e mês 9 e 10', NOV: 'Novilhas e paridas' };
   const AG = [
     { d:'2026-12-19', dia:'Sábado', t:'Início do protocolo · 63 animais', it:['Implante (1º uso) + 2,0 ml de Syncrogen','LT 1 · paridas fora da estação e mês 9: 24','LT 3 · paridas mês 11: 28','Novilhas: 11'] },
@@ -1115,59 +1118,73 @@ window.dash={
   const n0 = (x) => Math.round(x).toLocaleString('pt-BR');
   const pc = (a,b) => b ? Math.round(a/b*100) : 0;
   const dBR = (s) => s ? s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4) : '—';
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const hoje = () => { const t = new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); };
-  const pren = (a) => a[6].startsWith('Prenha');
-  let filtro = 'todas';
-  function barra(p, v1, v2){ return '<div class="ia-bar"><i style="width:'+v1+'%;background:#2F7A4C"></i><i style="width:'+v2+'%;background:#C79A2E"></i></div>'; }
+  const pren = (a) => a.cl === 'Prenha';
+  const pl = (n, s, p) => n + ' ' + (n === 1 ? s : p);
+  let filtro = 'todas', busca = '', aberto = null;
   function grupo(lista, chave){
     const g = {}; lista.forEach(a => { (g[chave(a)] = g[chave(a)] || []).push(a); });
-    return Object.entries(g).map(([k, v]) => { const p = v.filter(pren).length, cic = v.filter(a => a[6]==='Vazia Ciclando').length, an = v.length - p - cic;
-      return '<div class="ia-card"><div class="ia-lin"><b>'+k+'</b><b>'+pc(p, v.length)+'%</b></div>' +
+    return Object.entries(g).sort((x,y) => y[1].length - x[1].length).map(([k, v]) => { const p = v.filter(pren).length, cic = v.filter(a => a.cl==='Vazia Ciclando').length, an = v.length - p - cic;
+      return '<div class="ia-card"><div class="ia-lin"><b>'+esc(k)+'</b><b>'+pc(p, v.length)+'%</b></div>' +
         '<div class="ia-bar"><i style="width:'+pc(p,v.length)+'%;background:#2F7A4C"></i><i style="width:'+pc(cic,v.length)+'%;background:#C79A2E"></i><i style="width:'+pc(an,v.length)+'%;background:#A65F3F"></i></div>' +
-        '<div class="ia-sub">'+n0(v.length)+(v.length===1?' inseminada':' inseminadas')+' · '+p+(p===1?' prenha':' prenhas')+' · '+cic+' ciclando · '+an+' em anestro</div></div>'; }).join('');
+        '<div class="ia-sub">'+pl(v.length,'inseminada','inseminadas')+' · '+pl(p,'prenha','prenhas')+' · '+cic+' ciclando · '+an+' em anestro</div></div>'; }).join('');
+  }
+  const stCl = (a) => pren(a) ? 's-ok' : a.cl==='Vazia Ciclando' ? 's-hj' : 's-ru';
+  function ficha(a){
+    const f = [['Nº do animal',a.n],['Lote',LOTE[a.l]],['Categoria',a.c],['ECC',String(a.e).replace('.',',')],['Raça',a.r||'não informada'],['Peso','não informado'],['Chip','não informado'],
+      ['Evento',a.ev],['Data da IATF','21/11/2026'],['Inseminador(a)',a.pi],['Touro',a.t],['Partida do sêmen',a.pt],['GnRH',a.g],['Protocolo','não informado'],
+      ['Data do DG','19/12/2026'],['Resultado do DG',a.cl],['Origem da prenhez',a.op||'—'],['Previsão de parto',dBR(a.pp)],['Profissional do DG',a.pd],['Obs.','—']];
+    return '<div class="ia-an-d"><div class="ia-ficha">'+f.map(([k,v])=>'<div><span>'+k+'</span>'+esc(v)+'</div>').join('')+'</div></div>';
   }
   function desenhar(){
     const el = document.getElementById('ia-res'); if (!el) return;
-    const P = A.filter(pren).length, V = A.length - P, cic = A.filter(a => a[6]==='Vazia Ciclando').length, an = V - cic;
-    const eP = A.filter(pren).reduce((s,a)=>s+a[3],0)/(P||1), eV = A.filter(a=>!pren(a)).reduce((s,a)=>s+a[3],0)/(V||1);
-    const h = hoje();
-    const prox = AG.find(x => x.d >= h);
+    const P = A.filter(pren).length, V = A.length - P, cic = A.filter(a => a.cl==='Vazia Ciclando').length, an = V - cic;
+    const eP = A.filter(pren).reduce((s,a)=>s+a.e,0)/(P||1), eV = A.filter(a=>!pren(a)).reduce((s,a)=>s+a.e,0)/(V||1);
+    const pre = A.filter(a => a.c.includes('Precoce')), preP = pre.filter(pren).length;
+    const lt = (k) => A.filter(a => a.l===k).length;
+    const h = hoje(), prox = AG.find(x => x.d >= h);
     let html = '';
-    const pre = A.filter(a => a[2].includes('Precoce')), preP = pre.filter(pren).length;
-    const lt = (k) => A.filter(a => a[1]===k).length;
     html += '<div class="ia-card" style="border-top:3px solid #1F3D2E"><b style="font-size:13.5px">Animais na estação 26/27</b>' +
       '<div class="ia-k" style="margin:8px 0 0"><div><span>1ª etapa · IATF 21/11</span><b>'+A.length+'</b><small>LT 1: '+lt('LT1')+' · Novilhas e paridas: '+lt('NOV')+' (inclui '+pre.length+' precoces)</small></div>' +
       '<div><span>2ª etapa · IATF 30/12</span><b>63</b><small>LT 1: 24 · LT 3: 28 · Novilhas: 11</small></div></div></div>';
-    // agenda da 2ª etapa
+    // 2ª etapa
     html += '<h3>2ª etapa · programação da FOCO</h3>';
     if (prox) html += '<p class="ia-sub" style="margin:0 0 6px">Próximo passo: <b>'+prox.t+'</b> em '+dBR(prox.d)+'</p>';
     html += AG.map(x => { const st = x.d < h ? ['Feito','s-ok','feito'] : x.d === h ? ['Hoje','s-hj','hoje'] : x.est ? ['Previsão','s-pr',''] : ['A fazer','s-pr',''];
       return '<div class="ia-card ia-ag '+st[2]+'"><div class="ia-lin"><b>'+dBR(x.d)+' · '+x.t+'</b><span class="ia-st '+st[1]+'">'+st[0]+'</span></div><div class="ia-sub">'+x.dia+'</div><ul>'+x.it.map(i=>'<li>'+i+'</li>').join('')+'</ul></div>'; }).join('');
     html += '<div class="ia-card"><b style="font-size:13px">Cuidados</b><ul class="ia-obs">'+OBS.map(o=>'<li>'+o+'</li>').join('')+'</ul></div>';
-    // resultado 1ª etapa
+    // 1ª etapa
     html += '<h3>1ª etapa · resultado do DG (19/12/2026)</h3>';
+    html += '<div class="ia-card"><div class="ia-ficha">' + [['Empresa','FOCO Reprodução'],['Estação de monta','2026/2027'],['Cliente','Daniela Carrijo Alves'],['Lotes','LT 1 e Novilhas e paridas'],
+      ['IATF (IATF1)','21/11/2026'],['Inseminadores','Luiza Sobral · Fernando Vilela'],['DG','19/12/2026 · Fernando Vilela'],['GnRH','Não'],['Relatório emitido','20/12/2026 10:16'],['Protocolo','não informado']]
+      .map(([k,v])=>'<div><span>'+k+'</span>'+v+'</div>').join('') + '</div></div>';
     html += '<div class="ia-k"><div class="'+(pc(P,A.length)>=50?'ok':'ru')+'"><span>Taxa de prenhez</span><b>'+pc(P,A.length)+'%</b><small>'+P+' prenhas de '+A.length+' inseminadas</small></div>' +
       '<div><span>Vazias</span><b>'+V+'</b><small>'+cic+' ciclando · '+an+' em anestro</small></div>' +
-      '<div><span>IATF</span><b>21/11/2026</b><small>touro Bullet Proof (1 com IT 1498)</small></div>' +
-      '<div><span>Precoces</span><b>'+pc(preP,pre.length)+'%</b><small>'+preP+' prenhas de '+pre.length+' · primíparas '+pre.filter(a=>a[2]==='Primípara Precoce'&&pren(a)).length+' de '+pre.filter(a=>a[2]==='Primípara Precoce').length+' · nulíparas '+pre.filter(a=>a[2]==='Nulípara Precoce'&&pren(a)).length+' de '+pre.filter(a=>a[2]==='Nulípara Precoce').length+'</small></div>' +
       '<div><span>Inseminadas</span><b>'+A.length+'</b><small>LT 1: '+lt('LT1')+' · Novilhas e paridas: '+lt('NOV')+'</small></div>' +
-      '<div><span>Parto previsto</span><b>'+dBR(A.find(pren)[7])+'</b><small>'+P+' bezerros esperados</small></div></div>';
+      '<div><span>Precoces</span><b>'+pc(preP,pre.length)+'%</b><small>'+preP+' prenhas de '+pre.length+' · primíparas '+pre.filter(a=>a.c==='Primípara Precoce'&&pren(a)).length+' de '+pre.filter(a=>a.c==='Primípara Precoce').length+' · nulíparas '+pre.filter(a=>a.c==='Nulípara Precoce'&&pren(a)).length+' de '+pre.filter(a=>a.c==='Nulípara Precoce').length+'</small></div>' +
+      '<div><span>Parto previsto</span><b>30/08/2027</b><small>'+P+' bezerros esperados</small></div>' +
+      '<div><span>ECC médio</span><b>'+(A.reduce((s,a)=>s+a.e,0)/A.length).toFixed(2).replace('.',',')+'</b><small>prenhas '+eP.toFixed(2).replace('.',',')+' · vazias '+eV.toFixed(2).replace('.',',')+'</small></div></div>';
     html += '<div class="ia-leg"><span><i style="background:#2F7A4C"></i>Prenhas</span><span><i style="background:#C79A2E"></i>Vazias ciclando</span><span><i style="background:#A65F3F"></i>Vazias em anestro</span></div>';
-    html += '<b style="font-size:12.5px">Por lote</b>' + grupo(A, a => LOTE[a[1]]);
-    html += '<b style="font-size:12.5px">Por categoria</b>' + grupo(A, a => a[2]);
-    // ECC
-    const eccs = [...new Set(A.map(a=>a[3]))].sort((x,y)=>x-y);
-    html += '<div class="ia-card"><div class="ia-lin"><b>Escore de condição corporal (ECC)</b></div><div class="ia-sub">Média das prenhas '+eP.toFixed(2).replace('.',',')+' · das vazias '+eV.toFixed(2).replace('.',',')+'</div><table><tr><th>ECC</th><th>Prenhas</th><th>Vazias</th><th>Prenhez</th></tr>' +
-      eccs.map(e => { const v = A.filter(a=>a[3]===e), p = v.filter(pren).length; return '<tr><td>'+String(e).replace('.',',')+'</td><td>'+p+'</td><td>'+(v.length-p)+'</td><td>'+pc(p,v.length)+'%</td></tr>'; }).join('') + '</table></div>';
-    // lista de animais
-    html += '<h3>Animais da 1ª etapa</h3><div class="ia-chips" id="ia-f">' +
-      [['todas','Todas ('+A.length+')'],['p','Prenhas ('+P+')'],['c','Vazias ciclando ('+cic+')'],['a','Vazias em anestro ('+an+')']].map(([k,t]) => '<button type="button" data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+t+'</button>').join('') + '</div>';
-    const L = A.filter(a => filtro==='todas' || (filtro==='p' && pren(a)) || (filtro==='c' && a[6]==='Vazia Ciclando') || (filtro==='a' && a[6]==='Vazia Anestro'))
-      .slice().sort((x,y)=> (parseInt(x[0])||0)-(parseInt(y[0])||0));
-    html += '<div class="ia-card" style="padding:4px 8px"><table><tr><th>Nº</th><th>Lote</th><th>Categoria</th><th>ECC</th><th>DG</th></tr>' +
-      L.map(a => '<tr><td><b>'+a[0]+'</b></td><td>'+(a[1]==='LT1'?'LT 1':'Nov. e paridas')+'</td><td>'+a[2]+'</td><td>'+String(a[3]).replace('.',',')+'</td><td><span class="ia-st '+(pren(a)?'s-ok':a[6]==='Vazia Ciclando'?'s-hj':'s-ru')+'">'+a[6].replace('Prenha Normal','Prenha')+'</span></td></tr>').join('') + '</table></div>';
+    html += '<b style="font-size:12.5px">Por lote</b>' + grupo(A, a => LOTE[a.l]);
+    html += '<b style="font-size:12.5px">Por categoria</b>' + grupo(A, a => a.c);
+    html += '<b style="font-size:12.5px">Por touro e partida do sêmen</b>' + grupo(A, a => a.t + ' · partida ' + a.pt);
+    html += '<b style="font-size:12.5px">Por inseminador(a)</b>' + grupo(A, a => a.pi);
+    html += '<b style="font-size:12.5px">Por raça</b>' + grupo(A, a => a.r || 'Não informada');
+    const eccs = [...new Set(A.map(a=>a.e))].sort((x,y)=>x-y);
+    html += '<div class="ia-card"><div class="ia-lin"><b>Escore de condição corporal (ECC)</b></div><table><tr><th>ECC</th><th>Prenhas</th><th>Vazias</th><th>Prenhez</th></tr>' +
+      eccs.map(e => { const v = A.filter(a=>a.e===e), p = v.filter(pren).length; return '<tr><td>'+String(e).replace('.',',')+'</td><td>'+p+'</td><td>'+(v.length-p)+'</td><td>'+pc(p,v.length)+'%</td></tr>'; }).join('') + '</table></div>';
+    // lista
+    html += '<h3>Animais da 1ª etapa</h3><input class="ia-busca" id="ia-q" type="search" inputmode="numeric" placeholder="Buscar pelo número do animal" value="'+esc(busca)+'"><div class="ia-chips" id="ia-f">' +
+      [['todas','Todas ('+A.length+')'],['p','Prenhas ('+P+')'],['c','Vazias ciclando ('+cic+')'],['a','Vazias em anestro ('+an+')'],['pre','Precoces ('+pre.length+')']].map(([k,t]) => '<button type="button" data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+t+'</button>').join('') + '</div>';
+    const L = A.filter(a => (filtro==='todas' || (filtro==='p' && pren(a)) || (filtro==='c' && a.cl==='Vazia Ciclando') || (filtro==='a' && a.cl==='Vazia Anestro') || (filtro==='pre' && a.c.includes('Precoce'))) && (!busca || a.n.includes(busca)))
+      .slice().sort((x,y)=> (parseInt(x.n)||0)-(parseInt(y.n)||0));
+    html += '<p class="ia-sub" style="margin:0 0 4px">Toque no animal para ver todos os dados da planilha.</p><div class="ia-card" style="padding:2px 10px" id="ia-lista">' +
+      (L.length ? L.map(a => '<button type="button" class="ia-an" data-n="'+esc(a.n)+'" aria-expanded="'+(aberto===a.n)+'"><b>'+esc(a.n)+'</b><span>'+esc(a.c)+' · ECC '+String(a.e).replace('.',',')+'<small>'+(a.l==='LT1'?'LT 1':'Novilhas e paridas')+' · '+esc(a.t)+' · '+esc(a.pi)+'</small></span><span class="ia-st '+stCl(a)+'">'+esc(a.cl)+'</span></button>' + (aberto===a.n ? ficha(a) : '')).join('') : '<p class="ia-sub" style="padding:8px 0">Nenhum animal encontrado.</p>') + '</div>';
     el.innerHTML = html;
     document.getElementById('ia-f').onclick = (e) => { const b = e.target.closest('button[data-f]'); if (!b) return; filtro = b.dataset.f; desenhar(); };
+    document.getElementById('ia-lista').onclick = (e) => { const b = e.target.closest('.ia-an'); if (!b) return; aberto = aberto === b.dataset.n ? null : b.dataset.n; desenhar(); const nb = document.querySelector('#ia-lista .ia-an[data-n="'+b.dataset.n+'"]'); if (nb) nb.scrollIntoView({block:'nearest'}); };
+    const q = document.getElementById('ia-q'); q.oninput = () => { busca = q.value.trim(); const pos = q.selectionStart; desenhar(); const q2 = document.getElementById('ia-q'); q2.focus(); try { q2.setSelectionRange(pos,pos); } catch (er) {} };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', desenhar); else desenhar();
 })();
