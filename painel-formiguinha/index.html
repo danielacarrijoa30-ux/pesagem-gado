@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261221072757">
+<meta name="painel-versao" content="20261221073053">
 <script>
 (function(){
-  var V='20261221072757';
+  var V='20261221073053';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1258,6 +1258,7 @@ window.dash={
     } else {
       h += '<div class="fa-card"><h3>IATF 26/27</h3><p class="rx-sub" style="margin:0">Este número não está no relatório da 1ª etapa da FOCO.</p></div>';
     }
+    { const pa = window.pfPastoAnimal ? window.pfPastoAnimal(x.n) : null; h += '<div class="fa-card"><h3>Pasto</h3>' + (pa ? '<div class="fa-g"><div><span>Pasto atual</span>' + esc(pa.pasto) + '</div><div><span>Desde</span>' + dBR(pa.data) + '</div></div>' : '<p class="rx-sub" style="margin:0">Ainda não lançado em nenhum pasto no Manejo de pasto.</p>') + '</div>'; }
     if (x.grupo || x.nasc.length || x.semReg) {
       h += '<div class="fa-card"><h3>Estação 2025/26 · parto</h3><div class="fa-g">';
       if (x.grupo) h += '<div><span>Parto (grupo Operação)</span>'+esc(x.grupo[2])+'</div><div><span>Bezerro</span>'+esc(x.grupo[1])+'</div>';
@@ -1381,8 +1382,28 @@ window.dash={
       <div class="full" id="mj-mapa"></div>
       <label>Lote / categoria<input name="lote" placeholder="ex.: vacas paridas" list="mj-lotes"></label>
       <label>Cabeças no pasto<input name="cab" type="number" inputmode="numeric" min="0" step="1" required></label>
+      <div class="full mj-an">
+        <style>
+          .mj-an { background:#F3EFE3; border-radius:12px; padding:10px; }
+          .mj-an > b { font-size:13.5px; color:#1F3D2E; } .mj-an > small { display:block; font-size:11.5px; color:var(--color-fg-muted); margin:1px 0 6px; }
+          .mj-an .an-ch { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
+          .mj-an .an-ch button { font:600 12.5px inherit; border:1px solid #1F3D2E; background:#fff; color:#1F3D2E; border-radius:14px; padding:5px 10px; cursor:pointer; }
+          .mj-an .an-ch button.lp { border-color:#b3261e; color:#b3261e; }
+          .mj-an textarea { font:16px inherit; width:100%; box-sizing:border-box; min-height:58px; padding:7px 8px; border:1px solid #C79A2E; border-radius:8px; background:#FFFDF6; resize:vertical; }
+          .mj-an .an-l { display:grid; grid-template-columns:minmax(0,1fr) 7em; gap:8px; align-items:end; margin-top:6px; font-size:11.5px; color:var(--color-fg-muted); }
+          .mj-an .an-l input { font:16px inherit; width:100%; box-sizing:border-box; padding:7px 8px; border:1px solid #C79A2E; border-radius:8px; background:#FFFDF6; }
+          .mj-an .an-c { font-size:12.5px; margin-top:8px; line-height:1.5; overflow-wrap:anywhere; }
+          .mj-an .an-c i { font-style:normal; display:inline-block; background:#fff; border:1px solid #E3DCCB; border-radius:8px; padding:1px 7px; margin:2px 3px 0 0; }
+          .mj-an .an-c .x { color:#b3261e; }
+        </style>
+        <b>Animais neste pasto</b><small>Puxe da IATF 26/27 ou digite os números; a categoria de cada um vem da ficha de IATF.</small>
+        <div class="an-ch" id="mj-an-ch"></div>
+        <textarea id="mj-an-nums" placeholder="Nº dos animais, separados por vírgula ou espaço. Ex.: 04, 10, 19"></textarea>
+        <label class="an-l"><span>Outros animais sem número (bezerros, touros…)</span><input id="mj-an-outros" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+        <div class="an-c" id="mj-an-comp"></div>
+      </div>
       <label>Insumo<select name="insumo" required></select></label>
- <label>Quantidade (kg, L ou doses)<input name="kg" type="number" inputmode="decimal" min="0" step="0.1" required></label>
+ <label>Quantidade (kg, L ou doses)<input name="kg" type="number" inputmode="decimal" min="0" step="0.1"></label>
       <p class="full mj-st" id="mj-preco" style="margin:-2px 0 0;color:#1F3D2E;font-weight:600"></p>
       <label>Valor total (R$, opcional)<input name="valor" type="number" inputmode="decimal" min="0" step="0.01"></label>
       <label>Quem lançou<input name="quem" placeholder="nome"></label>
@@ -1436,7 +1457,7 @@ window.dash={
       '<table class="rx-tb" style="margin-top:8px"><tr><th>Produto</th><th>Embal.</th><th>R$/embal.</th><th>R$/un.</th><th></th></tr>' + L.map((p) => '<tr><td>' + esc(p.produto) + '<div class="rx-ref">' + esc(p.tipo) + (p.forn ? ' · ' + esc(p.forn) : '') + (p.nf ? ' · NF ' + esc(p.nf) : '') + (p.data ? ' · ' + fd(p.data) : '') + (p.origem ? ' · ' + esc(p.origem) : '') + '</div></td><td>' + n1(p.peso).replace(',0', '') + ' ' + esc(unI(p)) + '</td><td>' + R2(p.preco) + '</td><td>' + R2(precoKg(p)) + '/' + esc(unI(p)) + '</td><td><button type="button" class="mj-del" data-ins="' + esc(p.id) + '">apagar</button></td></tr>').join('') + '</table>';
     // lista de insumos do lançamento: produtos cadastrados + tipos
     const atual = form.insumo.value;
-    form.insumo.innerHTML = (L.length ? '<optgroup label="Produtos cadastrados">' + L.map((p) => '<option value="' + esc(nomeIns(p)) + '" data-pid="' + esc(p.id) + '">' + esc(nomeIns(p)) + ' · ' + R2(precoKg(p)) + '/' + esc(unI(p)) + '</option>').join('') + '</optgroup><optgroup label="Tipos">' : '') + INSUMOS.map((i) => '<option>' + i + '</option>').join('') + (L.length ? '</optgroup>' : '');
+    form.insumo.innerHTML = '<option value="Movimentação de animais">Só movimentação de animais (sem insumo)</option>' + (L.length ? '<optgroup label="Produtos cadastrados">' + L.map((p) => '<option value="' + esc(nomeIns(p)) + '" data-pid="' + esc(p.id) + '">' + esc(nomeIns(p)) + ' · ' + R2(precoKg(p)) + '/' + esc(unI(p)) + '</option>').join('') + '</optgroup><optgroup label="Tipos">' : '') + INSUMOS.map((i) => '<option>' + i + '</option>').join('') + (L.length ? '</optgroup>' : '');
     if (atual) form.insumo.value = atual;
     calcValor(); try { desenharTr(); } catch (e) {}
   }
@@ -1446,23 +1467,64 @@ window.dash={
     const kg = parseFloat(String(form.kg.value || '').replace(',', '.')) || 0;
     if (p && kg && (valorAuto || !form.valor.value)) { form.valor.value = (kg * precoKg(p)).toFixed(2); valorAuto = true; }
     const pe = document.getElementById('mj-preco');
+    if (pe && form.insumo.value === 'Movimentação de animais') { pe.textContent = 'Só a movimentação: informe os animais abaixo; quantidade não é necessária.'; return; }
     if (pe) pe.textContent = p ? 'Embalagem de ' + n1(p.peso).replace(',0', '') + ' ' + unI(p) + ': ' + R2(p.preco) + ' · ' + R2(precoKg(p)) + ' por ' + unI(p) + (p.nf ? ' (NF ' + p.nf + ')' : '') + (kg ? ' · ' + n1(kg / p.peso).replace(',0', '') + ' embalagens = ' + R2(kg * precoKg(p)) : '') : (op ? 'Sem preço cadastrado para este insumo: cadastre em "Relação de insumos e preços".' : '');
   }
 
   const pastos = () => { try { return (window.pfMapaPastos || []); } catch (e) { return []; } };
   function opcoes() {
     const ps = pastos(); form.pasto.innerHTML = '<option value="">escolha</option>' + ps.map((p) => '<option>' + esc(p) + '</option>').join('') + '<option>Curral</option><option>Outro</option>';
-    form.insumo.innerHTML = INSUMOS.map((i) => '<option>' + i + '</option>').join('');
+    form.insumo.innerHTML = '<option value="Movimentação de animais">Só movimentação de animais (sem insumo)</option>' + INSUMOS.map((i) => '<option>' + i + '</option>').join('');
+    form.insumo.value = INSUMOS[0];
     form.data.value = hoje();
   }
 
+  // ---------- Animais no pasto (puxados da IATF 26/27) ----------
+  const nrm = (n) => String(n).trim().replace(/^0+(?=\d)/, '').toUpperCase();
+  const IA = () => window.pfIatfA || [];
+  const iaMap = () => { const m = {}; IA().forEach((a) => { m[nrm(a.n)] = a; }); return m; };
+  const lerNums = () => [...new Set((document.getElementById('mj-an-nums').value || '').split(/[\s,;\/]+/).map((x) => x.trim()).filter(Boolean))];
+  const GRUPOS = [['vaz', 'Vazias', (a) => a.cl !== 'Prenha'], ['cic', 'Vazias ciclando', (a) => a.cl === 'Vazia Ciclando'], ['ane', 'Vazias em anestro', (a) => a.cl === 'Vazia Anestro'], ['pre', 'Prenhas', (a) => a.cl === 'Prenha'], ['lt1', 'LT 1', (a) => a.l === 'LT1'], ['nov', 'Novilhas e paridas', (a) => a.l === 'NOV'], ['tod', 'Todas da IATF', () => true]];
+  function compAnimais(nums) {
+    const M = iaMap(), comp = {}, dg = {}, sem = [];
+    nums.forEach((n) => { const a = M[nrm(n)]; if (!a) { sem.push(n); return; } comp[a.c] = (comp[a.c] || 0) + 1; dg[a.cl] = (dg[a.cl] || 0) + 1; });
+    return { comp, dg, sem };
+  }
+  function anAtualizar(setCab) {
+    const nums = lerNums(), out = parseInt(document.getElementById('mj-an-outros').value, 10) || 0, M = iaMap();
+    const c = compAnimais(nums), el = document.getElementById('mj-an-comp');
+    if (setCab !== false && (nums.length || out)) form.cab.value = nums.length + out;
+    if (!nums.length && !out) { el.innerHTML = ''; return; }
+    el.innerHTML = '<b>' + (nums.length + out) + ' cabeças</b>: ' + nums.length + ' com número' + (out ? ' + ' + out + ' sem número' : '') +
+      (Object.keys(c.comp).length ? '<br>Categorias: ' + Object.entries(c.comp).sort((a, b) => b[1] - a[1]).map(([k, v]) => '<i>' + esc(k) + ' ' + v + '</i>').join('') : '') +
+      (Object.keys(c.dg).length ? '<br>DG da IATF: ' + Object.entries(c.dg).map(([k, v]) => '<i>' + esc(k) + ' ' + v + '</i>').join('') : '') +
+      '<br>Números: ' + nums.map((n) => M[nrm(n)] ? '<i>' + esc(M[nrm(n)].n) + '</i>' : '<i class="x" title="não está na IATF">' + esc(n) + '</i>').join('') +
+      (c.sem.length ? '<br><span class="x">' + c.sem.length + (c.sem.length === 1 ? ' número não está' : ' números não estão') + ' na IATF 26/27 (sem categoria).</span>' : '');
+  }
+  function anChips() {
+    const A = IA(); document.getElementById('mj-an-ch').innerHTML = GRUPOS.map(([k, t, f]) => '<button type="button" data-g="' + k + '">+ ' + t + ' (' + A.filter(f).length + ')</button>').join('') + '<button type="button" class="lp" data-g="limpar">Limpar</button>';
+  }
+  document.getElementById('mj-an-ch').addEventListener('click', (e) => { const b = e.target.closest('button[data-g]'); if (!b) return; const ta = document.getElementById('mj-an-nums');
+    if (b.dataset.g === 'limpar') { ta.value = ''; anAtualizar(); return; }
+    const g = GRUPOS.find((x) => x[0] === b.dataset.g), atual = lerNums(), tem = new Set(atual.map(nrm));
+    const novos = IA().filter(g[2]).map((a) => a.n).filter((n) => !tem.has(nrm(n)));
+    ta.value = atual.concat(novos).sort((a, b) => (parseInt(a) || 1e9) - (parseInt(b) || 1e9)).join(', ');
+    if (!form.lote.value) form.lote.value = g[1];
+    anAtualizar(); });
+  document.getElementById('mj-an-nums').addEventListener('input', () => anAtualizar());
+  document.getElementById('mj-an-outros').addEventListener('input', () => anAtualizar());
+  setTimeout(anChips, 300);
+  // onde está cada animal: último lançamento que traz o número
+  function pastoAtual() { const p = {}; rows.slice().sort((a, b) => (a.data + a.criado).localeCompare(b.data + b.criado)).forEach((r) => (r.animais || []).forEach((n) => { p[nrm(n)] = { pasto: r.pasto, data: r.data }; })); return p; }
+  window.pfPastoAnimal = (n) => { try { return pastoAtual()[nrm(n)] || null; } catch (e) { return null; } };
   function desenhar() {
     try { desenharRel(); } catch (e) {}
+    window.pfManejoRows = rows;
     const R = rows.slice().sort((a, b) => (b.data + b.criado).localeCompare(a.data + a.criado));
     // consumo: para cada lançamento, até o próximo do mesmo pasto+insumo
     const asc = rows.slice().sort((a, b) => a.data.localeCompare(b.data));
     const cons = {};
-    asc.forEach((r, i) => { const prox = asc.slice(i + 1).find((x) => x.pasto === r.pasto && x.insumo === r.insumo); if (prox && r.cab > 0) { const d = dias(r.data, prox.data); if (d > 0) cons[r.id] = { g: r.kg / r.cab / d * 1000, d }; } });
+    asc.forEach((r, i) => { const prox = asc.slice(i + 1).find((x) => x.pasto === r.pasto && x.insumo === r.insumo); if (prox && r.cab > 0 && r.kg > 0) { const d = dias(r.data, prox.data); if (d > 0) cons[r.id] = { g: r.kg / r.cab / d * 1000, d }; } });
     // onde está o gado
     const ult = {}; asc.forEach((r) => { ult[r.pasto] = r; });
     const onde = Object.values(ult).sort((a, b) => b.data.localeCompare(a.data));
@@ -1472,7 +1534,7 @@ window.dash={
     const totKg = rows.reduce((s, r) => s + r.kg, 0), totV = rows.reduce((s, r) => s + (r.valor || 0), 0);
     const cx = (id, t, s, v, c, open) => '<div class="cx-card' + (open ? ' open' : '') + '" id="mj-' + id + '"><button type="button" class="cx-h"><span class="cx-t">' + t + '<small>' + s + '</small></span><b class="cx-v">' + v + '</b><i>›</i></button><div class="cx-body">' + c + '</div></div>';
     if (!rows.length) { setTimeout(() => { try { desenharCusto(); } catch (e) {} }, 0); det.innerHTML = '<div class="pf-card"><p style="margin:0">Nenhum lançamento ainda. Use o formulário acima para lançar o primeiro fornecimento.</p></div>'; return; }
-    const ondeT = '<table class="rx-tb"><tr><th>Pasto</th><th>Último lançamento</th><th>Cab.</th></tr>' + onde.map((r) => '<tr><td>' + esc(r.pasto) + (r.lote ? '<div class="rx-ref">' + esc(r.lote) + '</div>' : '') + '</td><td>' + fd(r.data) + ' · ' + esc(r.insumo) + '</td><td>' + n0(r.cab) + '</td></tr>').join('') + '</table>';
+    const ondeT = '<table class="rx-tb"><tr><th>Pasto</th><th>Último lançamento</th><th>Cab.</th></tr>' + onde.map((r) => '<tr><td>' + esc(r.pasto) + (r.lote ? '<div class="rx-ref">' + esc(r.lote) + '</div>' : '') + (() => { const PA = pastoAtual(), lst = (r.animais || []).filter((n) => { const q = PA[nrm(n)]; return q && q.pasto === r.pasto; }); if (!lst.length) return ''; const c = compAnimais(lst).comp; return '<div class="rx-ref">' + Object.entries(c).map(([k, v]) => esc(k) + ' ' + v).join(' · ') + '<br>Nº: ' + lst.map(esc).join(', ') + (r.outros ? ' + ' + r.outros + ' sem número' : '') + '</div>'; })() + '</td><td>' + fd(r.data) + ' · ' + esc(r.insumo) + '</td><td>' + n0(r.cab) + '</td></tr>').join('') + '</table>';
     const ppT = '<table class="rx-tb"><tr><th>Pasto · insumo</th><th>kg</th><th>g/cab./dia</th></tr>' + Object.values(pp).sort((a, b) => a.pasto.localeCompare(b.pasto)).map((o) => '<tr><td>' + esc(o.pasto) + '<div class="rx-ref">' + esc(o.insumo) + ' · ' + o.n + ' lanç.' + (o.v ? ' · ' + R0(o.v) : '') + '</div></td><td>' + n1(o.kg) + '</td><td>' + (o.g.length ? n0(o.g.reduce((s, x) => s + x, 0) / o.g.length) : '–') + '</td></tr>').join('') + '</table><p class="rx-ref">g/cab./dia aparece quando há um próximo lançamento do mesmo insumo no mesmo pasto.</p>';
     const insT = '<table class="rx-tb"><tr><th>Insumo</th><th>kg</th><th>R$</th></tr>' + Object.entries(porIns).sort((a, b) => b[1].kg - a[1].kg).map(([i, o]) => '<tr><td>' + esc(i) + '</td><td>' + n1(o.kg) + '</td><td>' + (o.v ? R0(o.v) : '–') + '</td></tr>').join('') + '<tr class="t"><td>Total</td><td>' + n1(totKg) + '</td><td>' + (totV ? R0(totV) : '–') + '</td></tr></table>';
     const lisT = '<table class="rx-tb"><tr><th>Data · pasto</th><th>Insumo</th><th>kg</th><th></th></tr>' + R.map((r) => '<tr><td>' + fd(r.data) + ' · ' + esc(r.pasto) + '<div class="rx-ref">' + n0(r.cab) + ' cab.' + (r.lote ? ' · ' + esc(r.lote) : '') + (r.quem ? ' · ' + esc(r.quem) : '') + (r.obs ? ' · ' + esc(r.obs) : '') + (cons[r.id] ? ' · <span class="mj-pill">' + n0(cons[r.id].g) + ' g/cab./dia em ' + cons[r.id].d + ' dias</span>' : '') + '</div></td><td style="white-space:normal">' + esc(r.insumo) + (r.valor ? '<div class="rx-ref">' + R0(r.valor) + '</div>' : '') + '</td><td>' + n3(r.kg) + '</td><td><button type="button" class="mj-del" data-id="' + esc(r.id) + '">apagar</button></td></tr>').join('') + '</table>';
@@ -1565,6 +1627,7 @@ window.dash={
     return [i, f, 'Período escolhido'];
   }
   function relCusto(r) {
+    if (r.insumo === 'Movimentação de animais' || !r.kg) return { v: 0, est: false };
     if (r.valor) return { v: r.valor, est: false };
     const ps = ins.filter((p) => p.tipo === r.insumo && precoKg(p) > 0);
     if (!ps.length) return { v: 0, est: false, sem: true };
@@ -1578,7 +1641,7 @@ window.dash={
     const [ini, fim, nomePer] = relPeriodo(), pasto = selP.value;
     const ndias = Math.max(1, dias(ini, fim) + 1);
     const asc = rows.slice().sort((a, b) => a.data.localeCompare(b.data));
-    const cons = {}; asc.forEach((r, i) => { const prox = asc.slice(i + 1).find((x) => x.pasto === r.pasto && x.insumo === r.insumo); if (prox && r.cab > 0) { const dd = dias(r.data, prox.data); if (dd > 0) cons[r.id] = r.kg / r.cab / dd * 1000; } });
+    const cons = {}; asc.forEach((r, i) => { const prox = asc.slice(i + 1).find((x) => x.pasto === r.pasto && x.insumo === r.insumo); if (prox && r.cab > 0 && r.kg > 0) { const dd = dias(r.data, prox.data); if (dd > 0) cons[r.id] = r.kg / r.cab / dd * 1000; } });
     const F = asc.filter((r) => r.data >= ini && r.data <= fim && (!pasto || r.pasto === pasto));
     const T = trs.filter((t) => t.data >= ini && t.data <= fim).sort((a, b) => a.data.localeCompare(b.data));
     const titulo = 'Relatório do manejo · Fazenda Formiguinha', sub = nomePer + ' · ' + fd(ini) + ' a ' + fd(fim) + (pasto ? ' · pasto ' + pasto : ' · todos os pastos');
@@ -1587,6 +1650,7 @@ window.dash={
     const pp = {}, pi = {};
     F.forEach((r) => { const c = relCusto(r); kg += r.kg; custo += c.v; if (c.est) temEst = true; if (c.sem) semPreco++;
       const a = pp[r.pasto] = pp[r.pasto] || { kg: 0, v: 0, n: 0, cab: 0, ult: '', g: [], ins: {} }; a.kg += r.kg; a.v += c.v; a.n++; a.cab = Math.max(a.cab, r.cab || 0); if (r.data >= a.ult) a.ult = r.data; if (cons[r.id]) a.g.push(cons[r.id]); a.ins[r.insumo] = (a.ins[r.insumo] || 0) + r.kg;
+      if (r.insumo === 'Movimentação de animais') return;
       const b = pi[r.insumo] = pi[r.insumo] || { kg: 0, v: 0, n: 0, g: [] }; b.kg += r.kg; b.v += c.v; b.n++; if (cons[r.id]) b.g.push(cons[r.id]); });
     const cab = Object.values(pp).reduce((s, a) => s + a.cab, 0);
     const tCusto = T.reduce((s, t) => s + (t.custo || 0), 0), tAnim = T.reduce((s, t) => s + (t.animais || []).length, 0);
@@ -1689,13 +1753,16 @@ window.dash={
     e.preventDefault();
     const f = new FormData(form); const num = (v) => parseFloat(String(v || '').replace(',', '.')) || 0;
     const r = { data: f.get('data'), pasto: f.get('pasto'), lote: (f.get('lote') || '').trim(), cab: Math.round(num(f.get('cab'))), insumo: f.get('insumo'), kg: num(f.get('kg')), valor: num(f.get('valor')), quem: (f.get('quem') || '').trim(), obs: (f.get('obs') || '').trim(), criado: new Date().toISOString() };
-    if (!r.data || !r.pasto || !r.kg) { st.textContent = 'Preencha data, pasto e quantidade.'; return; }
+    { const nums = lerNums(), M = iaMap(); r.animais = nums.map((n) => M[nrm(n)] ? M[nrm(n)].n : n); r.outros = parseInt(document.getElementById('mj-an-outros').value, 10) || 0; r.comp = compAnimais(nums).comp; if (!r.animais.length) { delete r.animais; delete r.comp; } if (!r.outros) delete r.outros; }
+    const mov = r.insumo === 'Movimentação de animais';
+    if (!r.data || !r.pasto || (!r.kg && !mov)) { st.textContent = 'Preencha data, pasto e quantidade (ou escolha "Só movimentação de animais").'; return; }
+    if (mov && !r.animais && !r.cab) { st.textContent = 'Informe os animais ou as cabeças que foram para o pasto.'; return; }
     const bt = document.getElementById('mj-salvar'); bt.disabled = true;
     try {
       if (col && !local) { const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await col.doc(id).set(r); st.textContent = 'Lançamento salvo.'; }
       else { r.id = 'l' + Date.now(); rows.push(r); salvarLocal(); desenhar(); st.textContent = 'Salvo só neste aparelho (banco do painel indisponível).'; }
       try { localStorage.setItem(KEY + '|quem', r.quem); } catch (er) {}
-      form.kg.value = ''; form.valor.value = ''; form.obs.value = '';
+      form.kg.value = ''; form.valor.value = ''; form.obs.value = ''; document.getElementById('mj-an-nums').value = ''; document.getElementById('mj-an-outros').value = ''; anAtualizar(false);
     } catch (er) { st.textContent = 'Não foi possível salvar: ' + (er && er.message ? er.message : er); }
     bt.disabled = false;
   });
