@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261221081347">
+<meta name="painel-versao" content="20261221081449">
 <script>
 (function(){
-  var V='20261221081347';
+  var V='20261221081449';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1306,6 +1306,8 @@ window.dash={
   .mj-bt { font: 700 14px inherit; background: #1F3D2E; color: #fff; border: 0; border-radius: 10px; padding: 11px 14px; cursor: pointer; width: 100%; }
   .mj-bt:disabled { opacity: .5; }
   .mj-st { font-size: 12px; color: var(--color-fg-muted); margin: 6px 0 0; min-height: 16px; }
+  #mj-onde .rx-tb td:first-child { width: 48%; }
+  #mj-onde .rx-tb td:nth-child(2) div { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
   .mj-ed { font: 600 11px inherit; background: none; border: 1px solid #1F3D2E; color: #1F3D2E; border-radius: 10px; padding: 2px 8px; cursor: pointer; margin: 2px 0; }
   .mj-edbar { background: #FFF6DF; border: 1px solid #E8D29A; border-radius: 10px; padding: 7px 10px; font-size: 12.5px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
   .mj-edbar button { font: 600 12px inherit; background: none; border: 1px solid #b3261e; color: #b3261e; border-radius: 10px; padding: 3px 9px; cursor: pointer; }
@@ -1429,6 +1431,13 @@ window.dash={
     </form>
     <datalist id="mj-lotes"><option value="Vacas paridas"><option value="Vacas solteiras"><option value="Novilhas"><option value="Bezerros desmamados"><option value="Bezerras desmamadas"><option value="Touros"></datalist>
   </div>
+  <div class="pf-card" id="mj-troca"><style>#mj-troca .tf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#mj-troca label{font-size:11.5px;color:var(--color-fg-muted);display:grid;gap:3px;min-width:0}#mj-troca select,#mj-troca input{font:16px inherit;padding:7px 8px;border:1px solid #C79A2E;border-radius:8px;background:#FFFDF6;color:var(--color-fg);width:100%;box-sizing:border-box;min-width:0}#mj-troca p{font-size:12px;margin:6px 0 0}</style>
+    <h3 style="margin-top:0">Trocar de pasto</h3>
+    <div class="tf"><label>Sai do pasto<select id="tp-de"></select></label><label>Vai para o pasto<select id="tp-para"></select></label><label>Data<input type="date" id="tp-data"></label><label>Quem lançou<input id="tp-quem" placeholder="nome"></label></div>
+    <p id="tp-info" style="color:#1F3D2E;font-weight:600"></p>
+    <button type="button" class="mj-bt" id="tp-ok" style="margin-top:8px">Trocar todo o gado de pasto</button><p class="mj-st" id="tp-st"></p>
+    <p class="rx-ref" style="margin-top:4px">Leva todo o gado do pasto de origem, com as categorias e os números, para o pasto de destino. O de origem fica vazio. Se o destino já tiver gado, os animais são somados. Para levar só parte do gado, use − Retirar e + Adicionar no lançamento.</p>
+  </div>
   <div id="mj-det"></div>
   </div>
   <div class="cx-card open" id="cp-card" style="margin-top:12px"><button type="button" class="cx-h" id="cp-h"><span class="cx-t">Custo do pasto e custo total do rebanho<small>desembolsado + pasto (não desembolsado)</small></span><b class="cx-v" id="cp-v">–</b><i>›</i></button><div class="cx-body">
@@ -1499,6 +1508,30 @@ window.dash={
   // ---------- Animais no pasto (puxados da IATF 26/27) ----------
   let editId = null;
   let modo = 'total';
+  function tpOpcoes() { const de = document.getElementById('tp-de'), pa = document.getElementById('tp-para'); if (!de) return; const dv = de.value, pv = pa.value;
+    const ps = (window.pfMapaPastos || []).concat(['Curral', 'Outro']), d = document.getElementById('tp-data').value || hoje();
+    const com = ps.filter((p) => { const b = baseDe(p, d, null, null); return b && b.cab > 0; });
+    de.innerHTML = '<option value="">escolha</option>' + com.map((p) => '<option>' + esc(p) + '</option>').join(''); pa.innerHTML = '<option value="">escolha</option>' + ps.map((p) => '<option>' + esc(p) + '</option>').join('');
+    if (com.includes(dv)) de.value = dv; if (pv) pa.value = pv; tpInfo(); }
+  function tpInfo() { const el = document.getElementById('tp-info'), de = document.getElementById('tp-de').value, pa = document.getElementById('tp-para').value, d = document.getElementById('tp-data').value || hoje(); if (!de) { el.textContent = ''; return; }
+    const b = baseDe(de, d, null, null), bd = pa ? baseDe(pa, d, null, null) : null; el.textContent = de + ': ' + (b ? b.cab : 0) + ' cab.' + (b && b.cats ? ' (' + Object.entries(b.cats).map(([k, v]) => k + ' ' + v).join(' · ') + ')' : '') + (b && b.animais ? ' · ' + b.animais.length + ' com número' : '') + (pa ? ' → ' + pa + ' ficará com ' + ((bd ? bd.cab : 0) + (b ? b.cab : 0)) + ' cab.' : ''); }
+  window.pfTrocarPasto = (de) => { const c = document.getElementById('mj-troca'); if (!c) return; document.getElementById('tp-data').value = document.getElementById('tp-data').value || hoje(); tpOpcoes(); document.getElementById('tp-de').value = de; tpInfo(); c.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  ['tp-de', 'tp-para'].forEach((id) => document.getElementById(id).addEventListener('change', tpInfo));
+  document.getElementById('tp-data').addEventListener('change', tpOpcoes);
+  document.getElementById('tp-ok').addEventListener('click', async () => { const st = document.getElementById('tp-st'), de = document.getElementById('tp-de').value, pa = document.getElementById('tp-para').value, d = document.getElementById('tp-data').value || hoje(), quem = (document.getElementById('tp-quem').value || '').trim();
+    if (!de || !pa) { st.textContent = 'Escolha o pasto de saída e o de destino.'; return; } if (de === pa) { st.textContent = 'O destino tem que ser outro pasto.'; return; }
+    const b = baseDe(de, d, null, null); if (!b || !b.cab) { st.textContent = 'O pasto ' + de + ' não tem gado lançado nessa data.'; return; }
+    const bd = baseDe(pa, d, null, null), t0 = Date.now(), ent = { cab: b.cab, cats: b.cats || null, animais: b.animais || null };
+    const r1 = { data: d, pasto: de, lote: 'Pasto vazio', cab: 0, insumo: 'Movimentação de animais', kg: 0, valor: 0, quem, obs: 'Gado foi para ' + pa, mov: 'sub', delta: -b.cab, entrada: ent, criado: new Date(t0).toISOString() };
+    const cats = Object.assign({}, (bd && bd.cab && bd.cats) || {}); Object.entries(b.cats || {}).forEach(([k, v]) => { cats[k] = (cats[k] || 0) + v; });
+    const an = ((bd && bd.cab && bd.animais) || []).slice(); (b.animais || []).forEach((n) => { if (!an.some((x) => nrm(x) === nrm(n))) an.push(n); });
+    const r2 = { data: d, pasto: pa, lote: bd && bd.cab && bd.lote && bd.lote !== 'Pasto vazio' ? bd.lote + ' + ' + (b.lote || '') : (b.lote || ''), cab: ((bd && bd.cab) || 0) + b.cab, insumo: 'Movimentação de animais', kg: 0, valor: 0, quem, obs: 'Gado veio do ' + de, mov: 'add', delta: b.cab, entrada: ent, criado: new Date(t0 + 1000).toISOString() };
+    if (Object.keys(cats).length) r2.cats = cats; if (an.length) r2.animais = an;
+    const bt = document.getElementById('tp-ok'); bt.disabled = true;
+    try { await salvarReg(r1); await salvarReg(r2); st.textContent = b.cab + ' cab. levadas de ' + de + ' para ' + pa + ' em ' + fd(d) + '.'; document.getElementById('tp-de').value = ''; document.getElementById('tp-para').value = ''; setTimeout(tpOpcoes, 300); }
+    catch (er) { st.textContent = 'Não foi possível salvar: ' + (er.message || er); }
+    bt.disabled = false; });
+  setTimeout(() => { try { document.getElementById('tp-data').value = hoje(); tpOpcoes(); } catch (e) {} }, 400);
   const ordem = (r) => (r.data || '') + (r.criado || '');
   function baseDe(pasto, data, criado, excl) { let b = null; rows.forEach((x) => { if (x.pasto !== pasto || x.id === excl) return; if (ordem(x) <= (data || '') + (criado || '\uffff') && (!b || ordem(x) > ordem(b))) b = x; }); return b; }
   function setModo(m) { modo = m; document.querySelectorAll('#mj-modo button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === m)));
@@ -1530,7 +1563,7 @@ window.dash={
     document.getElementById('mj-an-nums').value = (r.animais || []).join(', '); setTimeout(() => { try { anLista(); } catch (e) {} }, 0); if (r.mov && r.entrada) { setModo(r.mov); document.getElementById('mj-an-nums').value = (r.entrada.animais || []).join(', '); setCats(r.entrada.cats || {}); anAtualizar(false); form.cab.value = r.entrada.cab || ''; modoInfo(); } else { setModo('total'); setCats(r.cats || {}); anAtualizar(false); form.cab.value = r.cab || ''; } calcValor();
     document.getElementById('mj-edtxt').textContent = 'Editando o lançamento de ' + fd(r.data) + ' · ' + r.pasto; document.getElementById('mj-edbar').hidden = false; document.getElementById('mj-salvar').textContent = 'Salvar alteração';
     form.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  document.addEventListener('click', (e) => { const b = e.target.closest('.mj-ed[data-ed]'); if (b) { e.preventDefault(); editar(b.dataset.ed); if (b.dataset.num) setTimeout(() => { const d = document.getElementById('mj-an-mk'); if (d) { d.open = true; try { anLista(); } catch (er) {} d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 350); return; } if (e.target.id === 'mj-edcancel') { sairEdicao(); form.kg.value = ''; form.valor.value = ''; form.obs.value = ''; document.getElementById('mj-an-nums').value = ''; setCats({}); anAtualizar(false); } });
+  document.addEventListener('click', (e) => { const tp = e.target.closest('.mj-tp[data-tp]'); if (tp) { e.preventDefault(); window.pfTrocarPasto(tp.dataset.tp); return; } const b = e.target.closest('.mj-ed[data-ed]'); if (b) { e.preventDefault(); editar(b.dataset.ed); if (b.dataset.num) setTimeout(() => { const d = document.getElementById('mj-an-mk'); if (d) { d.open = true; try { anLista(); } catch (er) {} d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 350); return; } if (e.target.id === 'mj-edcancel') { sairEdicao(); form.kg.value = ''; form.valor.value = ''; form.obs.value = ''; document.getElementById('mj-an-nums').value = ''; setCats({}); anAtualizar(false); } });
   const nrm = (n) => String(n).trim().replace(/^0+(?=\d)/, '').toUpperCase();
   const IA = () => window.pfIatfA || [];
   const iaMap = () => { const m = {}; IA().forEach((a) => { m[nrm(a.n)] = a; }); return m; };
@@ -1589,6 +1622,7 @@ window.dash={
   function desenhar() {
     try { desenharRel(); } catch (e) {}
     window.pfManejoRows = rows;
+    setTimeout(() => { try { tpOpcoes(); } catch (e) {} }, 0);
     const R = rows.slice().sort((a, b) => (b.data + b.criado).localeCompare(a.data + a.criado));
     // consumo: para cada lançamento, até o próximo do mesmo pasto+insumo
     const asc = rows.slice().sort((a, b) => a.data.localeCompare(b.data));
@@ -1606,7 +1640,7 @@ window.dash={
     const totKg = rows.reduce((s, r) => s + r.kg, 0), totV = rows.reduce((s, r) => s + (r.valor || 0), 0);
     const cx = (id, t, s, v, c, open) => '<div class="cx-card' + (open ? ' open' : '') + '" id="mj-' + id + '"><button type="button" class="cx-h"><span class="cx-t">' + t + '<small>' + s + '</small></span><b class="cx-v">' + v + '</b><i>›</i></button><div class="cx-body">' + c + '</div></div>';
     if (!rows.length) { setTimeout(() => { try { desenharCusto(); } catch (e) {} }, 0); det.innerHTML = '<div class="pf-card"><p style="margin:0">Nenhum lançamento ainda. Use o formulário acima para lançar o primeiro fornecimento.</p></div>'; return; }
-    const ondeT = '<table class="rx-tb"><tr><th>Pasto</th><th>Último lançamento</th><th>Cab.</th></tr>' + onde.map((r) => '<tr><td>' + esc(r.pasto) + (r.lote ? '<div class="rx-ref">' + esc(r.lote) + '</div>' : '') + (() => { const PA = pastoAtual(), lst = (r.animais || []).filter((n) => { const q = PA[nrm(n)]; return q && q.pasto === r.pasto; }); const cts = r.cats ? '<div class="rx-ref">' + Object.entries(r.cats).map(([k, v]) => esc(k) + ' ' + v).join(' · ') + '</div>' : ''; if (!lst.length) return cts + (r.cab ? '<div class="rx-ref" style="color:#8a6610">Sem números lançados · toque em editar e marque as vacas</div>' : ''); return cts + '<div class="rx-ref">Nº: ' + lst.map(esc).join(', ') + '</div>'; })() + '</td><td>' + fd(r.data) + ' · ' + esc(r.insumo) + '<div><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button> <button type="button" class="mj-ed" data-ed="' + esc(r.id) + '" data-num="1">nº dos animais</button></div></td><td>' + n0(cabAgora(r)) + '</td></tr>').join('') + '</table>';
+    const ondeT = '<table class="rx-tb"><tr><th>Pasto</th><th>Último lançamento</th><th>Cab.</th></tr>' + onde.map((r) => '<tr><td>' + esc(r.pasto) + (r.lote ? '<div class="rx-ref">' + esc(r.lote) + '</div>' : '') + (() => { const PA = pastoAtual(), lst = (r.animais || []).filter((n) => { const q = PA[nrm(n)]; return q && q.pasto === r.pasto; }); const cts = r.cats ? '<div class="rx-ref">' + Object.entries(r.cats).map(([k, v]) => esc(k) + ' ' + v).join(' · ') + '</div>' : ''; if (!lst.length) return cts + (r.cab ? '<div class="rx-ref" style="color:#8a6610">Sem números lançados · toque em editar e marque as vacas</div>' : ''); return cts + '<div class="rx-ref">Nº: ' + lst.map(esc).join(', ') + '</div>'; })() + '</td><td>' + fd(r.data) + ' · ' + esc(r.insumo) + '<div><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button> <button type="button" class="mj-ed" data-ed="' + esc(r.id) + '" data-num="1">nº dos animais</button>' + (cabAgora(r) ? ' <button type="button" class="mj-ed mj-tp" data-tp="' + esc(r.pasto) + '">trocar de pasto</button>' : '') + '</div></td><td>' + n0(cabAgora(r)) + '</td></tr>').join('') + '</table>';
     const ppT = '<table class="rx-tb"><tr><th>Pasto · insumo</th><th>kg</th><th>g/cab./dia</th></tr>' + Object.values(pp).sort((a, b) => a.pasto.localeCompare(b.pasto)).map((o) => '<tr><td>' + esc(o.pasto) + '<div class="rx-ref">' + esc(o.insumo) + ' · ' + o.n + ' lanç.' + (o.v ? ' · ' + R0(o.v) : '') + '</div></td><td>' + n1(o.kg) + '</td><td>' + (o.g.length ? n0(o.g.reduce((s, x) => s + x, 0) / o.g.length) : '–') + '</td></tr>').join('') + '</table><p class="rx-ref">g/cab./dia aparece quando há um próximo lançamento do mesmo insumo no mesmo pasto.</p>';
     const insT = '<table class="rx-tb"><tr><th>Insumo</th><th>kg</th><th>R$</th></tr>' + Object.entries(porIns).sort((a, b) => b[1].kg - a[1].kg).map(([i, o]) => '<tr><td>' + esc(i) + '</td><td>' + n1(o.kg) + '</td><td>' + (o.v ? R0(o.v) : '–') + '</td></tr>').join('') + '<tr class="t"><td>Total</td><td>' + n1(totKg) + '</td><td>' + (totV ? R0(totV) : '–') + '</td></tr></table>';
     const lisT = '<table class="rx-tb"><tr><th>Data · pasto</th><th>Insumo</th><th>kg</th><th></th></tr>' + R.map((r) => '<tr><td>' + fd(r.data) + ' · ' + esc(r.pasto) + '<div class="rx-ref">' + (r.delta ? (r.delta > 0 ? '+' : '−') + n0(Math.abs(r.delta)) + ' cab. → ' : '') + n0(r.cab) + ' cab.' + (r.lote ? ' · ' + esc(r.lote) : '') + (r.quem ? ' · ' + esc(r.quem) : '') + (r.obs ? ' · ' + esc(r.obs) : '') + (cons[r.id] ? ' · <span class="mj-pill">' + n0(cons[r.id].g) + ' g/cab./dia em ' + cons[r.id].d + ' dias</span>' : '') + '</div></td><td style="white-space:normal">' + esc(r.insumo) + (r.valor ? '<div class="rx-ref">' + R0(r.valor) + '</div>' : '') + '</td><td>' + n3(r.kg) + '</td><td><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button> <button type="button" class="mj-del" data-id="' + esc(r.id) + '">apagar</button></td></tr>').join('') + '</table>';
