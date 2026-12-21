@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261221060140">
+<meta name="painel-versao" content="20261221060341">
 <script>
 (function(){
-  var V='20261221060140';
+  var V='20261221060341';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1124,7 +1124,7 @@ window.dash={
     return Object.entries(g).map(([k, v]) => { const p = v.filter(pren).length, cic = v.filter(a => a[6]==='Vazia Ciclando').length, an = v.length - p - cic;
       return '<div class="ia-card"><div class="ia-lin"><b>'+k+'</b><b>'+pc(p, v.length)+'%</b></div>' +
         '<div class="ia-bar"><i style="width:'+pc(p,v.length)+'%;background:#2F7A4C"></i><i style="width:'+pc(cic,v.length)+'%;background:#C79A2E"></i><i style="width:'+pc(an,v.length)+'%;background:#A65F3F"></i></div>' +
-        '<div class="ia-sub">'+n0(v.length)+' inseminadas · '+p+' prenhas · '+cic+' vazias ciclando · '+an+' vazias em anestro</div></div>'; }).join('');
+        '<div class="ia-sub">'+n0(v.length)+(v.length===1?' inseminada':' inseminadas')+' · '+p+(p===1?' prenha':' prenhas')+' · '+cic+' ciclando · '+an+' em anestro</div></div>'; }).join('');
   }
   function desenhar(){
     const el = document.getElementById('ia-res'); if (!el) return;
@@ -1133,6 +1133,11 @@ window.dash={
     const h = hoje();
     const prox = AG.find(x => x.d >= h);
     let html = '';
+    const pre = A.filter(a => a[2].includes('Precoce')), preP = pre.filter(pren).length;
+    const lt = (k) => A.filter(a => a[1]===k).length;
+    html += '<div class="ia-card" style="border-top:3px solid #1F3D2E"><b style="font-size:13.5px">Animais na estação 26/27</b>' +
+      '<div class="ia-k" style="margin:8px 0 0"><div><span>1ª etapa · IATF 21/11</span><b>'+A.length+'</b><small>LT 1: '+lt('LT1')+' · Novilhas e paridas: '+lt('NOV')+' (inclui '+pre.length+' precoces)</small></div>' +
+      '<div><span>2ª etapa · IATF 30/12</span><b>63</b><small>LT 1: 24 · LT 3: 28 · Novilhas: 11</small></div></div></div>';
     // agenda da 2ª etapa
     html += '<h3>2ª etapa · programação da FOCO</h3>';
     if (prox) html += '<p class="ia-sub" style="margin:0 0 6px">Próximo passo: <b>'+prox.t+'</b> em '+dBR(prox.d)+'</p>';
@@ -1144,6 +1149,8 @@ window.dash={
     html += '<div class="ia-k"><div class="'+(pc(P,A.length)>=50?'ok':'ru')+'"><span>Taxa de prenhez</span><b>'+pc(P,A.length)+'%</b><small>'+P+' prenhas de '+A.length+' inseminadas</small></div>' +
       '<div><span>Vazias</span><b>'+V+'</b><small>'+cic+' ciclando · '+an+' em anestro</small></div>' +
       '<div><span>IATF</span><b>21/11/2026</b><small>touro Bullet Proof (1 com IT 1498)</small></div>' +
+      '<div><span>Precoces</span><b>'+pc(preP,pre.length)+'%</b><small>'+preP+' prenhas de '+pre.length+' · primíparas '+pre.filter(a=>a[2]==='Primípara Precoce'&&pren(a)).length+' de '+pre.filter(a=>a[2]==='Primípara Precoce').length+' · nulíparas '+pre.filter(a=>a[2]==='Nulípara Precoce'&&pren(a)).length+' de '+pre.filter(a=>a[2]==='Nulípara Precoce').length+'</small></div>' +
+      '<div><span>Inseminadas</span><b>'+A.length+'</b><small>LT 1: '+lt('LT1')+' · Novilhas e paridas: '+lt('NOV')+'</small></div>' +
       '<div><span>Parto previsto</span><b>'+dBR(A.find(pren)[7])+'</b><small>'+P+' bezerros esperados</small></div></div>';
     html += '<div class="ia-leg"><span><i style="background:#2F7A4C"></i>Prenhas</span><span><i style="background:#C79A2E"></i>Vazias ciclando</span><span><i style="background:#A65F3F"></i>Vazias em anestro</span></div>';
     html += '<b style="font-size:12.5px">Por lote</b>' + grupo(A, a => LOTE[a[1]]);
