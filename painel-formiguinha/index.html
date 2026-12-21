@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261221081449">
+<meta name="painel-versao" content="20261221081759">
 <script>
 (function(){
-  var V='20261221081449';
+  var V='20261221081759';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -685,10 +685,11 @@ window.dash={
   const usaSat = () => SAT && SAT_OK === true;
   const visBt = () => '<span class="mp-vis" role="group" aria-label="Visão do mapa"><button type="button" data-vis="sat" aria-pressed="' + SAT + '">Satélite</button><button type="button" data-vis="desenho" aria-pressed="' + !SAT + '">Desenho</button></span>';
   const satNota = () => SAT && SAT_OK === false ? '<p class="mp-info">A imagem de satélite não carrega nesta janela. Ela aparece pelo link do painel (GitHub).</p>' : '';
-  function redraw() { try { mini(); pagina(); mjMapa(); const sel = document.querySelector('#mj-form select[name=pasto]'); if (sel && sel.value) window.pfMapaSel(sel.value); } catch (er) { console.error('mapa', er); } }
+  function redraw() { try { document.dispatchEvent(new Event('manejo:onde')); } catch (e) {} try { mini(); pagina(); mjMapa(); const sel = document.querySelector('#mj-form select[name=pasto]'); if (sel && sel.value) window.pfMapaSel(sel.value); } catch (er) { console.error('mapa', er); } }
   window.pfMapaPastos = pastos.map((p) => nome(p.nome));
   const haPasto = pastos.reduce((s, p) => s + p.ha, 0);
   window.pfMapa = { haTotal: M.plantas.reduce((s, p) => s + p.ha, 0), haPasto, pastos: pastos.length };
+  window.pfMapaAPI = { pt, W, H, pastos: pastos.map((p) => ({ nome: nome(p.nome), pts: p.pts, ha: p.ha })), svg: (id) => svg(id, false) };
 
   function distribuir() {
     const G = window.pfGado; if (!G) return null;
@@ -969,6 +970,7 @@ window.dash={
       <button type="button" class="pf-home-item" data-ir="iatf" style="--pf-c:#A65F3F"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg></span><span class="pf-home-t">IATF 26/27</span><span class="pf-home-s">DG da 1ª etapa e agenda da 2ª</span></button>
       <button type="button" class="pf-home-item" data-ir="ficha" style="--pf-c:#6B4E9B"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="2.6"/><path d="M8 17c.6-2 2.2-3 4-3s3.4 1 4 3"/></svg></span><span class="pf-home-t">Ficha do animal</span><span class="pf-home-s">Busca pelo número: IATF, DG e partos</span></button>
       <button type="button" class="pf-home-item" data-ir="manejo" style="--pf-c:#6A994E"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20c0-6 3-10 7-12M12 8c3 1 6 4 7 12M9 20c0-4 1-7 3-9"/></svg></span><span class="pf-home-t">Manejo de pasto</span><span class="pf-home-s">Sal, proteinado e insumos por pasto</span></button>
+      <button type="button" class="pf-home-item" data-ir="ronda" style="--pf-c:#2F7A4C"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span><span class="pf-home-t">Ronda de pasto</span><span class="pf-home-s">Mapa, gado por pasto e percurso no GPS</span></button>
       <button type="button" class="pf-home-item" data-ir="mapa" style="--pf-c:#2fa38a"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span class="pf-home-t">Mapa da fazenda</span><span class="pf-home-s">Pastos, áreas e plantas do INCRA</span></button>
       <button type="button" class="pf-home-item" data-ir="projecao" style="--pf-c:#C79A2E"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-6"/><path d="M17 7h3v3"/></svg></span><span class="pf-home-t">Projeção 2027</span><span class="pf-home-s">Custo previsto × realizado por mês</span></button>
       <button type="button" class="pf-home-item" data-ir="semana" style="--pf-c:#4a8fe7"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="pf-home-t">Vencimentos da semana</span><span class="pf-home-s">Próximos 7 dias</span></button>
@@ -1062,6 +1064,7 @@ window.dash={
     <button type="button" role="tab" data-tab="gado">Controle de gado</button>
     <button type="button" role="tab" data-tab="manejo">Manejo de pasto</button>
     <button type="button" role="tab" data-tab="mapa">Mapa da fazenda</button>
+    <button type="button" role="tab" data-tab="ronda">Ronda de pasto</button>
     <button type="button" role="tab" data-tab="projecao">Projeção 2027</button>
     <button type="button" role="tab" data-tab="iatf">IATF 26/27</button>
     <button type="button" role="tab" data-tab="ficha">Ficha do animal</button>
@@ -1279,6 +1282,122 @@ window.dash={
   document.getElementById('fa-q').addEventListener('input', (e) => { q = e.target.value.trim(); const M = dados(); const k = norm(q); if (q && M[k]) sel = k; desenhar(); });
   document.addEventListener('click', (e) => { if (e.target.closest('[data-ir="ficha"], [data-tab="ficha"]')) setTimeout(desenhar, 0); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(desenhar, 80)); else setTimeout(desenhar, 80);
+})();
+</script>
+
+  
+<style>
+  #ronda, #ronda * { box-sizing:border-box; min-width:0; } #ronda { max-width:100%; overflow-x:hidden; }
+  #ronda .rd-k { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:8px 0; }
+  #ronda .rd-k div { background:#F3EFE3; border-radius:10px; padding:7px 8px; }
+  #ronda .rd-k span { display:block; font-size:11px; color:var(--color-fg-muted); } #ronda .rd-k b { font-size:18px; color:#1F3D2E; font-variant-numeric:tabular-nums; }
+  #ronda .rd-bts { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+  #ronda .rd-bts button { flex:1 1 120px; font:700 14px inherit; border-radius:12px; padding:12px 10px; cursor:pointer; border:1px solid #1F3D2E; background:#fff; color:#1F3D2E; }
+  #ronda .rd-bts button.go { background:#2F7A4C; border-color:#2F7A4C; color:#fff; } #ronda .rd-bts button.stop { background:#b3261e; border-color:#b3261e; color:#fff; }
+  #ronda .rd-live { background:#1F3D2E; color:#fff; border-radius:12px; padding:10px 12px; font-size:13px; }
+  #ronda .rd-live b { font-size:16px; } #ronda .rd-live small { color:#E8D29A; display:block; margin-top:2px; }
+  #ronda .rd-card { background:var(--color-bg,#fff); border:1px solid #E3DCCB; border-radius:12px; padding:9px 11px; margin:0 0 8px; overflow-wrap:anywhere; }
+  #ronda .rd-card h4 { margin:0; font-size:14px; color:#1F3D2E; display:flex; justify-content:space-between; gap:8px; }
+  #ronda .rd-card p { margin:3px 0 0; font-size:12.5px; } #ronda .rd-card .m { color:var(--color-fg-muted); font-size:11.5px; }
+  #ronda .rd-in { width:100%; font:16px inherit; padding:8px 9px; border:1px solid #C79A2E; border-radius:8px; background:#FFFDF6; margin:4px 0; }
+  #ronda .mp-svg .rd-trk { fill:none; stroke:#ff3b30; stroke-width:3.2; stroke-linejoin:round; stroke-linecap:round; }
+  #ronda .mp-svg .rd-old { fill:none; stroke:#ffd60a; stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
+  #ronda .mp-svg .rd-eu { fill:#0a84ff; stroke:#fff; stroke-width:2.5; }
+  #ronda .mp-svg .rd-pt { fill:#ff9500; stroke:#fff; stroke-width:2; }
+  #ronda .rd-aviso { font-size:12px; background:#FFF6DF; border:1px solid #E8D29A; border-radius:10px; padding:7px 10px; margin:8px 0; }
+</style>
+<section class="pf-page" id="ronda" role="tabpanel" hidden>
+  <h2 class="gd-h">Ronda de pasto · Fazenda Formiguinha</h2>
+  <p class="rx-sub">Gado em cada pasto e o caminho percorrido na ronda</p>
+  <p class="pf-muted">O mapa mostra quantas cabeças há em cada pasto, pelo último lançamento do Manejo de pasto. Para gravar a ronda, toque em "Iniciar ronda" e ande com o painel aberto: o celular usa o GPS e desenha no mapa (em vermelho) o caminho feito, em quais pastos a pessoa passou, a distância e o tempo. Durante a ronda dá para marcar pontos com observação (animal doente, cerca, água, cocho). O GPS só funciona pelo link do painel no GitHub, com a tela ligada; dentro do Claude o navegador bloqueia a localização. As rondas ficam guardadas no celular em que foram feitas; use "Copiar resumo" para mandar no WhatsApp.</p>
+  <div class="rd-k" id="rd-k"></div>
+  <div id="rd-mapa"></div>
+  <p class="mp-info" id="rd-mp-info">Toque num pasto para ver o gado que está nele.</p>
+  <div id="rd-ctrl"></div>
+  <h3 style="font-size:14px;margin:14px 0 6px;color:#1F3D2E">Gado por pasto</h3>
+  <div id="rd-pastos"></div>
+  <h3 style="font-size:14px;margin:14px 0 6px;color:#1F3D2E">Histórico de rondas por data</h3>
+  <div id="rd-hist"></div>
+</section>
+<script>
+(function(){
+  const KEY = 'ronda|formiguinha';
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const n0 = (v) => Math.round(v || 0).toLocaleString('pt-BR'), n1 = (v) => (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fdt = (ms) => { const d = new Date(ms); return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+  const dur = (ms) => { const m = Math.round(ms / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
+  const dist = (a, b) => { const R = 6371000, r = Math.PI / 180, dLa = (b[1] - a[1]) * r, dLo = (b[0] - a[0]) * r; const x = Math.sin(dLa / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+  const dentro = (p, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if (((a[1] > p[1]) !== (b[1] > p[1])) && (p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0])) c = !c; } return c; };
+  const API = () => window.pfMapaAPI;
+  const pastoDe = (p) => { const A = API(); if (!A) return null; const x = A.pastos.find((q) => dentro(p, q.pts)); return x ? x.nome : null; };
+  let rondas = []; try { rondas = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { rondas = []; }
+  const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(rondas)); } catch (e) {} };
+  let atual = null, watch = null, lock = null, verId = null, ultimoErro = '';
+  function gado() { const R = window.pfManejoRows || [], u = {}; R.slice().sort((a, b) => ((a.data || '') + (a.criado || '')).localeCompare((b.data || '') + (b.criado || ''))).forEach((r) => { u[r.pasto] = r; }); return u; }
+  function trilha(pts, cls) { const A = API(); if (!A || pts.length < 2) return ''; return '<path class="' + cls + '" d="M' + pts.map((p) => A.pt(p).map((v) => v.toFixed(1)).join(',')).join('L') + '"/>'; }
+  function desenharMapa() { const A = API(), el = document.getElementById('rd-mapa'); if (!A || !el) return;
+    el.innerHTML = '<div class="mp-wrap">' + A.svg('rd') + '</div>';
+    const sv = el.querySelector('svg'); if (!sv) return; let extra = '';
+    const ver = verId ? rondas.find((r) => r.id === verId) : null;
+    if (ver) { extra += trilha(ver.pts.map((p) => [p[0], p[1]]), 'rd-old'); (ver.marcas || []).forEach((m) => { const q = A.pt(m.p); extra += '<circle class="rd-pt" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="6"/>'; }); }
+    if (atual) { extra += trilha(atual.pts.map((p) => [p[0], p[1]]), 'rd-trk'); (atual.marcas || []).forEach((m) => { const q = A.pt(m.p); extra += '<circle class="rd-pt" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="6"/>'; });
+      const l = atual.pts[atual.pts.length - 1]; if (l) { const q = A.pt(l); extra += '<circle class="rd-eu" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="7"/>'; } }
+    sv.insertAdjacentHTML('beforeend', extra); }
+  function kpis() { const G = gado(), L = Object.values(G).filter((r) => (r.cab || 0) > 0); document.getElementById('rd-k').innerHTML = '<div><span>Cabeças</span><b>' + n0(L.reduce((s, r) => s + (r.cab || 0), 0)) + '</b></div><div><span>Pastos com gado</span><b>' + L.length + '</b></div><div><span>Rondas</span><b>' + rondas.length + '</b></div>'; }
+  function pastosLista() { const G = gado(), A = API(), nomes = A ? A.pastos.map((p) => p.nome) : Object.keys(G);
+    const vis = atual ? new Set(atual.visitados) : null;
+    document.getElementById('rd-pastos').innerHTML = nomes.map((n) => { const r = G[n], c = r ? (r.cab || 0) : 0;
+      return '<div class="rd-card"><h4><span>' + esc(n) + (vis && vis.has(n) ? ' <span style="color:#2F7A4C;font-size:12px">✓ passou</span>' : '') + '</span><span>' + n0(c) + ' cab.</span></h4>' +
+        (r && c ? (r.cats ? '<p>' + Object.entries(r.cats).map(([k, v]) => esc(k) + ' ' + v).join(' · ') + '</p>' : (r.lote ? '<p>' + esc(r.lote) + '</p>' : '')) + (r.animais && r.animais.length ? '<p class="m">Nº: ' + r.animais.map(esc).join(', ') + '</p>' : '') : '<p class="m">' + (r ? 'Pasto vazio' : 'Sem lançamento no manejo') + '</p>') +
+        (r ? '<p class="m">Lançamento de ' + esc((r.data || '').split('-').reverse().join('/')) + '</p>' : '') + '</div>'; }).join(''); }
+  function km(pts) { let d = 0; for (let i = 1; i < pts.length; i++) d += dist(pts[i - 1], pts[i]); return d; }
+  function ctrl() { const el = document.getElementById('rd-ctrl'), semGps = !('geolocation' in navigator);
+    if (!atual) { el.innerHTML = (verId ? '<div class="rd-aviso">Mostrando no mapa, em amarelo, a ronda de ' + esc(fdt((rondas.find((r) => r.id === verId) || {}).ini || 0)) + '. <a href="#" id="rd-limpar">Esconder</a></div>' : '') +
+        '<input class="rd-in" id="rd-quem" placeholder="Quem está fazendo a ronda">' + '<div class="rd-bts"><button type="button" class="go" id="rd-ini">Iniciar ronda</button></div>' + (semGps ? '<div class="rd-aviso">Este navegador não tem GPS disponível.</div>' : '') + (ultimoErro ? '<div class="rd-aviso">' + esc(ultimoErro) + '</div>' : '');
+      try { document.getElementById('rd-quem').value = localStorage.getItem(KEY + '|quem') || ''; } catch (e) {} return; }
+    const d = km(atual.pts), t = Date.now() - atual.ini, l = atual.pts[atual.pts.length - 1], aqui = l ? pastoDe(l) : null;
+    el.innerHTML = '<div class="rd-live"><b>Ronda em andamento</b> · ' + dur(t) + ' · ' + (d >= 1000 ? n1(d / 1000) + ' km' : n0(d) + ' m') + '<small>' + (l ? (aqui ? 'Você está no pasto ' + esc(aqui) : 'Você está fora dos pastos do mapa') + ' · precisão ' + n0(l[3] || 0) + ' m' : 'Procurando o sinal do GPS…') + ' · ' + atual.pts.length + ' pontos · pastos: ' + (atual.visitados.length ? atual.visitados.map(esc).join(', ') : '—') + '</small></div>' +
+      '<input class="rd-in" id="rd-obs" placeholder="Observação do ponto (ex.: vaca 23 mancando, cocho vazio)"><div class="rd-bts"><button type="button" id="rd-marca">Marcar ponto aqui</button><button type="button" class="stop" id="rd-fim">Encerrar e salvar</button></div>' +
+      (atual.marcas.length ? '<p class="mp-info">' + atual.marcas.map((m) => '• ' + esc(m.obs || 'ponto') + (m.pasto ? ' (' + esc(m.pasto) + ')' : '')).join('<br>') + '</p>' : '') + (ultimoErro ? '<div class="rd-aviso">' + esc(ultimoErro) + '</div>' : ''); }
+  function hist() { const el = document.getElementById('rd-hist'); if (!rondas.length) { el.innerHTML = '<p class="rx-sub">Nenhuma ronda gravada neste celular ainda.</p>'; return; }
+    const dia = (ms) => { const d = new Date(ms); return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear(); }; let ult = '';
+    el.innerHTML = rondas.slice().sort((a, b) => b.ini - a.ini).map((r) => { const dd = dia(r.ini), cab = dd !== ult ? (ult = dd, '<h4 style="margin:12px 0 6px;font-size:13px;color:#1F3D2E">' + dd + ' · ' + rondas.filter((x) => dia(x.ini) === dd).length + (rondas.filter((x) => dia(x.ini) === dd).length === 1 ? ' ronda' : ' rondas') + '</h4>') : ''; return cab + '<div class="rd-card"><h4><span>' + fdt(r.ini) + (r.quem ? ' · ' + esc(r.quem) : '') + '</span><span>' + (r.dist >= 1000 ? n1(r.dist / 1000) + ' km' : n0(r.dist) + ' m') + '</span></h4><p class="m">' + dur(r.fim - r.ini) + ' · pastos: ' + (r.visitados.length ? r.visitados.map(esc).join(', ') : '—') + '</p>' +
+      (r.marcas && r.marcas.length ? '<p>' + r.marcas.map((m) => '• ' + esc(m.obs || 'ponto') + (m.pasto ? ' (' + esc(m.pasto) + ')' : '')).join('<br>') + '</p>' : '') +
+      '<div class="rd-bts" style="margin:6px 0 0"><button type="button" data-ver="' + r.id + '">' + (verId === r.id ? 'Esconder do mapa' : 'Ver no mapa') + '</button><button type="button" data-cp="' + r.id + '">Copiar resumo</button><button type="button" data-del="' + r.id + '" style="flex:0 1 90px;border-color:#b3261e;color:#b3261e">apagar</button></div></div>'; }).join(''); }
+  function tudo() { try { kpis(); desenharMapa(); ctrl(); pastosLista(); hist(); } catch (e) { console.error('ronda', e); } }
+  function ponto(pos) { if (!atual) return; const c = pos.coords, p = [c.longitude, c.latitude, Date.now(), c.accuracy || 0]; ultimoErro = '';
+    if (c.accuracy && c.accuracy > 60) { ctrl(); return; }
+    const l = atual.pts[atual.pts.length - 1]; if (l && dist(l, p) < 4) return; atual.pts.push(p);
+    const pa = pastoDe(p); if (pa && !atual.visitados.includes(pa)) atual.visitados.push(pa);
+    try { localStorage.setItem(KEY + '|atual', JSON.stringify(atual)); } catch (e) {}
+    desenharMapa(); ctrl(); pastosLista(); }
+  async function travarTela() { try { if ('wakeLock' in navigator) lock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  function iniciar() { if (!('geolocation' in navigator)) { ultimoErro = 'Sem GPS neste navegador.'; ctrl(); return; }
+    const quem = (document.getElementById('rd-quem') || {}).value || ''; try { localStorage.setItem(KEY + '|quem', quem); } catch (e) {}
+    atual = { id: 'r' + Date.now(), ini: Date.now(), quem: quem.trim(), pts: [], marcas: [], visitados: [] }; verId = null; ultimoErro = '';
+    try { watch = navigator.geolocation.watchPosition(ponto, (er) => { ultimoErro = er.code === 1 ? 'A localização foi bloqueada. Abra o painel pelo link do GitHub no Safari e permita a localização (Ajustes › Privacidade › Serviços de Localização › Safari).' : 'Sem sinal do GPS (' + (er.message || er.code) + '). Continue andando ao ar livre.'; ctrl(); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }); } catch (e) { ultimoErro = 'Não foi possível ligar o GPS aqui.'; }
+    travarTela(); tudo(); }
+  function encerrar() { if (watch != null) try { navigator.geolocation.clearWatch(watch); } catch (e) {} watch = null; try { lock && lock.release(); } catch (e) {} lock = null;
+    if (atual) { atual.fim = Date.now(); atual.dist = km(atual.pts); if (atual.pts.length || atual.marcas.length) { rondas.push(atual); salvar(); verId = atual.id; } }
+    atual = null; try { localStorage.removeItem(KEY + '|atual'); } catch (e) {} tudo(); }
+  function resumo(r) { return '*Ronda de pasto · Fazenda Formiguinha*\n' + fdt(r.ini) + (r.quem ? ' · ' + r.quem : '') + '\nDistância: ' + (r.dist >= 1000 ? n1(r.dist / 1000) + ' km' : n0(r.dist) + ' m') + ' · tempo: ' + dur(r.fim - r.ini) + '\nPastos percorridos: ' + (r.visitados.join(', ') || '—') + (r.marcas && r.marcas.length ? '\n\n*Pontos marcados*\n' + r.marcas.map((m) => '• ' + (m.obs || 'ponto') + (m.pasto ? ' (' + m.pasto + ')' : '') + ' · ' + fdt(m.t)).join('\n') : ''); }
+  document.getElementById('ronda').addEventListener('click', async (e) => {
+    const t = e.target;
+    if (t.id === 'rd-ini') { iniciar(); return; }
+    if (t.id === 'rd-fim') { if (t.dataset.ok !== '1') { t.dataset.ok = '1'; t.textContent = 'Toque de novo para encerrar'; setTimeout(() => { t.dataset.ok = ''; t.textContent = 'Encerrar e salvar'; }, 4000); return; } encerrar(); return; }
+    if (t.id === 'rd-marca') { const l = atual && atual.pts[atual.pts.length - 1]; if (!l) { ultimoErro = 'Ainda sem posição do GPS para marcar o ponto.'; ctrl(); return; } const obs = (document.getElementById('rd-obs').value || '').trim(); atual.marcas.push({ p: [l[0], l[1]], t: Date.now(), obs, pasto: pastoDe(l) }); try { localStorage.setItem(KEY + '|atual', JSON.stringify(atual)); } catch (er) {} desenharMapa(); ctrl(); return; }
+    if (t.id === 'rd-limpar') { e.preventDefault(); verId = null; tudo(); return; }
+    const v = t.closest('[data-ver]'); if (v) { verId = verId === v.dataset.ver ? null : v.dataset.ver; tudo(); if (verId) document.getElementById('rd-mapa').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    const c = t.closest('[data-cp]'); if (c) { const r = rondas.find((x) => x.id === c.dataset.cp); try { await navigator.clipboard.writeText(resumo(r)); c.textContent = 'Copiado'; } catch (er) { c.textContent = 'Não copiou'; } setTimeout(() => { c.textContent = 'Copiar resumo'; }, 2500); return; }
+    const d = t.closest('[data-del]'); if (d) { if (d.dataset.ok !== '1') { d.dataset.ok = '1'; d.textContent = 'confirmar'; setTimeout(() => { d.dataset.ok = ''; d.textContent = 'apagar'; }, 4000); return; } rondas = rondas.filter((x) => x.id !== d.dataset.del); if (verId === d.dataset.del) verId = null; salvar(); tudo(); }
+  });
+  // retoma uma ronda que estava em andamento (ex.: a tela recarregou)
+  try { const a = JSON.parse(localStorage.getItem(KEY + '|atual') || 'null'); if (a && a.id) { atual = a; watch = navigator.geolocation.watchPosition(ponto, () => {}, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }); } } catch (e) {}
+  setInterval(() => { if (atual) ctrl(); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && atual && !lock) travarTela(); });
+  document.addEventListener('manejo:onde', () => { if (!document.getElementById('ronda').hidden || !atual) tudo(); });
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-ir="ronda"], [data-tab="ronda"]')) setTimeout(tudo, 0); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(tudo, 600)); else setTimeout(tudo, 600);
 })();
 </script>
 
