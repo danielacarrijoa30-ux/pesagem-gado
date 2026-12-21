@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261221074917">
+<meta name="painel-versao" content="20261221075233">
 <script>
 (function(){
-  var V='20261221074917';
+  var V='20261221075233';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -701,7 +701,7 @@ window.dash={
     const MO = window.pfManejoOnde;
     if (MO && Object.keys(MO).length) {
       const tc = G.cats.reduce((x, c) => x + c.cab, 0) || 1, tk = G.cats.reduce((x, c) => x + c.cab * c.kgU, 0), ta = G.cats.reduce((x, c) => x + c.cab * c.arrU, 0), vaca = G.cats.find((c) => /Vacas/.test(c.n));
-      res.forEach((r) => { const o = MO[nome(r.p.nome)]; if (o) { const u = o.vacas && vaca ? vaca : null; r.cab = o.cab; r.kg = o.cab * (u ? u.kgU : tk / tc); r.arr = o.cab * (u ? u.arrU : ta / tc); r.manejo = o.data; r.por = {}; } else r.est = true; });
+      res.forEach((r) => { const o = MO[nome(r.p.nome)]; if (o) { const u = o.vacas && vaca ? vaca : null; r.cab = o.cab; r.kg = o.cab * (u ? u.kgU : tk / tc); r.arr = o.cab * (u ? u.arrU : ta / tc); r.manejo = o.data; r.por = {}; } else { r.cab = 0; r.kg = 0; r.arr = 0; r.por = {}; r.vazio = true; } });
     }
     return res;
   }
@@ -741,7 +741,7 @@ window.dash={
       '<div class="cx-card" id="mp-doc"><button type="button" class="cx-h"><span class="cx-t">Dados do imóvel<small>plantas certificadas no SIGEF</small></span><b class="cx-v">INCRA</b><i>›</i></button><div class="cx-body"><table class="rx-tb">' +
       [['Código INCRA/SNCR', M.incra], ['Matrícula', '372 · ' + M.cartorio], ['Município', M.municipio], ['Proprietário na planta', M.proprietario], ['Certificação', M.certificacao], ['Responsável técnico', M.rt]].map(([a, b]) => '<tr><td>' + a + '</td><td style="white-space:normal">' + b + '</td></tr>').join('') + '</table></div></div>';
   }
-  const infoTxt = (i) => { const P = pastos[i], D = distribuir(), d = D ? D[i] : null; return '<b>' + nome(P.nome) + '</b>: ' + n2(P.ha) + ' ha' + (d ? ' · ' + d.cab + ' cab. · ' + Math.round(d.arr).toLocaleString('pt-BR') + ' @ · ' + n2(d.kg / 450 / P.ha) + ' UA/ha · ' + n1(d.arr / P.ha) + ' @/ha' + (d.manejo ? '<br><small>Cabeças do lançamento do manejo de ' + d.manejo.slice(8, 10) + '/' + d.manejo.slice(5, 7) + '</small>' : d.est ? '<br><small>~ estimado pelo inventário (sem lançamento neste pasto)</small>' : '') : ''); };
+  const infoTxt = (i) => { const P = pastos[i], D = distribuir(), d = D ? D[i] : null; return '<b>' + nome(P.nome) + '</b>: ' + n2(P.ha) + ' ha' + (d ? ' · ' + d.cab + ' cab. · ' + Math.round(d.arr).toLocaleString('pt-BR') + ' @ · ' + n2(d.kg / 450 / P.ha) + ' UA/ha · ' + n1(d.arr / P.ha) + ' @/ha' + (d.manejo ? '<br><small>Cabeças do lançamento do manejo de ' + d.manejo.slice(8, 10) + '/' + d.manejo.slice(5, 7) + '</small>' : d.vazio ? '<br><small>Sem gado lançado neste pasto no manejo</small>' : d.est ? '<br><small>~ estimado pelo inventário (sem lançamento neste pasto)</small>' : '') : ''); };
   function mjMapa() { const el = document.getElementById('mj-mapa'); if (!el) return; el.innerHTML = '<div style="display:flex;justify-content:flex-end">' + visBt() + '</div><div class="mp-wrap" style="margin-top:6px">' + svg('mj', false) + '</div>' + satNota() + '<p class="mp-info" id="mj-mp-info">Escolha o pasto no formulário ou toque nele no mapa.</p>'; }
   window.pfMapaSel = (n) => { const i = pastos.findIndex((p) => nome(p.nome) === n); document.querySelectorAll('.mp-svg .pa[data-mp="mj"]').forEach((x) => x.classList.toggle('on', +x.dataset.i === i)); const sv = document.querySelector('#mj-mapa .mp-svg'); if (sv) sv.classList.toggle('sel', i >= 0); const on = document.querySelector('#mj-mapa .pa.on'); if (on) on.parentNode.insertBefore(on, document.querySelector('#mj-mapa .lim')); const inf = document.getElementById('mj-mp-info'); if (inf) inf.innerHTML = i >= 0 ? infoTxt(i) : (n ? '<b>' + n + '</b>: fora do mapa dos pastos' : 'Escolha o pasto no formulário ou toque nele no mapa.'); };
   document.addEventListener('click', (e) => {
