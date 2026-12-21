@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261221073549">
+<meta name="painel-versao" content="20261221074917">
 <script>
 (function(){
-  var V='20261221073549';
+  var V='20261221074917';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1416,6 +1416,7 @@ window.dash={
         <div class="an-cats" id="mj-an-cats"><label><span>Vacas prenhas</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Vacas prenhas" placeholder="0"></label><label><span>Vacas prenhas com bezerro ao pé</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Vacas prenhas com bezerro ao pé" placeholder="0"></label><label><span>Vacas paridas (vazias, com bezerro)</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Vacas paridas (vazias, com bezerro)" placeholder="0"></label><label><span>Vacas vazias</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Vacas vazias" placeholder="0"></label><label><span>Novilhas prenhas</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Novilhas prenhas" placeholder="0"></label><label><span>Novilhas vazias</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Novilhas vazias" placeholder="0"></label><label><span>Bezerros ao pé</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Bezerros ao pé" placeholder="0"></label><label><span>Bezerras ao pé</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Bezerras ao pé" placeholder="0"></label><label><span>Bezerros desmamados</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Bezerros desmamados" placeholder="0"></label><label><span>Bezerras desmamadas</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Bezerras desmamadas" placeholder="0"></label><label><span>Garrotes</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Garrotes" placeholder="0"></label><label><span>Touros</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Touros" placeholder="0"></label><label><span>Outros</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Outros" placeholder="0"></label></div>
         <div class="an-c" id="mj-an-comp"></div>
       </div>
+      <div class="full mj-vz"><style>.mj-vz{display:flex;gap:8px;flex-wrap:wrap}.mj-vz button{flex:1 1 150px;font:600 12.5px inherit;border:1px solid #b3261e;color:#b3261e;background:#fff;border-radius:10px;padding:8px 10px;cursor:pointer}.mj-vz p{flex-basis:100%;margin:0;font-size:11.5px;color:var(--color-fg-muted)}</style><button type="button" id="mj-vazio">Marcar este pasto como vazio</button><button type="button" id="mj-vazios">Esvaziar os pastos sem lançamento</button><p>Use quando não houver gado no pasto: fica registrado como "Pasto vazio" na data escolhida e o mapa passa a mostrar 0 cab.</p></div>
       <label>Insumo<select name="insumo" required></select></label>
  <label>Quantidade (kg, L ou doses)<input name="kg" type="number" inputmode="decimal" min="0" step="0.1"></label>
       <p class="full mj-st" id="mj-preco" style="margin:-2px 0 0;color:#1F3D2E;font-weight:600"></p>
@@ -1495,6 +1496,18 @@ window.dash={
 
   // ---------- Animais no pasto (puxados da IATF 26/27) ----------
   let editId = null;
+  async function salvarReg(r) { if (col && !local) { const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await col.doc(id).set(r); } else { r.id = 'l' + Date.now() + Math.random().toString(36).slice(2, 5); rows.push(r); salvarLocal(); desenhar(); } }
+  document.getElementById('mj-vazio').addEventListener('click', () => { if (!form.pasto.value) { st.textContent = 'Escolha o pasto que ficou vazio.'; return; }
+    document.getElementById('mj-an-nums').value = ''; setCats({}); anAtualizar(false); form.insumo.value = 'Movimentação de animais'; form.kg.value = ''; form.valor.value = ''; form.cab.value = '0'; form.lote.value = 'Pasto vazio'; calcValor(); form.requestSubmit(); });
+  document.getElementById('mj-vazios').addEventListener('click', async (e) => { const b = e.currentTarget; const data = form.data.value || hoje();
+    const ult = {}; rows.forEach((r) => { if (!ult[r.pasto] || r.data >= ult[r.pasto]) ult[r.pasto] = r.data; });
+    const lst = (window.pfMapaPastos || []).filter((p) => !ult[p]);
+    if (!lst.length) { st.textContent = 'Todos os pastos já têm lançamento.'; return; }
+    if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Confirmar: ' + lst.join(', ') + ' vazios em ' + fd(data); setTimeout(() => { b.dataset.ok = ''; b.textContent = 'Esvaziar os pastos sem lançamento'; }, 6000); return; }
+    b.dataset.ok = ''; b.textContent = 'Esvaziar os pastos sem lançamento'; b.disabled = true;
+    try { for (const p of lst) await salvarReg({ data, pasto: p, lote: 'Pasto vazio', cab: 0, insumo: 'Movimentação de animais', kg: 0, valor: 0, quem: (form.quem.value || '').trim(), obs: 'Sem gado', criado: new Date().toISOString() }); st.textContent = lst.length + (lst.length === 1 ? ' pasto marcado' : ' pastos marcados') + ' como vazio: ' + lst.join(', ') + '.'; }
+    catch (er) { st.textContent = 'Não foi possível salvar: ' + (er.message || er); }
+    b.disabled = false; });
   function sairEdicao() { editId = null; document.getElementById('mj-edbar').hidden = true; document.getElementById('mj-salvar').textContent = 'Salvar lançamento'; }
   function editar(id) { const r = rows.find((x) => x.id === id); if (!r) return; editId = id;
     form.data.value = r.data || ''; form.pasto.value = r.pasto || ''; if (window.pfMapaSel) window.pfMapaSel(form.pasto.value); form.lote.value = r.lote || ''; form.cab.value = r.cab || '';
@@ -1792,7 +1805,7 @@ window.dash={
     { const nums = lerNums(), M = iaMap(); r.animais = nums.map((n) => M[nrm(n)] ? M[nrm(n)].n : n); r.comp = compAnimais(nums).comp; r.cats = lerCats(); if (!r.animais.length) { delete r.animais; delete r.comp; } if (!Object.keys(r.cats).length) delete r.cats; }
     const mov = r.insumo === 'Movimentação de animais';
     if (!r.data || !r.pasto || (!r.kg && !mov)) { st.textContent = 'Preencha data, pasto e quantidade (ou escolha "Só movimentação de animais").'; return; }
-    if (mov && !r.animais && !r.cab) { st.textContent = 'Informe os animais ou as cabeças que foram para o pasto.'; return; }
+    if (mov && !r.animais && !r.cab && r.lote !== 'Pasto vazio') { st.textContent = 'Informe os animais ou as cabeças que foram para o pasto.'; return; }
     const bt = document.getElementById('mj-salvar'); bt.disabled = true;
     try {
       if (editId) { const old = rows.find((x) => x.id === editId) || {}; r.criado = old.criado || r.criado; r.editado = new Date().toISOString();
