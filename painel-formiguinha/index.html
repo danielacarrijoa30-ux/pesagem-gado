@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261217130459">
+<meta name="painel-versao" content="20261220222341">
 <script>
 (function(){
-  var V='20261217130459';
+  var V='20261220222341';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -620,7 +620,7 @@ window.dash={
 <section class="pf-card" id="raiox" aria-labelledby="rx-tit">
   <h2 id="rx-tit">Raio X da fazenda · pecuária de corte</h2>
   <p class="rx-sub"><span class="rx-sis">Cria e recria</span>Fazenda Formiguinha · rebanho da planilha Controle de gado 2026</p>
-  <p class="pf-muted">Retrato da fazenda: rebanho por idade e sexo (inventário da planilha Controle de gado 2026), estoque em arrobas pelas suas premissas de peso, resultado da IATF 25/26, partos previstos e nascimentos. O custo por cabeça e por arroba usa as despesas lançadas neste painel; enquanto as suas notas do FSist não entram, essas despesas são de exemplo (marcadas com "exemplo"). Toque num cartão para abrir o detalhe na aba Controle de gado.</p>
+  <p class="pf-muted">Retrato da fazenda: rebanho por idade e sexo (inventário da planilha Controle de gado 2026), estoque em arrobas pelas suas premissas de peso, resultado da IATF 25/26, partos previstos e nascimentos. O custo por cabeça e por arroba usa as despesas lançadas neste painel; enquanto as suas notas do FSist não entram, essas despesas são de exemplo (marcadas com "exemplo"). Toque num cartão para abrir o detalhe na aba Controle de gado (o de IATF abre a aba IATF 26/27).</p>
   <div class="rx-grid" id="rx-tiles"></div>
   <div id="rx-precos"></div>
   <div id="rx-mapa"></div>
@@ -822,7 +822,7 @@ window.dash={
       ['premissas', 'Estoque em @', n0(k.arr) + ' @', n0(k.cab) + ' cab. · ' + n1(k.arr / k.cab) + ' @/cab.', '#C79A2E'],
       ['rebanho', 'Matrizes', n0(k.matrizes) + ' vacas', '+ ' + n0(k.novilhas) + ' novilhas de reposição', '#d0608f'],
       ['premissas', 'Lotação', (window.pfMapa ? n2(k.kg / 450 / window.pfMapa.haPasto) : '–') + ' UA/ha', n0(k.kg / 450) + ' UA em ' + (window.pfMapa ? n0(window.pfMapa.haPasto) : '–') + ' ha de pasto', '#43AA8B'],
-      ['iatf', 'Prenhez IATF 25/26', '<span class="' + (k.taxa >= 75 ? 'rx-ok' : k.taxa >= 65 ? 'rx-at' : 'rx-ru') + '">' + n0(k.taxa) + '%</span>', n0(k.prenhas) + ' prenhas de ' + n0(k.I.expostas) + ' expostas', '#4a8fe7'],
+      (window.pfIatf26 ? ['iatf26', 'Prenhez IATF 26/27', '<span class="' + (window.pfIatf26.taxa >= 50 ? 'rx-ok' : window.pfIatf26.taxa >= 40 ? 'rx-at' : 'rx-ru') + '">' + n0(window.pfIatf26.taxa) + '%</span>', '1ª etapa · ' + n0(window.pfIatf26.p) + ' de ' + n0(window.pfIatf26.n) + ' prenhas', '#4a8fe7'] : ['iatf', 'Prenhez IATF 25/26', '<span class="' + (k.taxa >= 75 ? 'rx-ok' : k.taxa >= 65 ? 'rx-at' : 'rx-ru') + '">' + n0(k.taxa) + '%</span>', n0(k.prenhas) + ' prenhas de ' + n0(k.I.expostas) + ' expostas', '#4a8fe7']),
       ['partos', 'Partos previstos', n0(k.partosTot) + ' bezerros', k.partos.map(([m, v]) => fm(m) + ' ' + v).join(' · '), '#2fa38a'],
       ['nascimentos', 'Nascidos 2026', n0(k.nasc) + ' bezerros', G.nascimentos.length + ' na planilha + ' + ((G.nasc_grupo || {}).partos || []).length + ' no grupo', '#8b6fd6'],
       ['vendas', 'Preço médio de venda 2026', R0(k.v26.val / (k.v26.cab || 1)) + '/cab.', '≈ ' + R2(k.v26.val / (k.arr26 || 1)) + '/@ · ' + n0(k.v26.cab) + ' cab. · ' + R0(k.v26.val), '#2fa38a'],
@@ -933,6 +933,7 @@ window.dash={
 
   document.addEventListener('click', (e) => {
     const t = e.target.closest('.rx-t[data-gd]');
+    if (t && t.dataset.gd === 'iatf26') { const it = document.querySelector('.pf-home-item[data-ir="iatf"]'); if (it) it.click(); return; }
     if (t) {
       const item = document.querySelector('.pf-home-item[data-ir="gado"]'); if (item) item.click();
       setTimeout(() => { const c = document.getElementById('gd-' + t.dataset.gd); if (c) { c.classList.add('open'); c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 120);
@@ -958,6 +959,7 @@ window.dash={
     <h2>Menu</h2>
     <div class="pf-home-grid">
       <button type="button" class="pf-home-item" data-ir="gado" style="--pf-c:#1F3D2E"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9c0-2 1.5-3 3-3h10c1.5 0 3 1 3 3v3c0 3-2 5-4 5H8c-2 0-4-2-4-5z"/><path d="M7 6 5 3M17 6l2-3M9 17v3M15 17v3"/><circle cx="9.5" cy="11" r=".8"/><circle cx="14.5" cy="11" r=".8"/></svg></span><span class="pf-home-t">Controle de gado</span><span class="pf-home-s">Rebanho, @, IATF e partos</span></button>
+      <button type="button" class="pf-home-item" data-ir="iatf" style="--pf-c:#A65F3F"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg></span><span class="pf-home-t">IATF 26/27</span><span class="pf-home-s">DG da 1ª etapa e agenda da 2ª</span></button>
       <button type="button" class="pf-home-item" data-ir="manejo" style="--pf-c:#6A994E"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20c0-6 3-10 7-12M12 8c3 1 6 4 7 12M9 20c0-4 1-7 3-9"/></svg></span><span class="pf-home-t">Manejo de pasto</span><span class="pf-home-s">Sal, proteinado e insumos por pasto</span></button>
       <button type="button" class="pf-home-item" data-ir="mapa" style="--pf-c:#2fa38a"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span class="pf-home-t">Mapa da fazenda</span><span class="pf-home-s">Pastos, áreas e plantas do INCRA</span></button>
       <button type="button" class="pf-home-item" data-ir="projecao" style="--pf-c:#C79A2E"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-6"/><path d="M17 7h3v3"/></svg></span><span class="pf-home-t">Projeção 2027</span><span class="pf-home-s">Custo previsto × realizado por mês</span></button>
@@ -1053,9 +1055,113 @@ window.dash={
     <button type="button" role="tab" data-tab="manejo">Manejo de pasto</button>
     <button type="button" role="tab" data-tab="mapa">Mapa da fazenda</button>
     <button type="button" role="tab" data-tab="projecao">Projeção 2027</button>
+    <button type="button" role="tab" data-tab="iatf">IATF 26/27</button>
   </div>
   </nav>
 
+
+  
+<style>
+  #iatf .ia-k { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0; }
+  #iatf .ia-k div { background:#F3EFE3; border-radius:10px; padding:8px 10px; }
+  #iatf .ia-k span { display:block; font-size:11.5px; color:var(--color-fg-muted); }
+  #iatf .ia-k b { font-size:19px; color:#1F3D2E; font-variant-numeric:tabular-nums; }
+  #iatf .ia-k small { display:block; font-size:11px; color:var(--color-fg-muted); }
+  #iatf .ia-k .ok b { color:#2F7A4C } #iatf .ia-k .ru b { color:#b3261e }
+  #iatf h3 { font-size:14px; margin:16px 0 6px; color:#1F3D2E; }
+  #iatf .ia-card { background:var(--color-bg,#fff); border:1px solid #E3DCCB; border-radius:12px; padding:10px 12px; margin:0 0 8px; }
+  #iatf .ia-lin { display:flex; justify-content:space-between; gap:8px; font-size:13px; align-items:baseline; }
+  #iatf .ia-bar { display:flex; height:9px; border-radius:6px; overflow:hidden; background:#EEE7D6; margin:5px 0 2px; }
+  #iatf .ia-bar i { display:block; height:100%; }
+  #iatf .ia-leg { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; color:var(--color-fg-muted); margin:4px 0 8px; }
+  #iatf .ia-leg i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  #iatf .ia-sub { font-size:11.5px; color:var(--color-fg-muted); }
+  #iatf .ia-st { font-size:10.5px; font-weight:700; border-radius:6px; padding:1px 7px; white-space:nowrap; }
+  #iatf .s-ok { background:#E3EFE6; color:#2F5A44 } #iatf .s-hj { background:#F6E7C1; color:#7a5a12 } #iatf .s-pr { background:#EEE7D6; color:#6B665E } #iatf .s-ru { background:#F6E4DB; color:#A65F3F }
+  #iatf .ia-ag { border-left:4px solid #C79A2E; }
+  #iatf .ia-ag.feito { border-left-color:#2F7A4C; opacity:.85 }
+  #iatf .ia-ag.hoje { border-left-color:#A65F3F; box-shadow:0 0 0 2px #F6E7C1; }
+  #iatf .ia-ag ul { margin:6px 0 0; padding-left:18px; font-size:13px; line-height:1.45; }
+  #iatf .ia-chips { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 8px; }
+  #iatf .ia-chips button { font:600 12.5px inherit; border:1px solid #1F3D2E; background:transparent; color:#1F3D2E; border-radius:14px; padding:4px 11px; cursor:pointer; }
+  #iatf .ia-chips button[aria-pressed="true"] { background:#1F3D2E; color:#fff; }
+  #iatf table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  #iatf td, #iatf th { padding:6px 4px; border-bottom:1px solid #EEE7D6; text-align:left; }
+  #iatf th { font-size:11px; color:var(--color-fg-muted); font-weight:600; }
+  #iatf .ia-obs { font-size:12.5px; line-height:1.5; margin:0; padding-left:18px; }
+</style>
+<section class="pf-page" id="iatf" role="tabpanel" hidden>
+  <h2 class="gd-h">IATF 2026/27 · Fazenda Formiguinha</h2>
+  <p class="rx-sub">FOCO Reprodução e Assessoria Agropecuária · estação de monta 2026/2027</p>
+  <p class="pf-muted">1ª etapa: IATF em 21/11/2026 e diagnóstico de gestação (DG) em 19/12/2026, pelo relatório de lotes da FOCO emitido em 20/12/2026. 2ª etapa: programação enviada pela FOCO, com o protocolo iniciado em 19/12/2026 e a IATF em 30/12/2026. O DG e o parto da 2ª etapa são estimativas do painel (DG cerca de 30 dias depois da IATF; parto pelo mesmo prazo de gestação usado pela FOCO na 1ª etapa).</p>
+  <div id="ia-res"></div>
+</section>
+<script>
+(function(){
+  const A = [["02", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["04", "LT1", "Multípara", 2.75, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["05", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["09", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["10", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["110", "LT1", "Multípara", 2.75, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["128", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["145", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["162", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["19", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["203", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["23", "LT1", "Multípara", 4.0, "GUZERÁ", "IT 1498", "Vazia Ciclando", ""], ["25", "LT1", "Multípara", 3.0, "", "BULLET PROOF", "Vazia Ciclando", ""], ["33", "LT1", "Multípara", 2.75, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["38", "LT1", "Multípara", 3.5, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["39", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["42", "LT1", "Multípara", 3.5, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["43", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["50", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["53", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["54", "LT1", "Multípara", 2.75, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["57", "LT1", "Multípara", 2.75, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["58", "LT1", "Multípara", 3.5, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["66", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["67", "LT1", "Multípara", 3.25, "", "BULLET PROOF", "Vazia Ciclando", ""], ["70", "LT1", "Multípara", 3.0, "", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["72", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["77", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["78", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["80", "LT1", "Multípara", 2.75, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["96", "LT1", "Multípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["99", "LT1", "Multípara", 3.0, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["102", "NOV", "Multípara", 3.75, "", "BULLET PROOF", "Vazia Ciclando", ""], ["104", "NOV", "Primípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["106", "NOV", "Primípara Precoce", 3.5, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["109", "NOV", "Primípara", 3.5, "", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["112", "NOV", "Nulípara Precoce", 3.5, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["113", "NOV", "Nulípara Precoce", 3.5, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["115", "NOV", "Nulípara Precoce", 3.5, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["116", "NOV", "Nulípara", 3.5, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["117", "NOV", "Nulípara Precoce", 3.5, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"], ["119", "NOV", "Nulípara Precoce", 3.5, "NELORE", "BULLET PROOF", "Vazia Anestro", ""], ["81", "NOV", "Primípara", 3.25, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["86", "NOV", "Nulípara", 3.75, "NELORE", "BULLET PROOF", "Vazia Ciclando", ""], ["89", "NOV", "Primípara Precoce", 3.25, "NELORE", "BULLET PROOF", "Prenha Normal", "2027-08-30"]];
+  window.pfIatf26 = { n: A.length, p: A.filter((a) => a[6].startsWith('Prenha')).length }; window.pfIatf26.taxa = window.pfIatf26.p / window.pfIatf26.n * 100;
+  const LOTE = { LT1: 'LT 1 · paridas fora da estação e mês 9 e 10', NOV: 'Novilhas e paridas' };
+  const AG = [
+    { d:'2026-12-19', dia:'Sábado', t:'Início do protocolo · 63 animais', it:['Implante (1º uso) + 2,0 ml de Syncrogen','LT 1 · paridas fora da estação e mês 9: 24','LT 3 · paridas mês 11: 28','Novilhas: 11'] },
+    { d:'2026-12-26', dia:'Sábado', t:'Induscio', it:['Aplicar 2,0 ml de Induscio'] },
+    { d:'2026-12-28', dia:'Segunda-feira · 17:30', t:'Retirada do implante', it:['Retirar o implante','Cipion: 0,3 ml nas novilhas; 0,5 ml nas paridas','ECGEN: 1,0 ml nas novilhas; 1,5 ml nas paridas'] },
+    { d:'2026-12-30', dia:'Quarta-feira · 17:30', t:'IATF', it:['Inseminação dos 63 animais'] },
+    { d:'2027-01-29', dia:'estimativa', t:'DG da 2ª etapa', it:['Cerca de 30 dias após a IATF · confirmar a data com a FOCO'], est:true }
+  ];
+  const OBS = ['Pintar as vacas que perderem o implante.','Lavar o implante em água corrente e secar na sombra, longe do alcance dos animais.','Congelar o ECGEN que sobrar, misturado, para usar na próxima etapa.'];
+  const n0 = (x) => Math.round(x).toLocaleString('pt-BR');
+  const pc = (a,b) => b ? Math.round(a/b*100) : 0;
+  const dBR = (s) => s ? s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4) : '—';
+  const hoje = () => { const t = new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); };
+  const pren = (a) => a[6].startsWith('Prenha');
+  let filtro = 'todas';
+  function barra(p, v1, v2){ return '<div class="ia-bar"><i style="width:'+v1+'%;background:#2F7A4C"></i><i style="width:'+v2+'%;background:#C79A2E"></i></div>'; }
+  function grupo(lista, chave){
+    const g = {}; lista.forEach(a => { (g[chave(a)] = g[chave(a)] || []).push(a); });
+    return Object.entries(g).map(([k, v]) => { const p = v.filter(pren).length, cic = v.filter(a => a[6]==='Vazia Ciclando').length, an = v.length - p - cic;
+      return '<div class="ia-card"><div class="ia-lin"><b>'+k+'</b><b>'+pc(p, v.length)+'%</b></div>' +
+        '<div class="ia-bar"><i style="width:'+pc(p,v.length)+'%;background:#2F7A4C"></i><i style="width:'+pc(cic,v.length)+'%;background:#C79A2E"></i><i style="width:'+pc(an,v.length)+'%;background:#A65F3F"></i></div>' +
+        '<div class="ia-sub">'+n0(v.length)+' inseminadas · '+p+' prenhas · '+cic+' vazias ciclando · '+an+' vazias em anestro</div></div>'; }).join('');
+  }
+  function desenhar(){
+    const el = document.getElementById('ia-res'); if (!el) return;
+    const P = A.filter(pren).length, V = A.length - P, cic = A.filter(a => a[6]==='Vazia Ciclando').length, an = V - cic;
+    const eP = A.filter(pren).reduce((s,a)=>s+a[3],0)/(P||1), eV = A.filter(a=>!pren(a)).reduce((s,a)=>s+a[3],0)/(V||1);
+    const h = hoje();
+    const prox = AG.find(x => x.d >= h);
+    let html = '';
+    // agenda da 2ª etapa
+    html += '<h3>2ª etapa · programação da FOCO</h3>';
+    if (prox) html += '<p class="ia-sub" style="margin:0 0 6px">Próximo passo: <b>'+prox.t+'</b> em '+dBR(prox.d)+'</p>';
+    html += AG.map(x => { const st = x.d < h ? ['Feito','s-ok','feito'] : x.d === h ? ['Hoje','s-hj','hoje'] : x.est ? ['Previsão','s-pr',''] : ['A fazer','s-pr',''];
+      return '<div class="ia-card ia-ag '+st[2]+'"><div class="ia-lin"><b>'+dBR(x.d)+' · '+x.t+'</b><span class="ia-st '+st[1]+'">'+st[0]+'</span></div><div class="ia-sub">'+x.dia+'</div><ul>'+x.it.map(i=>'<li>'+i+'</li>').join('')+'</ul></div>'; }).join('');
+    html += '<div class="ia-card"><b style="font-size:13px">Cuidados</b><ul class="ia-obs">'+OBS.map(o=>'<li>'+o+'</li>').join('')+'</ul></div>';
+    // resultado 1ª etapa
+    html += '<h3>1ª etapa · resultado do DG (19/12/2026)</h3>';
+    html += '<div class="ia-k"><div class="'+(pc(P,A.length)>=50?'ok':'ru')+'"><span>Taxa de prenhez</span><b>'+pc(P,A.length)+'%</b><small>'+P+' prenhas de '+A.length+' inseminadas</small></div>' +
+      '<div><span>Vazias</span><b>'+V+'</b><small>'+cic+' ciclando · '+an+' em anestro</small></div>' +
+      '<div><span>IATF</span><b>21/11/2026</b><small>touro Bullet Proof (1 com IT 1498)</small></div>' +
+      '<div><span>Parto previsto</span><b>'+dBR(A.find(pren)[7])+'</b><small>'+P+' bezerros esperados</small></div></div>';
+    html += '<div class="ia-leg"><span><i style="background:#2F7A4C"></i>Prenhas</span><span><i style="background:#C79A2E"></i>Vazias ciclando</span><span><i style="background:#A65F3F"></i>Vazias em anestro</span></div>';
+    html += '<b style="font-size:12.5px">Por lote</b>' + grupo(A, a => LOTE[a[1]]);
+    html += '<b style="font-size:12.5px">Por categoria</b>' + grupo(A, a => a[2]);
+    // ECC
+    const eccs = [...new Set(A.map(a=>a[3]))].sort((x,y)=>x-y);
+    html += '<div class="ia-card"><div class="ia-lin"><b>Escore de condição corporal (ECC)</b></div><div class="ia-sub">Média das prenhas '+eP.toFixed(2).replace('.',',')+' · das vazias '+eV.toFixed(2).replace('.',',')+'</div><table><tr><th>ECC</th><th>Prenhas</th><th>Vazias</th><th>Prenhez</th></tr>' +
+      eccs.map(e => { const v = A.filter(a=>a[3]===e), p = v.filter(pren).length; return '<tr><td>'+String(e).replace('.',',')+'</td><td>'+p+'</td><td>'+(v.length-p)+'</td><td>'+pc(p,v.length)+'%</td></tr>'; }).join('') + '</table></div>';
+    // lista de animais
+    html += '<h3>Animais da 1ª etapa</h3><div class="ia-chips" id="ia-f">' +
+      [['todas','Todas ('+A.length+')'],['p','Prenhas ('+P+')'],['c','Vazias ciclando ('+cic+')'],['a','Vazias em anestro ('+an+')']].map(([k,t]) => '<button type="button" data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+t+'</button>').join('') + '</div>';
+    const L = A.filter(a => filtro==='todas' || (filtro==='p' && pren(a)) || (filtro==='c' && a[6]==='Vazia Ciclando') || (filtro==='a' && a[6]==='Vazia Anestro'))
+      .slice().sort((x,y)=> (parseInt(x[0])||0)-(parseInt(y[0])||0));
+    html += '<div class="ia-card" style="padding:4px 8px"><table><tr><th>Nº</th><th>Lote</th><th>Categoria</th><th>ECC</th><th>DG</th></tr>' +
+      L.map(a => '<tr><td><b>'+a[0]+'</b></td><td>'+(a[1]==='LT1'?'LT 1':'Nov. e paridas')+'</td><td>'+a[2]+'</td><td>'+String(a[3]).replace('.',',')+'</td><td><span class="ia-st '+(pren(a)?'s-ok':a[6]==='Vazia Ciclando'?'s-hj':'s-ru')+'">'+a[6].replace('Prenha Normal','Prenha')+'</span></td></tr>').join('') + '</table></div>';
+    el.innerHTML = html;
+    document.getElementById('ia-f').onclick = (e) => { const b = e.target.closest('button[data-f]'); if (!b) return; filtro = b.dataset.f; desenhar(); };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', desenhar); else desenhar();
+})();
+</script>
 
   <!-- CONTROLE DE GADO -->
   <section class="pf-page" id="gado" role="tabpanel" hidden>
