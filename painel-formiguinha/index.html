@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261220222341">
+<meta name="painel-versao" content="20261221060140">
 <script>
 (function(){
-  var V='20261220222341';
+  var V='20261221060140';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1089,6 +1089,9 @@ window.dash={
   #iatf td, #iatf th { padding:6px 4px; border-bottom:1px solid #EEE7D6; text-align:left; }
   #iatf th { font-size:11px; color:var(--color-fg-muted); font-weight:600; }
   #iatf .ia-obs { font-size:12.5px; line-height:1.5; margin:0; padding-left:18px; }
+  #iatf, #iatf * { box-sizing:border-box; min-width:0; } #iatf { max-width:100%; overflow-x:hidden; }
+  #iatf table { table-layout:fixed; } #iatf td, #iatf th { overflow-wrap:anywhere; }
+  #iatf .ia-k > div, #iatf .ia-card { overflow-wrap:anywhere; }
 </style>
 <section class="pf-page" id="iatf" role="tabpanel" hidden>
   <h2 class="gd-h">IATF 2026/27 · Fazenda Formiguinha</h2>
