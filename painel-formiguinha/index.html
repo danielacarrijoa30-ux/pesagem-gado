@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261221071212">
+<meta name="painel-versao" content="20261221071233">
 <script>
 (function(){
-  var V='20261221071212';
+  var V='20261221071233';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1180,7 +1180,7 @@ window.dash={
     const L = A.filter(a => (filtro==='todas' || (filtro==='p' && pren(a)) || (filtro==='c' && a.cl==='Vazia Ciclando') || (filtro==='a' && a.cl==='Vazia Anestro') || (filtro==='pre' && a.c.includes('Precoce'))) && (!busca || a.n.includes(busca)))
       .slice().sort((x,y)=> (parseInt(x.n)||0)-(parseInt(y.n)||0));
     html += '<p class="ia-sub" style="margin:0 0 4px">Toque no animal para ver todos os dados da planilha.</p><div class="ia-card" style="padding:2px 10px" id="ia-lista">' +
-      (L.length ? L.map(a => '<button type="button" class="ia-an" data-n="'+esc(a.n)+'" aria-expanded="'+(aberto===a.n)+'"><b>'+esc(a.n)+'</b><span>'+esc(a.c)+' · ECC '+String(a.e).replace('.',',')+'<small>'+(a.l==='LT1'?'LT 1':'Novilhas e paridas')+' · '+esc(a.t)+' · '+esc(a.pi)+'</small></span><span class="ia-st '+stCl(a)+'">'+esc(a.cl)+'</span></button>' + (aberto===a.n ? ficha(a) : '')).join('') : '<p class="ia-sub" style="padding:8px 0">Nenhum animal encontrado.</p>') + '</div>';
+      (L.length ? L.map(a => '<button type="button" class="ia-an" data-n="'+esc(a.n)+'" aria-expanded="'+(aberto===a.n)+'"><b>'+esc(a.n)+'</b><span>'+esc(a.c)+' · ECC '+String(a.e).replace('.',',')+'<small><b style="color:#1F3D2E">Touro: '+esc(a.t)+'</b> · partida '+esc(a.pt)+'<br>'+(a.l==='LT1'?'LT 1':'Novilhas e paridas')+' · '+esc(a.pi)+'</small></span><span class="ia-st '+stCl(a)+'">'+esc(a.cl)+'</span></button>' + (aberto===a.n ? ficha(a) : '')).join('') : '<p class="ia-sub" style="padding:8px 0">Nenhum animal encontrado.</p>') + '</div>';
     el.innerHTML = html;
     document.getElementById('ia-f').onclick = (e) => { const b = e.target.closest('button[data-f]'); if (!b) return; filtro = b.dataset.f; desenhar(); };
     document.getElementById('ia-lista').onclick = (e) => { const b = e.target.closest('.ia-an'); if (!b) return; aberto = aberto === b.dataset.n ? null : b.dataset.n; desenhar(); const nb = document.querySelector('#ia-lista .ia-an[data-n="'+b.dataset.n+'"]'); if (nb) nb.scrollIntoView({block:'nearest'}); };
