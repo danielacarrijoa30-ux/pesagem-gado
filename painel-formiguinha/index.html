@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261221073053">
+<meta name="painel-versao" content="20261221073549">
 <script>
 (function(){
-  var V='20261221073053';
+  var V='20261221073549';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -698,6 +698,11 @@ window.dash={
       exato.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (falta > 0) { base[i]++; falta--; } });
       base.forEach((q, i) => { if (q) { res[i].cab += q; res[i].kg += q * c.kgU; res[i].arr += q * c.arrU; res[i].por[c.n] = q; } });
     });
+    const MO = window.pfManejoOnde;
+    if (MO && Object.keys(MO).length) {
+      const tc = G.cats.reduce((x, c) => x + c.cab, 0) || 1, tk = G.cats.reduce((x, c) => x + c.cab * c.kgU, 0), ta = G.cats.reduce((x, c) => x + c.cab * c.arrU, 0), vaca = G.cats.find((c) => /Vacas/.test(c.n));
+      res.forEach((r) => { const o = MO[nome(r.p.nome)]; if (o) { const u = o.vacas && vaca ? vaca : null; r.cab = o.cab; r.kg = o.cab * (u ? u.kgU : tk / tc); r.arr = o.cab * (u ? u.arrU : ta / tc); r.manejo = o.data; r.por = {}; } else r.est = true; });
+    }
     return res;
   }
   function svg(id, comArroz) {
@@ -708,7 +713,7 @@ window.dash={
     pastos.forEach((p, i) => { s += '<path class="pa" data-mp="' + id + '" data-i="' + i + '" d="' + path(p.pts) + '" fill="' + CORES[i % CORES.length] + '" fill-opacity=".85"/>'; });
     if (comArroz) arroz.forEach((p) => { s += '<path class="arz" d="' + path(p.pts) + '"/>'; });
     s += '<path class="lim" d="' + path(lim.pts) + '"/>';
-    pastos.forEach((p, i) => { const c = cen(p.pts); s += '<text x="' + c[0].toFixed(0) + '" y="' + c[1].toFixed(0) + '" text-anchor="middle">' + nome(p.nome) + '</text><text class="ha" x="' + c[0].toFixed(0) + '" y="' + (c[1] + 12).toFixed(0) + '" text-anchor="middle">' + n1(p.ha) + ' ha' + (D ? ' · ' + D[i].cab + ' cab.' : '') + '</text>' + (D ? '<text class="ha" x="' + c[0].toFixed(0) + '" y="' + (c[1] + 24).toFixed(0) + '" text-anchor="middle">' + Math.round(D[i].arr).toLocaleString('pt-BR') + ' @</text>' : ''); });
+    pastos.forEach((p, i) => { const c = cen(p.pts); s += '<text x="' + c[0].toFixed(0) + '" y="' + c[1].toFixed(0) + '" text-anchor="middle">' + nome(p.nome) + '</text><text class="ha" x="' + c[0].toFixed(0) + '" y="' + (c[1] + 12).toFixed(0) + '" text-anchor="middle">' + n1(p.ha) + ' ha' + (D ? ' · ' + (D[i].est ? '~' : '') + D[i].cab + ' cab.' : '') + '</text>' + (D ? '<text class="ha" x="' + c[0].toFixed(0) + '" y="' + (c[1] + 24).toFixed(0) + '" text-anchor="middle">' + Math.round(D[i].arr).toLocaleString('pt-BR') + ' @</text>' : ''); });
     const nb = pt([maxX, maxY]); s += '<text x="' + (W - 22) + '" y="26" text-anchor="middle">N</text><path d="M' + (W - 22) + ',30 l-5,12 l5,-4 l5,4z" fill="' + (st ? '#fff' : '#1F3D2E') + '"/>';
     if (st) s += '<text x="' + (W - 6) + '" y="' + (H - 6) + '" text-anchor="end" style="font-size:8px;font-weight:400">Imagem: Esri, Maxar</text>';
     return s + '</svg>';
@@ -736,7 +741,7 @@ window.dash={
       '<div class="cx-card" id="mp-doc"><button type="button" class="cx-h"><span class="cx-t">Dados do imóvel<small>plantas certificadas no SIGEF</small></span><b class="cx-v">INCRA</b><i>›</i></button><div class="cx-body"><table class="rx-tb">' +
       [['Código INCRA/SNCR', M.incra], ['Matrícula', '372 · ' + M.cartorio], ['Município', M.municipio], ['Proprietário na planta', M.proprietario], ['Certificação', M.certificacao], ['Responsável técnico', M.rt]].map(([a, b]) => '<tr><td>' + a + '</td><td style="white-space:normal">' + b + '</td></tr>').join('') + '</table></div></div>';
   }
-  const infoTxt = (i) => { const P = pastos[i], D = distribuir(), d = D ? D[i] : null; return '<b>' + nome(P.nome) + '</b>: ' + n2(P.ha) + ' ha' + (d ? ' · ' + d.cab + ' cab. · ' + Math.round(d.arr).toLocaleString('pt-BR') + ' @ · ' + n2(d.kg / 450 / P.ha) + ' UA/ha · ' + n1(d.arr / P.ha) + ' @/ha' : ''); };
+  const infoTxt = (i) => { const P = pastos[i], D = distribuir(), d = D ? D[i] : null; return '<b>' + nome(P.nome) + '</b>: ' + n2(P.ha) + ' ha' + (d ? ' · ' + d.cab + ' cab. · ' + Math.round(d.arr).toLocaleString('pt-BR') + ' @ · ' + n2(d.kg / 450 / P.ha) + ' UA/ha · ' + n1(d.arr / P.ha) + ' @/ha' + (d.manejo ? '<br><small>Cabeças do lançamento do manejo de ' + d.manejo.slice(8, 10) + '/' + d.manejo.slice(5, 7) + '</small>' : d.est ? '<br><small>~ estimado pelo inventário (sem lançamento neste pasto)</small>' : '') : ''); };
   function mjMapa() { const el = document.getElementById('mj-mapa'); if (!el) return; el.innerHTML = '<div style="display:flex;justify-content:flex-end">' + visBt() + '</div><div class="mp-wrap" style="margin-top:6px">' + svg('mj', false) + '</div>' + satNota() + '<p class="mp-info" id="mj-mp-info">Escolha o pasto no formulário ou toque nele no mapa.</p>'; }
   window.pfMapaSel = (n) => { const i = pastos.findIndex((p) => nome(p.nome) === n); document.querySelectorAll('.mp-svg .pa[data-mp="mj"]').forEach((x) => x.classList.toggle('on', +x.dataset.i === i)); const sv = document.querySelector('#mj-mapa .mp-svg'); if (sv) sv.classList.toggle('sel', i >= 0); const on = document.querySelector('#mj-mapa .pa.on'); if (on) on.parentNode.insertBefore(on, document.querySelector('#mj-mapa .lim')); const inf = document.getElementById('mj-mp-info'); if (inf) inf.innerHTML = i >= 0 ? infoTxt(i) : (n ? '<b>' + n + '</b>: fora do mapa dos pastos' : 'Escolha o pasto no formulário ou toque nele no mapa.'); };
   document.addEventListener('click', (e) => {
@@ -748,6 +753,7 @@ window.dash={
     const vb = e.target.closest('[data-vis]'); if (vb) { SAT = vb.dataset.vis === 'sat'; try { localStorage.setItem('mp|vis', SAT ? 'sat' : 'desenho'); } catch (er) {} redraw(); return; }
     const h = e.target.closest('#mp-det .cx-h'); if (h) h.parentElement.classList.toggle('open');
   });
+  document.addEventListener('manejo:onde', () => { try { mini(); pagina(); mjMapa(); const sel = document.querySelector('#mj-form select[name=pasto]'); if (sel && sel.value) window.pfMapaSel(sel.value); } catch (er) { console.error('mapa', er); } });
   document.addEventListener('gado:calc', () => { try { mini(); pagina(); mjMapa(); const sel = document.querySelector('#mj-form select[name=pasto]'); if (sel && sel.value) window.pfMapaSel(sel.value); } catch (er) { console.error('mapa', er); } });
   const ini = () => { try { mini(); pagina(); mjMapa(); } catch (er) { console.error('mapa', er); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(ini, 40)); else setTimeout(ini, 40);
@@ -1300,6 +1306,9 @@ window.dash={
   .mj-bt { font: 700 14px inherit; background: #1F3D2E; color: #fff; border: 0; border-radius: 10px; padding: 11px 14px; cursor: pointer; width: 100%; }
   .mj-bt:disabled { opacity: .5; }
   .mj-st { font-size: 12px; color: var(--color-fg-muted); margin: 6px 0 0; min-height: 16px; }
+  .mj-ed { font: 600 11px inherit; background: none; border: 1px solid #1F3D2E; color: #1F3D2E; border-radius: 10px; padding: 2px 8px; cursor: pointer; margin: 2px 0; }
+  .mj-edbar { background: #FFF6DF; border: 1px solid #E8D29A; border-radius: 10px; padding: 7px 10px; font-size: 12.5px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .mj-edbar button { font: 600 12px inherit; background: none; border: 1px solid #b3261e; color: #b3261e; border-radius: 10px; padding: 3px 9px; cursor: pointer; }
   .mj-del { font: 600 11px inherit; background: none; border: 1px solid #b3261e; color: #b3261e; border-radius: 10px; padding: 2px 7px; cursor: pointer; }
   .mj-pill { display: inline-block; font-size: 10.5px; font-weight: 700; border-radius: 8px; padding: 1px 6px; background: #E8F1E4; color: #1F3D2E; }
 </style>
@@ -1377,6 +1386,7 @@ window.dash={
   <div class="pf-card">
     <h3 style="margin-top:0">Novo lançamento</h3>
     <form id="mj-form" class="mj-form" autocomplete="off">
+      <div class="full mj-edbar" id="mj-edbar" hidden><span id="mj-edtxt">Editando lançamento</span><button type="button" id="mj-edcancel">Cancelar edição</button></div>
       <label>Data<input type="date" name="data" required></label>
       <label>Pasto<select name="pasto" required></select></label>
       <div class="full" id="mj-mapa"></div>
@@ -1395,11 +1405,15 @@ window.dash={
           .mj-an .an-c { font-size:12.5px; margin-top:8px; line-height:1.5; overflow-wrap:anywhere; }
           .mj-an .an-c i { font-style:normal; display:inline-block; background:#fff; border:1px solid #E3DCCB; border-radius:8px; padding:1px 7px; margin:2px 3px 0 0; }
           .mj-an .an-c .x { color:#b3261e; }
+          .mj-an .an-cats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 8px; }
+          .mj-an .an-cats label { display:grid; gap:2px; font-size:11.5px; color:var(--color-fg-muted); min-width:0; }
+          .mj-an .an-cats input { font:16px inherit; width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid #C79A2E; border-radius:8px; background:#FFFDF6; }
         </style>
         <b>Animais neste pasto</b><small>Puxe da IATF 26/27 ou digite os números; a categoria de cada um vem da ficha de IATF.</small>
         <div class="an-ch" id="mj-an-ch"></div>
         <textarea id="mj-an-nums" placeholder="Nº dos animais, separados por vírgula ou espaço. Ex.: 04, 10, 19"></textarea>
-        <label class="an-l"><span>Outros animais sem número (bezerros, touros…)</span><input id="mj-an-outros" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+        <b style="display:block;margin:10px 0 2px;font-size:12.5px;color:#1F3D2E">Quantidade por categoria</b><small style="display:block;font-size:11.5px;color:var(--color-fg-muted);margin:0 0 6px">Os números puxados da IATF já preenchem prenhas e vazias; ajuste e complete (paridas, bezerros ao pé, touros…). O total vai para "Cabeças no pasto".</small>
+        <div class="an-cats" id="mj-an-cats"><label><span>Vacas prenhas</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Vacas prenhas" placeholder="0"></label><label><span>Vacas prenhas com bezerro ao pé</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Vacas prenhas com bezerro ao pé" placeholder="0"></label><label><span>Vacas paridas (vazias, com bezerro)</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Vacas paridas (vazias, com bezerro)" placeholder="0"></label><label><span>Vacas vazias</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Vacas vazias" placeholder="0"></label><label><span>Novilhas prenhas</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Novilhas prenhas" placeholder="0"></label><label><span>Novilhas vazias</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Novilhas vazias" placeholder="0"></label><label><span>Bezerros ao pé</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Bezerros ao pé" placeholder="0"></label><label><span>Bezerras ao pé</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Bezerras ao pé" placeholder="0"></label><label><span>Bezerros desmamados</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Bezerros desmamados" placeholder="0"></label><label><span>Bezerras desmamadas</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Bezerras desmamadas" placeholder="0"></label><label><span>Garrotes</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Garrotes" placeholder="0"></label><label><span>Touros</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Touros" placeholder="0"></label><label><span>Outros</span><input type="number" inputmode="numeric" min="0" step="1" data-cat="Outros" placeholder="0"></label></div>
         <div class="an-c" id="mj-an-comp"></div>
       </div>
       <label>Insumo<select name="insumo" required></select></label>
@@ -1480,6 +1494,16 @@ window.dash={
   }
 
   // ---------- Animais no pasto (puxados da IATF 26/27) ----------
+  let editId = null;
+  function sairEdicao() { editId = null; document.getElementById('mj-edbar').hidden = true; document.getElementById('mj-salvar').textContent = 'Salvar lançamento'; }
+  function editar(id) { const r = rows.find((x) => x.id === id); if (!r) return; editId = id;
+    form.data.value = r.data || ''; form.pasto.value = r.pasto || ''; if (window.pfMapaSel) window.pfMapaSel(form.pasto.value); form.lote.value = r.lote || ''; form.cab.value = r.cab || '';
+    if (![...form.insumo.options].some((o) => o.value === r.insumo)) form.insumo.insertAdjacentHTML('beforeend', '<option>' + esc(r.insumo) + '</option>'); form.insumo.value = r.insumo;
+    form.kg.value = r.kg || ''; form.valor.value = r.valor || ''; valorAuto = false; form.quem.value = r.quem || ''; form.obs.value = r.obs || '';
+    document.getElementById('mj-an-nums').value = (r.animais || []).join(', '); setCats(r.cats || {}); anAtualizar(false); form.cab.value = r.cab || ''; calcValor();
+    document.getElementById('mj-edtxt').textContent = 'Editando o lançamento de ' + fd(r.data) + ' · ' + r.pasto; document.getElementById('mj-edbar').hidden = false; document.getElementById('mj-salvar').textContent = 'Salvar alteração';
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  document.addEventListener('click', (e) => { const b = e.target.closest('.mj-ed[data-ed]'); if (b) { e.preventDefault(); editar(b.dataset.ed); return; } if (e.target.id === 'mj-edcancel') { sairEdicao(); form.kg.value = ''; form.valor.value = ''; form.obs.value = ''; document.getElementById('mj-an-nums').value = ''; setCats({}); anAtualizar(false); } });
   const nrm = (n) => String(n).trim().replace(/^0+(?=\d)/, '').toUpperCase();
   const IA = () => window.pfIatfA || [];
   const iaMap = () => { const m = {}; IA().forEach((a) => { m[nrm(a.n)] = a; }); return m; };
@@ -1490,13 +1514,21 @@ window.dash={
     nums.forEach((n) => { const a = M[nrm(n)]; if (!a) { sem.push(n); return; } comp[a.c] = (comp[a.c] || 0) + 1; dg[a.cl] = (dg[a.cl] || 0) + 1; });
     return { comp, dg, sem };
   }
+  const catInputs = () => [...document.querySelectorAll('#mj-an-cats input[data-cat]')];
+  const lerCats = () => { const o = {}; catInputs().forEach((i) => { const v = parseInt(i.value, 10) || 0; if (v) o[i.dataset.cat] = v; }); return o; };
+  const setCats = (o) => catInputs().forEach((i) => { i.value = o && o[i.dataset.cat] ? o[i.dataset.cat] : ''; });
+  function catsDosNumeros() { const M = iaMap(), o = { 'Vacas prenhas': 0, 'Novilhas prenhas': 0, 'Vacas vazias': 0, 'Novilhas vazias': 0 };
+    lerNums().forEach((n) => { const a = M[nrm(n)]; if (!a) return; const nov = /Nulípara/.test(a.c); o[(nov ? 'Novilhas ' : 'Vacas ') + (a.cl === 'Prenha' ? 'prenhas' : 'vazias')]++; });
+    catInputs().forEach((i) => { if (i.dataset.cat in o) i.value = o[i.dataset.cat] || ''; }); }
   function anAtualizar(setCab) {
-    const nums = lerNums(), out = parseInt(document.getElementById('mj-an-outros').value, 10) || 0, M = iaMap();
+    const nums = lerNums(), CT = lerCats(), totCat = Object.values(CT).reduce((x, y) => x + y, 0), out = Math.max(0, totCat - nums.length), M = iaMap();
     const c = compAnimais(nums), el = document.getElementById('mj-an-comp');
-    if (setCab !== false && (nums.length || out)) form.cab.value = nums.length + out;
-    if (!nums.length && !out) { el.innerHTML = ''; return; }
-    el.innerHTML = '<b>' + (nums.length + out) + ' cabeças</b>: ' + nums.length + ' com número' + (out ? ' + ' + out + ' sem número' : '') +
-      (Object.keys(c.comp).length ? '<br>Categorias: ' + Object.entries(c.comp).sort((a, b) => b[1] - a[1]).map(([k, v]) => '<i>' + esc(k) + ' ' + v + '</i>').join('') : '') +
+    const tot = Math.max(totCat, nums.length);
+    if (setCab !== false && tot) form.cab.value = tot;
+    if (!tot) { el.innerHTML = ''; return; }
+    el.innerHTML = '<b>' + tot + ' cabeças</b>: ' + nums.length + ' com número' + (out ? ' + ' + out + ' sem número' : '') +
+      (totCat ? '<br>Por categoria: ' + Object.entries(CT).map(([k, v]) => '<i>' + esc(k) + ' ' + v + '</i>').join('') : '') + (totCat && totCat < nums.length ? '<br><span class="x">A soma das categorias (' + totCat + ') é menor que os números informados (' + nums.length + ').</span>' : '') +
+      (Object.keys(c.comp).length ? '<br>Categoria na IATF: ' + Object.entries(c.comp).sort((a, b) => b[1] - a[1]).map(([k, v]) => '<i>' + esc(k) + ' ' + v + '</i>').join('') : '') +
       (Object.keys(c.dg).length ? '<br>DG da IATF: ' + Object.entries(c.dg).map(([k, v]) => '<i>' + esc(k) + ' ' + v + '</i>').join('') : '') +
       '<br>Números: ' + nums.map((n) => M[nrm(n)] ? '<i>' + esc(M[nrm(n)].n) + '</i>' : '<i class="x" title="não está na IATF">' + esc(n) + '</i>').join('') +
       (c.sem.length ? '<br><span class="x">' + c.sem.length + (c.sem.length === 1 ? ' número não está' : ' números não estão') + ' na IATF 26/27 (sem categoria).</span>' : '');
@@ -1505,14 +1537,15 @@ window.dash={
     const A = IA(); document.getElementById('mj-an-ch').innerHTML = GRUPOS.map(([k, t, f]) => '<button type="button" data-g="' + k + '">+ ' + t + ' (' + A.filter(f).length + ')</button>').join('') + '<button type="button" class="lp" data-g="limpar">Limpar</button>';
   }
   document.getElementById('mj-an-ch').addEventListener('click', (e) => { const b = e.target.closest('button[data-g]'); if (!b) return; const ta = document.getElementById('mj-an-nums');
-    if (b.dataset.g === 'limpar') { ta.value = ''; anAtualizar(); return; }
+    if (b.dataset.g === 'limpar') { ta.value = ''; setCats({}); anAtualizar(); return; }
     const g = GRUPOS.find((x) => x[0] === b.dataset.g), atual = lerNums(), tem = new Set(atual.map(nrm));
     const novos = IA().filter(g[2]).map((a) => a.n).filter((n) => !tem.has(nrm(n)));
     ta.value = atual.concat(novos).sort((a, b) => (parseInt(a) || 1e9) - (parseInt(b) || 1e9)).join(', ');
     if (!form.lote.value) form.lote.value = g[1];
-    anAtualizar(); });
+    catsDosNumeros(); anAtualizar(); });
+  document.getElementById('mj-an-nums').addEventListener('change', () => { catsDosNumeros(); anAtualizar(); });
   document.getElementById('mj-an-nums').addEventListener('input', () => anAtualizar());
-  document.getElementById('mj-an-outros').addEventListener('input', () => anAtualizar());
+  document.getElementById('mj-an-cats').addEventListener('input', () => anAtualizar());
   setTimeout(anChips, 300);
   // onde está cada animal: último lançamento que traz o número
   function pastoAtual() { const p = {}; rows.slice().sort((a, b) => (a.data + a.criado).localeCompare(b.data + b.criado)).forEach((r) => (r.animais || []).forEach((n) => { p[nrm(n)] = { pasto: r.pasto, data: r.data }; })); return p; }
@@ -1528,18 +1561,21 @@ window.dash={
     // onde está o gado
     const ult = {}; asc.forEach((r) => { ult[r.pasto] = r; });
     const onde = Object.values(ult).sort((a, b) => b.data.localeCompare(a.data));
+    const PAt = pastoAtual();
+    const cabAgora = (r) => (r.animais && r.animais.length) ? Math.max(0, (r.cab || 0) - r.animais.filter((n) => { const q = PAt[nrm(n)]; return q && q.pasto !== r.pasto; }).length) : (r.cab || 0);
+    try { const MO = {}; onde.forEach((r) => { MO[r.pasto] = { cab: cabAgora(r), data: r.data, vacas: !!(r.animais && r.animais.length) }; }); window.pfManejoOnde = MO; document.dispatchEvent(new Event('manejo:onde')); } catch (e) {}
     // por pasto e insumo
     const pp = {}; rows.forEach((r) => { const k = r.pasto + '|' + r.insumo; pp[k] = pp[k] || { pasto: r.pasto, insumo: r.insumo, kg: 0, v: 0, n: 0, g: [] }; pp[k].kg += r.kg; pp[k].v += r.valor || 0; pp[k].n++; if (cons[r.id]) pp[k].g.push(cons[r.id].g); });
     const porIns = {}; rows.forEach((r) => { porIns[r.insumo] = porIns[r.insumo] || { kg: 0, v: 0 }; porIns[r.insumo].kg += r.kg; porIns[r.insumo].v += r.valor || 0; });
     const totKg = rows.reduce((s, r) => s + r.kg, 0), totV = rows.reduce((s, r) => s + (r.valor || 0), 0);
     const cx = (id, t, s, v, c, open) => '<div class="cx-card' + (open ? ' open' : '') + '" id="mj-' + id + '"><button type="button" class="cx-h"><span class="cx-t">' + t + '<small>' + s + '</small></span><b class="cx-v">' + v + '</b><i>›</i></button><div class="cx-body">' + c + '</div></div>';
     if (!rows.length) { setTimeout(() => { try { desenharCusto(); } catch (e) {} }, 0); det.innerHTML = '<div class="pf-card"><p style="margin:0">Nenhum lançamento ainda. Use o formulário acima para lançar o primeiro fornecimento.</p></div>'; return; }
-    const ondeT = '<table class="rx-tb"><tr><th>Pasto</th><th>Último lançamento</th><th>Cab.</th></tr>' + onde.map((r) => '<tr><td>' + esc(r.pasto) + (r.lote ? '<div class="rx-ref">' + esc(r.lote) + '</div>' : '') + (() => { const PA = pastoAtual(), lst = (r.animais || []).filter((n) => { const q = PA[nrm(n)]; return q && q.pasto === r.pasto; }); if (!lst.length) return ''; const c = compAnimais(lst).comp; return '<div class="rx-ref">' + Object.entries(c).map(([k, v]) => esc(k) + ' ' + v).join(' · ') + '<br>Nº: ' + lst.map(esc).join(', ') + (r.outros ? ' + ' + r.outros + ' sem número' : '') + '</div>'; })() + '</td><td>' + fd(r.data) + ' · ' + esc(r.insumo) + '</td><td>' + n0(r.cab) + '</td></tr>').join('') + '</table>';
+    const ondeT = '<table class="rx-tb"><tr><th>Pasto</th><th>Último lançamento</th><th>Cab.</th></tr>' + onde.map((r) => '<tr><td>' + esc(r.pasto) + (r.lote ? '<div class="rx-ref">' + esc(r.lote) + '</div>' : '') + (() => { const PA = pastoAtual(), lst = (r.animais || []).filter((n) => { const q = PA[nrm(n)]; return q && q.pasto === r.pasto; }); const cts = r.cats ? '<div class="rx-ref">' + Object.entries(r.cats).map(([k, v]) => esc(k) + ' ' + v).join(' · ') + '</div>' : ''; if (!lst.length) return cts; return cts + '<div class="rx-ref">Nº: ' + lst.map(esc).join(', ') + '</div>'; })() + '</td><td>' + fd(r.data) + ' · ' + esc(r.insumo) + '<div><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button></div></td><td>' + n0(cabAgora(r)) + '</td></tr>').join('') + '</table>';
     const ppT = '<table class="rx-tb"><tr><th>Pasto · insumo</th><th>kg</th><th>g/cab./dia</th></tr>' + Object.values(pp).sort((a, b) => a.pasto.localeCompare(b.pasto)).map((o) => '<tr><td>' + esc(o.pasto) + '<div class="rx-ref">' + esc(o.insumo) + ' · ' + o.n + ' lanç.' + (o.v ? ' · ' + R0(o.v) : '') + '</div></td><td>' + n1(o.kg) + '</td><td>' + (o.g.length ? n0(o.g.reduce((s, x) => s + x, 0) / o.g.length) : '–') + '</td></tr>').join('') + '</table><p class="rx-ref">g/cab./dia aparece quando há um próximo lançamento do mesmo insumo no mesmo pasto.</p>';
     const insT = '<table class="rx-tb"><tr><th>Insumo</th><th>kg</th><th>R$</th></tr>' + Object.entries(porIns).sort((a, b) => b[1].kg - a[1].kg).map(([i, o]) => '<tr><td>' + esc(i) + '</td><td>' + n1(o.kg) + '</td><td>' + (o.v ? R0(o.v) : '–') + '</td></tr>').join('') + '<tr class="t"><td>Total</td><td>' + n1(totKg) + '</td><td>' + (totV ? R0(totV) : '–') + '</td></tr></table>';
-    const lisT = '<table class="rx-tb"><tr><th>Data · pasto</th><th>Insumo</th><th>kg</th><th></th></tr>' + R.map((r) => '<tr><td>' + fd(r.data) + ' · ' + esc(r.pasto) + '<div class="rx-ref">' + n0(r.cab) + ' cab.' + (r.lote ? ' · ' + esc(r.lote) : '') + (r.quem ? ' · ' + esc(r.quem) : '') + (r.obs ? ' · ' + esc(r.obs) : '') + (cons[r.id] ? ' · <span class="mj-pill">' + n0(cons[r.id].g) + ' g/cab./dia em ' + cons[r.id].d + ' dias</span>' : '') + '</div></td><td style="white-space:normal">' + esc(r.insumo) + (r.valor ? '<div class="rx-ref">' + R0(r.valor) + '</div>' : '') + '</td><td>' + n3(r.kg) + '</td><td><button type="button" class="mj-del" data-id="' + esc(r.id) + '">apagar</button></td></tr>').join('') + '</table>';
+    const lisT = '<table class="rx-tb"><tr><th>Data · pasto</th><th>Insumo</th><th>kg</th><th></th></tr>' + R.map((r) => '<tr><td>' + fd(r.data) + ' · ' + esc(r.pasto) + '<div class="rx-ref">' + n0(r.cab) + ' cab.' + (r.lote ? ' · ' + esc(r.lote) : '') + (r.quem ? ' · ' + esc(r.quem) : '') + (r.obs ? ' · ' + esc(r.obs) : '') + (cons[r.id] ? ' · <span class="mj-pill">' + n0(cons[r.id].g) + ' g/cab./dia em ' + cons[r.id].d + ' dias</span>' : '') + '</div></td><td style="white-space:normal">' + esc(r.insumo) + (r.valor ? '<div class="rx-ref">' + R0(r.valor) + '</div>' : '') + '</td><td>' + n3(r.kg) + '</td><td><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button> <button type="button" class="mj-del" data-id="' + esc(r.id) + '">apagar</button></td></tr>').join('') + '</table>';
     setTimeout(() => { try { desenharCusto(); } catch (e) {} }, 0);
-    det.innerHTML = '<div class="gd-res"><div><span>Insumos fornecidos</span><b>' + n0(totKg) + ' kg</b><small>' + rows.length + ' lançamentos</small></div><div><span>Gado nos pastos agora</span><b>' + n0(onde.reduce((s, r) => s + (r.cab || 0), 0)) + ' cab.</b><small>' + onde.length + ' pastos com lançamento</small></div></div>' +
+    det.innerHTML = '<div class="gd-res"><div><span>Insumos fornecidos</span><b>' + n0(totKg) + ' kg</b><small>' + rows.length + ' lançamentos</small></div><div><span>Gado nos pastos agora</span><b>' + n0(onde.reduce((s, r) => s + cabAgora(r), 0)) + ' cab.</b><small>' + onde.length + ' pastos com lançamento</small></div></div>' +
       cx('onde', 'Onde está o gado', 'último lançamento de cada pasto', onde.length + (onde.length === 1 ? ' pasto' : ' pastos'), ondeT, true) +
       cx('pasto', 'Consumo por pasto e insumo', 'kg e gramas por cabeça por dia', n0(totKg) + ' kg', ppT) +
       cx('ins', 'Total por insumo', 'kg e valor', totV ? R0(totV) : n0(totKg) + ' kg', insT) +
@@ -1753,16 +1789,20 @@ window.dash={
     e.preventDefault();
     const f = new FormData(form); const num = (v) => parseFloat(String(v || '').replace(',', '.')) || 0;
     const r = { data: f.get('data'), pasto: f.get('pasto'), lote: (f.get('lote') || '').trim(), cab: Math.round(num(f.get('cab'))), insumo: f.get('insumo'), kg: num(f.get('kg')), valor: num(f.get('valor')), quem: (f.get('quem') || '').trim(), obs: (f.get('obs') || '').trim(), criado: new Date().toISOString() };
-    { const nums = lerNums(), M = iaMap(); r.animais = nums.map((n) => M[nrm(n)] ? M[nrm(n)].n : n); r.outros = parseInt(document.getElementById('mj-an-outros').value, 10) || 0; r.comp = compAnimais(nums).comp; if (!r.animais.length) { delete r.animais; delete r.comp; } if (!r.outros) delete r.outros; }
+    { const nums = lerNums(), M = iaMap(); r.animais = nums.map((n) => M[nrm(n)] ? M[nrm(n)].n : n); r.comp = compAnimais(nums).comp; r.cats = lerCats(); if (!r.animais.length) { delete r.animais; delete r.comp; } if (!Object.keys(r.cats).length) delete r.cats; }
     const mov = r.insumo === 'Movimentação de animais';
     if (!r.data || !r.pasto || (!r.kg && !mov)) { st.textContent = 'Preencha data, pasto e quantidade (ou escolha "Só movimentação de animais").'; return; }
     if (mov && !r.animais && !r.cab) { st.textContent = 'Informe os animais ou as cabeças que foram para o pasto.'; return; }
     const bt = document.getElementById('mj-salvar'); bt.disabled = true;
     try {
-      if (col && !local) { const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await col.doc(id).set(r); st.textContent = 'Lançamento salvo.'; }
+      if (editId) { const old = rows.find((x) => x.id === editId) || {}; r.criado = old.criado || r.criado; r.editado = new Date().toISOString();
+        if (col && !local && !String(editId).startsWith('l')) { await col.doc(editId).set(r); st.textContent = 'Alteração salva.'; }
+        else { r.id = editId; rows = rows.map((x) => x.id === editId ? r : x); salvarLocal(); desenhar(); st.textContent = 'Alteração salva neste aparelho.'; }
+        sairEdicao(); }
+      else if (col && !local) { const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await col.doc(id).set(r); st.textContent = 'Lançamento salvo.'; }
       else { r.id = 'l' + Date.now(); rows.push(r); salvarLocal(); desenhar(); st.textContent = 'Salvo só neste aparelho (banco do painel indisponível).'; }
       try { localStorage.setItem(KEY + '|quem', r.quem); } catch (er) {}
-      form.kg.value = ''; form.valor.value = ''; form.obs.value = ''; document.getElementById('mj-an-nums').value = ''; document.getElementById('mj-an-outros').value = ''; anAtualizar(false);
+      form.kg.value = ''; form.valor.value = ''; form.obs.value = ''; document.getElementById('mj-an-nums').value = ''; setCats({}); anAtualizar(false);
     } catch (er) { st.textContent = 'Não foi possível salvar: ' + (er && er.message ? er.message : er); }
     bt.disabled = false;
   });
