@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226155148">
+<meta name="painel-versao" content="20261226155240">
 <script>
 (function(){
-  var V='20261226155148';
+  var V='20261226155240';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1427,6 +1427,11 @@ window.dash={
   .mj-st { font-size: 12px; color: var(--color-fg-muted); margin: 6px 0 0; min-height: 16px; }
   #mj-onde .rx-tb td:first-child { width: 48%; }
   .og { display: grid; gap: 8px; }
+  .og-c > summary { list-style: none; cursor: pointer; position: relative; padding-right: 18px; }
+  .og-c > summary::-webkit-details-marker { display: none; }
+  .og-c > summary::after { content: '›'; position: absolute; right: 0; top: 2px; font-size: 20px; color: #C79A2E; transition: transform .2s; }
+  .og-c[open] > summary::after { transform: rotate(90deg); }
+  .og-r { font-size: 12.5px; color: #1F3D2E; margin-top: 3px; line-height: 1.4; }
   .og-c { border: 1px solid #E3DCCB; border-radius: 12px; padding: 10px 12px; background: #fff; }
   .og-c.og-0 { opacity: .6; }
   .og-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -1743,6 +1748,7 @@ window.dash={
   function bezMarca(n, sx) { const k = nrm(n), a = iaMap()[k], ant = bez[k];
     if (ant) { catAdd(CAT_PAR(a), -1); catAdd(CAT_BZ(ant), -1); delete bez[k]; }
     if (sx && sx !== ant) { bez[k] = sx; catAdd(CAT_PAR(a), 1); catAdd(CAT_BZ(sx), 1); } }
+  window.__ogAb = window.__ogAb || {}; document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.dataset && d.dataset.og) window.__ogAb[d.dataset.og] = d.open; }, true);
   window.pfNumTx = (r, n) => { const sx = r && r.bez && r.bez[nrm(n)]; return sx ? n + (sx === 'F' ? '+♀' : '+♂') : n; };
   // ---- lista do caderno: Pastinho, prenhas para a Lagoa ----
   (function () { const FLAG = 'manejo|imp|pastinho-2612', card = document.getElementById('mj-imp2'); if (!card) return;
@@ -1893,11 +1899,12 @@ window.dash={
         ['Bezerros ♂', r.cats ? sm((k) => /^Bezerros/.test(k)) : 0, ord(lst.filter((n) => r.bez && r.bez[nrm(n)] === 'M')), 'm'],
         ['Bezerras ♀', r.cats ? sm((k) => /^Bezerras/.test(k)) : 0, ord(lst.filter((n) => r.bez && r.bez[nrm(n)] === 'F')), 'f']];
       const outros = Object.entries(C).filter(([k]) => !/^(Vacas|Novilhas|Bezerr)/.test(k));
-      const cats = c ? '<div class="og-t">' + col.map(([t, v, , cl]) => '<div class="' + cl + '"><small>' + t + '</small><b>' + n0(v) + '</b></div>').join('') + '</div>' + (outros.length ? '<div class="og-s" style="margin-top:4px">' + outros.map(([k, v]) => esc(k) + ' ' + v).join(' · ') + '</div>' : '') : '';
-      const nums = lst.length ? '<details class="og-nums"><summary>Ver os números (' + lst.length + ')</summary><table class="og-tb"><tr><th>Nº vaca</th><th class="m">Bezerro ♂</th><th class="f">Bezerra ♀</th></tr>' + ord(lst).map((n) => { const s = r.bez && r.bez[nrm(n)]; return '<tr><td>' + esc(n) + (isPre(n) ? ' <small class="og-pr">prenha</small>' : '') + '</td>' + (s ? '<td class="m">' + (s === 'M' ? '●' : '') + '</td><td class="f">' + (s === 'F' ? '●' : '') + '</td>' : '<td colspan="2" class="og-vz">' + (isPre(n) ? 'sem bezerro' : 'vazia') + '</td>') + '</tr>'; }).join('') + '<tr class="og-tot"><td>' + lst.length + ' vacas</td><td class="m">' + col[2][2].length + '</td><td class="f">' + col[3][2].length + '</td></tr></table></details>' : (c ? '<p class="og-aviso">Sem números lançados · toque em "nº dos animais"</p>' : '');
-      return '<div class="og-c' + (c ? '' : ' og-0') + '"><div class="og-h"><b>' + esc(r.pasto) + '</b><span>' + n0(c) + '<small> cab.</small></span></div>' +
-        '<div class="og-s">' + (r.lote ? esc(r.lote) + ' · ' : '') + fd(r.data) + ' · ' + esc(r.insumo) + '</div>' + cats + nums +
-        '<div class="og-b"><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '" data-num="1">nº dos animais</button>' + (c ? '<button type="button" class="mj-ed mj-tp" data-tp="' + esc(r.pasto) + '">trocar de pasto</button>' : '') + '</div></div>'; }).join('') + '</div>';
+      const pl = (v, a, b) => n0(v) + ' ' + (v === 1 ? a : b);
+      const res = c ? [col[0][1] ? pl(col[0][1], 'vaca vazia', 'vacas vazias') : '', col[1][1] ? pl(col[1][1], 'prenha', 'prenhas') : '', col[2][1] ? pl(col[2][1], 'bezerro', 'bezerros') : '', col[3][1] ? pl(col[3][1], 'bezerra', 'bezerras') : ''].concat(outros.map(([k, v]) => v + ' ' + k.toLowerCase())).filter(Boolean).join(' · ') : 'Pasto vazio';
+      const tab = lst.length ? '<table class="og-tb"><tr><th>Nº vaca</th><th class="m">Bezerro ♂</th><th class="f">Bezerra ♀</th></tr>' + ord(lst).map((n) => { const s = r.bez && r.bez[nrm(n)]; return '<tr><td>' + esc(n) + (isPre(n) ? ' <small class="og-pr">prenha</small>' : '') + '</td>' + (s ? '<td class="m">' + (s === 'M' ? '●' : '') + '</td><td class="f">' + (s === 'F' ? '●' : '') + '</td>' : '<td colspan="2" class="og-vz">' + (isPre(n) ? 'sem bezerro' : 'vazia') + '</td>') + '</tr>'; }).join('') + '<tr class="og-tot"><td>' + lst.length + ' vacas</td><td class="m">' + col[2][2].length + '</td><td class="f">' + col[3][2].length + '</td></tr></table>' : (c ? '<p class="og-aviso">Sem números lançados · toque em "nº dos animais"</p>' : '');
+      return '<details class="og-c' + (c ? '' : ' og-0') + '" data-og="' + esc(r.pasto) + '"' + (window.__ogAb && window.__ogAb[r.pasto] ? ' open' : '') + '><summary><div class="og-h"><b>' + esc(r.pasto) + '</b><span>' + n0(c) + '<small> cab.</small></span></div><div class="og-r">' + res + '</div></summary>' +
+        '<div class="og-s" style="margin-top:6px">' + (r.lote ? esc(r.lote) + ' · ' : '') + 'desde ' + fd(r.data) + ' · ' + esc(r.insumo) + '</div>' + tab +
+        '<div class="og-b"><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '" data-num="1">nº dos animais</button>' + (c ? '<button type="button" class="mj-ed mj-tp" data-tp="' + esc(r.pasto) + '">trocar de pasto</button>' : '') + '</div></details>'; }).join('') + '</div>';
     const ppT = '<table class="rx-tb"><tr><th>Pasto · insumo</th><th>kg</th><th>g/cab./dia</th></tr>' + Object.values(pp).sort((a, b) => a.pasto.localeCompare(b.pasto)).map((o) => '<tr><td>' + esc(o.pasto) + '<div class="rx-ref">' + esc(o.insumo) + ' · ' + o.n + ' lanç.' + (o.v ? ' · ' + R0(o.v) : '') + '</div></td><td>' + n1(o.kg) + '</td><td>' + (o.g.length ? n0(o.g.reduce((s, x) => s + x, 0) / o.g.length) : '–') + '</td></tr>').join('') + '</table><p class="rx-ref">g/cab./dia aparece quando há um próximo lançamento do mesmo insumo no mesmo pasto.</p>';
     const insT = '<table class="rx-tb"><tr><th>Insumo</th><th>kg</th><th>R$</th></tr>' + Object.entries(porIns).sort((a, b) => b[1].kg - a[1].kg).map(([i, o]) => '<tr><td>' + esc(i) + '</td><td>' + n1(o.kg) + '</td><td>' + (o.v ? R0(o.v) : '–') + '</td></tr>').join('') + '<tr class="t"><td>Total</td><td>' + n1(totKg) + '</td><td>' + (totV ? R0(totV) : '–') + '</td></tr></table>';
     const lisT = '<table class="rx-tb"><tr><th>Data · pasto</th><th>Insumo</th><th>kg</th><th></th></tr>' + R.map((r) => '<tr><td>' + fd(r.data) + ' · ' + esc(r.pasto) + '<div class="rx-ref">' + (r.delta ? (r.delta > 0 ? '+' : '−') + n0(Math.abs(r.delta)) + ' cab. → ' : '') + n0(r.cab) + ' cab.' + (r.lote ? ' · ' + esc(r.lote) : '') + (r.quem ? ' · ' + esc(r.quem) : '') + (r.obs ? ' · ' + esc(r.obs) : '') + (cons[r.id] ? ' · <span class="mj-pill">' + n0(cons[r.id].g) + ' g/cab./dia em ' + cons[r.id].d + ' dias</span>' : '') + '</div></td><td style="white-space:normal">' + esc(r.insumo) + (r.valor ? '<div class="rx-ref">' + R0(r.valor) + '</div>' : '') + '</td><td>' + n3(r.kg) + '</td><td><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button> <button type="button" class="mj-del" data-id="' + esc(r.id) + '">apagar</button></td></tr>').join('') + '</table>';
