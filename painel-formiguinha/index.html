@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226161441">
+<meta name="painel-versao" content="20261226162258">
 <script>
 (function(){
-  var V='20261226161441';
+  var V='20261226162258';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1246,6 +1246,7 @@ window.dash={
     (G.nascimentos || []).forEach((r) => { add(r[0]).nasc.push(r); });
     (NG.partos || []).forEach((p) => { add(p[0]).grupo = p; });
     (NG.sem_registro || []).forEach((n) => { add(n).semReg = true; });
+    (window.pfManejoRows || []).forEach((r) => (r.animais || []).forEach((n) => add(n)));
     return m;
   }
   const cls = (x) => !x.iatf ? '' : x.iatf.cl === 'Prenha' ? 'p' : x.iatf.cl === 'Vazia Ciclando' ? 'c' : 'a';
@@ -1267,7 +1268,12 @@ window.dash={
     } else {
       h += '<div class="fa-card"><h3>IATF 26/27</h3><p class="rx-sub" style="margin:0">Este número não está no relatório da 1ª etapa da FOCO.</p></div>';
     }
-    { const pa = window.pfPastoAnimal ? window.pfPastoAnimal(x.n) : null; h += '<div class="fa-card"><h3>Pasto</h3>' + (pa ? '<div class="fa-g"><div><span>Pasto atual</span>' + esc(pa.pasto) + '</div><div><span>Desde</span>' + dBR(pa.data) + '</div></div>' : '<p class="rx-sub" style="margin:0">Ainda não lançado em nenhum pasto no Manejo de pasto.</p>') + '</div>'; }
+    { const pa = window.pfPastoAnimal ? window.pfPastoAnimal(x.n) : null; h += '<div class="fa-card"><h3>Pasto</h3>' + (pa ? '<div class="fa-g"><div><span>Pasto atual</span>' + esc(pa.pasto) + '</div><div><span>Desde</span>' + dBR(pa.data) + '</div></div>' : '<p class="rx-sub" style="margin:0">Ainda não lançado em nenhum pasto no Manejo de pasto.</p>') + '</div>';
+      if (pa) { const R = (window.pfManejoRows || []).filter((r) => r.pasto === pa.pasto).sort((a, b) => ((a.data || '') + (a.criado || '')).localeCompare((b.data || '') + (b.criado || ''))).pop(); const sx = R && R.bez && R.bez[norm(x.n)]; const ob = R && R.obs && R.obs.indexOf(x.n) >= 0 ? R.obs : '';
+        h += '<div class="fa-card"><h3>Bezerro ao pé</h3><div class="fa-g"><div><span>Situação</span>' + (sx === 'M' ? '♂ Com bezerro (macho)' : sx === 'F' ? '♀ Com bezerra (fêmea)' : 'Sem bezerro') + '</div><div><span>Lote no pasto</span>' + esc((R && R.lote) || '—') + '</div>' + (ob ? '<div style="grid-column:1/-1"><span>Observação do lançamento</span>' + esc(ob) + '</div>' : '') + '</div></div>'; }
+      const P = window.pfPesagens ? window.pfPesagens() : []; const pv = [], pb = []; P.forEach((p) => (p.itens || []).forEach((i) => { if (norm(i.mae) === norm(x.n)) (i.sx === 'V' ? pv : pb).push([p.data, i.kg, i.sx, i.obs]); }));
+      if (pv.length || pb.length) { const ln = (L, t) => L.sort((a, b) => a[0].localeCompare(b[0])).map((r, k) => { const ant = L[k - 1], d = ant ? Math.round((new Date(r[0]) - new Date(ant[0])) / 864e5) : 0; return '<div><span>' + t + (r[2] === 'F' ? ' ♀' : r[2] === 'M' ? ' ♂' : '') + ' · ' + dBR(r[0]) + '</span>' + String(r[1]).replace('.', ',') + ' kg' + (ant && d > 0 ? ' · ' + ((r[1] - ant[1]) / d).toFixed(3).replace('.', ',') + ' kg/dia' : '') + (r[3] ? ' · ' + esc(r[3]) : '') + '</div>'; }).join('');
+        h += '<div class="fa-card"><h3>Pesagens</h3><div class="fa-g">' + ln(pv, 'Peso da vaca') + ln(pb, 'Peso do bezerro') + '</div></div>'; } }
     if (x.grupo || x.nasc.length || x.semReg) {
       h += '<div class="fa-card"><h3>Estação 2025/26 · parto</h3><div class="fa-g">';
       if (x.grupo) h += '<div><span>Parto (grupo Operação)</span>'+esc(x.grupo[2])+'</div><div><span>Bezerro</span>'+esc(x.grupo[1])+'</div>';
@@ -1458,6 +1464,7 @@ window.dash={
   .og-fl button[aria-pressed="true"] { background: #1F3D2E; border-color: #1F3D2E; color: #fff; } .og-fl button[aria-pressed="true"] b { color: #E8D29A; }
   .og-tb[data-fil="vz"] tr[data-k]:not([data-k="vz"]), .og-tb[data-fil="m"] tr[data-k]:not([data-k="m"]), .og-tb[data-fil="f"] tr[data-k]:not([data-k="f"]), .og-tb[data-fil="pr"] tr[data-k]:not([data-p]) { display: none; }
   .og-tb[data-fil]:not([data-fil="all"]) .og-tot { display: none; }
+  .og-fi { color: #1F3D2E; text-decoration: underline; text-decoration-color: #C79A2E; text-underline-offset: 3px; }
   .og-ia { font-size: 10px; font-weight: 600; border-radius: 6px; padding: 1px 5px; margin-left: 2px; white-space: nowrap; }
   .og-ia.og-pr { background: #F6EBC8; color: #8a6610; } .og-ia.og-ci { background: #DDEFE2; color: #1F6B3A; } .og-ia.og-an { background: #E6E9EF; color: #4A5A72; } .og-ia.og-fx { background: #F1ECE1; color: #8a8170; font-weight: 500; }
   .og-tb .og-tot td { font-weight: 700; border-top: 1px solid #E3DCCB; background: #F3EEE2; }
@@ -1757,7 +1764,7 @@ window.dash={
   function bezMarca(n, sx) { const k = nrm(n), a = iaMap()[k], ant = bez[k];
     if (ant) { catAdd(CAT_PAR(a), -1); catAdd(CAT_BZ(ant), -1); delete bez[k]; }
     if (sx && sx !== ant) { bez[k] = sx; catAdd(CAT_PAR(a), 1); catAdd(CAT_BZ(sx), 1); } }
-  window.__ogAb = window.__ogAb || {}; window.__ogF = window.__ogF || {}; document.addEventListener('click', (e) => { const b = e.target.closest('.og-fl button[data-of]'); if (!b) return; e.preventDefault(); const w = b.parentNode, k = b.dataset.of; window.__ogF[w.dataset.ogp] = k; w.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); const t = w.nextElementSibling; if (t) t.dataset.fil = k; }); document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.dataset && d.dataset.og) window.__ogAb[d.dataset.og] = d.open; }, true);
+  window.__ogAb = window.__ogAb || {}; window.__ogF = window.__ogF || {}; document.addEventListener('click', (e) => { const a = e.target.closest('a.og-fi[data-fi]'); if (!a) return; e.preventDefault(); if (window.pfAbrirFicha) { window.pfAbrirFicha(a.dataset.fi); setTimeout(() => { const d = document.getElementById('fa-det'); if (d) d.scrollIntoView({ block: 'start' }); }, 300); } }); document.addEventListener('click', (e) => { const b = e.target.closest('.og-fl button[data-of]'); if (!b) return; e.preventDefault(); const w = b.parentNode, k = b.dataset.of; window.__ogF[w.dataset.ogp] = k; w.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); const t = w.nextElementSibling; if (t) t.dataset.fil = k; }); document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.dataset && d.dataset.og) window.__ogAb[d.dataset.og] = d.open; }, true);
   window.pfNumTx = (r, n) => { const sx = r && r.bez && r.bez[nrm(n)]; return sx ? n + (sx === 'F' ? '+♀' : '+♂') : n; };
   // ---- lista do caderno: Pastinho, prenhas para a Lagoa ----
   (function () { const FLAG = 'manejo|imp|pastinho-2612', card = document.getElementById('mj-imp2'); if (!card) return;
@@ -1910,12 +1917,12 @@ window.dash={
       const outros = Object.entries(C).filter(([k]) => !/^(Vacas|Novilhas|Bezerr)/.test(k));
       const pl = (v, a, b) => n0(v) + ' ' + (v === 1 ? a : b);
       const res = c ? [col[0][1] ? pl(col[0][1], 'vaca vazia', 'vacas vazias') : '', col[1][1] ? pl(col[1][1], 'prenha', 'prenhas') : '', col[2][1] ? pl(col[2][1], 'bezerro', 'bezerros') : '', col[3][1] ? pl(col[3][1], 'bezerra', 'bezerras') : ''].concat(outros.map(([k, v]) => v + ' ' + k.toLowerCase())).filter(Boolean).join(' · ') : 'Pasto vazio';
-      const iaTag = (n) => { const a = M[nrm(n)]; if (!a) return '<small class="og-ia og-fx">fora da IATF</small>'; const t = a.cl === 'Prenha' ? ['pr', 'prenha'] : /Ciclando/.test(a.cl) ? ['ci', 'ciclando'] : /Anestro/.test(a.cl) ? ['an', 'anestro'] : ['fx', (a.cl || '').toLowerCase()]; return '<small class="og-ia og-' + t[0] + '">' + t[1] + '</small>'; };
+      const iaTag = (n) => { const a = M[nrm(n)]; if (!a) return '<small class="og-ia og-fx">fora da 1ª etapa</small>'; const t = a.cl === 'Prenha' ? ['pr', 'prenha'] : /Ciclando/.test(a.cl) ? ['ci', 'ciclando'] : /Anestro/.test(a.cl) ? ['an', 'anestro'] : ['fx', (a.cl || '').toLowerCase()]; return '<small class="og-ia og-' + t[0] + '">' + t[1] + '</small>'; };
       const kd = (n) => { const s = r.bez && r.bez[nrm(n)]; return s === 'M' ? 'm' : s === 'F' ? 'f' : (isPre(n) ? 'sb' : 'vz'); };
       const fil = (window.__ogF && window.__ogF[r.pasto]) || 'all';
       const cnt = { all: lst.length, vz: lst.filter((n) => kd(n) === 'vz').length, m: col[2][2].length, f: col[3][2].length, pr: lst.filter(isPre).length };
       const chips = lst.length ? '<div class="og-fl" data-ogp="' + esc(r.pasto) + '">' + [['all', 'Todas'], ['vz', 'Vazias'], ['m', 'Com bezerro ♂'], ['f', 'Com bezerra ♀'], ['pr', 'Prenhas']].filter(([k]) => k === 'all' || cnt[k]).map(([k, t]) => '<button type="button" data-of="' + k + '" aria-pressed="' + (fil === k) + '">' + t + ' <b>' + cnt[k] + '</b></button>').join('') + '</div>' : '';
-      const tab = lst.length ? chips + '<table class="og-tb" data-fil="' + fil + '"><tr><th>Nº vaca · IATF</th><th class="m">Bezerro ♂</th><th class="f">Bezerra ♀</th></tr>' + ord(lst).map((n) => { const s = r.bez && r.bez[nrm(n)]; return '<tr data-k="' + kd(n) + '"' + (isPre(n) ? ' data-p="1"' : '') + '><td>' + esc(n) + ' ' + iaTag(n) + '</td>' + (s ? '<td class="m">' + (s === 'M' ? '●' : '') + '</td><td class="f">' + (s === 'F' ? '●' : '') + '</td>' : '<td colspan="2" class="og-vz">' + (isPre(n) ? 'sem bezerro' : 'vazia') + '</td>') + '</tr>'; }).join('') + '<tr class="og-tot"><td>' + lst.length + ' vacas</td><td class="m">' + col[2][2].length + '</td><td class="f">' + col[3][2].length + '</td></tr></table>' : (c ? '<p class="og-aviso">Sem números lançados · toque em "nº dos animais"</p>' : '');
+      const tab = lst.length ? chips + '<table class="og-tb" data-fil="' + fil + '"><tr><th>Nº vaca · IATF</th><th class="m">Bezerro ♂</th><th class="f">Bezerra ♀</th></tr>' + ord(lst).map((n) => { const s = r.bez && r.bez[nrm(n)]; return '<tr data-k="' + kd(n) + '"' + (isPre(n) ? ' data-p="1"' : '') + '><td><a href="#" class="og-fi" data-fi="' + esc(n) + '">' + esc(n) + '</a> ' + iaTag(n) + '</td>' + (s ? '<td class="m">' + (s === 'M' ? '●' : '') + '</td><td class="f">' + (s === 'F' ? '●' : '') + '</td>' : '<td colspan="2" class="og-vz">' + (isPre(n) ? 'sem bezerro' : 'vazia') + '</td>') + '</tr>'; }).join('') + '<tr class="og-tot"><td>' + lst.length + ' vacas</td><td class="m">' + col[2][2].length + '</td><td class="f">' + col[3][2].length + '</td></tr></table>' : (c ? '<p class="og-aviso">Sem números lançados · toque em "nº dos animais"</p>' : '');
       return '<details class="og-c' + (c ? '' : ' og-0') + '" data-og="' + esc(r.pasto) + '"' + (window.__ogAb && window.__ogAb[r.pasto] ? ' open' : '') + '><summary><div class="og-h"><b>' + esc(r.pasto) + '</b><span>' + n0(c) + '<small> cab.</small></span></div><div class="og-r">' + res + '</div></summary>' +
         '<div class="og-s" style="margin-top:6px">' + (r.lote ? esc(r.lote) + ' · ' : '') + 'desde ' + fd(r.data) + ' · ' + esc(r.insumo) + '</div>' + tab +
         '<div class="og-b"><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '" data-num="1">nº dos animais</button>' + (c ? '<button type="button" class="mj-ed mj-tp" data-tp="' + esc(r.pasto) + '">trocar de pasto</button>' : '') + '</div></details>'; }).join('') + '</div>';
@@ -4997,6 +5004,68 @@ window.dash={
   let ref = mapa; ['mj-imp', 'mj-imp2'].forEach((id) => { const c = document.getElementById(id); if (c) { sec.insertBefore(c, ref.nextSibling); ref = c; } });
   if (det) sec.insertBefore(det, ref.nextSibling);
   if (ins) sec.appendChild(ins);
+})();
+</script>
+<script>
+(function(){
+  const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+  const st = document.createElement('style');
+  st.textContent = '#pdf-fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9990;width:52px;height:52px;border-radius:50%;border:2px solid #C79A2E;background:#1F3D2E;color:#fff;font:700 13px system-ui,-apple-system,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;line-height:1.05}#pdf-fab small{display:block;font-size:9px;font-weight:600;color:#E8D29A}' +
+    '#pdf-ov{position:fixed;inset:0;z-index:100000;background:rgba(20,30,24,.72);display:flex;align-items:center;justify-content:center;padding:20px}#pdf-ov .bx{background:#fff;border-radius:16px;padding:18px;max-width:340px;width:100%;text-align:center;font-family:system-ui,-apple-system,sans-serif;color:#1F3D2E}#pdf-ov h4{margin:0 0 6px;font-size:16px}#pdf-ov p{margin:0 0 12px;font-size:13px;color:#6b6a66}#pdf-ov button{display:block;width:100%;margin-top:8px;font:700 14px inherit;padding:12px;border-radius:12px;border:1px solid #1F3D2E;background:#fff;color:#1F3D2E;cursor:pointer}#pdf-ov button.pri{background:#1F3D2E;color:#fff}' +
+    '#pdf-out{position:absolute;left:0;top:0;width:760px;background:#fff;z-index:99990;padding:0 4px;box-sizing:border-box;color:#1f1e1d}#pdf-out .pdf-val{display:block;font-size:14px;font-weight:600;color:#1F3D2E;padding:4px 0;border-bottom:1px solid #EFE9DC;min-height:18px}#pdf-out .pdf-hd{border-bottom:3px solid #C79A2E;padding:4px 0 10px;margin-bottom:12px}#pdf-out .pdf-hd b{font:700 22px Georgia,serif;color:#1F3D2E;display:block}#pdf-out .pdf-hd span{font-size:12px;color:#6b6a66;display:block}#pdf-out .pdf-hd i{font-style:normal;font-size:16px;font-weight:700;color:#1F3D2E;display:block;margin-top:8px}' +
+    '#pdf-out button:not(.cx-h):not([aria-pressed="true"]),#pdf-out .mj-ftop button,#pdf-out #mj-imp,#pdf-out #mj-imp2,#pdf-out .pf-info-row,#pdf-out input[type=hidden]{display:none!important}#pdf-out .cx-h i{display:none}#pdf-out details>summary::after,#pdf-out .pf-fold>h3::after{display:none!important}';
+  document.head.appendChild(st);
+  const fab = document.createElement('button'); fab.id = 'pdf-fab'; fab.type = 'button'; fab.innerHTML = 'PDF<small>desta aba</small>'; fab.title = 'Gerar PDF com tudo o que está nesta aba'; document.body.appendChild(fab);
+  const load = (u) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error('não carregou ' + u)); document.head.appendChild(s); });
+  async function libs() { if (!window.html2canvas) await load(CDN[0]); if (!(window.jspdf && window.jspdf.jsPDF)) await load(CDN[1]); }
+  function ov(html) { let o = document.getElementById('pdf-ov'); if (!o) { o = document.createElement('div'); o.id = 'pdf-ov'; document.body.appendChild(o); } o.innerHTML = '<div class="bx">' + html + '</div>'; return o; }
+  const fecharOv = () => { const o = document.getElementById('pdf-ov'); if (o) o.remove(); };
+  function painelAtivo() { return [...document.querySelectorAll('[role=tabpanel]')].find((p) => !p.hidden && p.offsetHeight > 0); }
+  function tituloAba(p) { const b = p && document.querySelector('[role=tab][data-tab="' + p.id + '"]'); const h = p && p.querySelector('h2'); return ((b && b.textContent) || (h && h.textContent) || 'Painel').trim().replace(/\s+/g, ' '); }
+  function preparar(p) { const out = document.createElement('div'); out.id = 'pdf-out';
+    const d = new Date(), dt = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    out.innerHTML = '<div class="pdf-hd"><b>Daniela Carrijo</b><span>Assessoria Estratégica em Gestão do Agronegócio · (64) 99982-7669</span><i>Fazenda Formiguinha · ' + tituloAba(p) + '</i><span>Gerado em ' + dt + '</span></div>';
+    const c = p.cloneNode(true); c.removeAttribute('id'); c.hidden = false;
+    c.querySelectorAll('#mj-troca,#mj-pes .tf,#ps-lista,#mj-pes .ps-add,#ps-res,#ps-ok,#ps-st,#ps-mo,#mj-pes>.rx-ref,#mj-imp,#mj-imp2,.fa-busca').forEach((x) => x.remove());
+    c.querySelectorAll('form').forEach((fm) => { const mp = fm.querySelector('#mj-mapa'); if (mp) fm.replaceWith(mp); else fm.remove(); });
+    c.querySelectorAll('details').forEach((x) => { x.open = true; });
+    c.querySelectorAll('.cx-card,.pf-fold').forEach((x) => x.classList.add('open'));
+    c.querySelectorAll('input,select,textarea').forEach((x) => { if (x.type === 'hidden' || x.type === 'file') { x.remove(); return; } let v = ''; if (x.tagName === 'SELECT') { const o = x.options[x.selectedIndex]; v = o ? o.textContent : ''; } else if (x.type === 'checkbox' || x.type === 'radio') v = x.checked ? '✓' : '—'; else v = x.value; if (x.type === 'date' && v) v = v.split('-').reverse().join('/'); const s = document.createElement('span'); s.className = 'pdf-val'; s.textContent = v || '—'; x.replaceWith(s); });
+    c.querySelectorAll('canvas').forEach((cv, i) => { const orig = p.querySelectorAll('canvas')[i]; try { const im = document.createElement('img'); im.src = orig.toDataURL(); im.style.maxWidth = '100%'; cv.replaceWith(im); } catch (e) {} });
+    out.appendChild(c); document.body.appendChild(out); return out; }
+  function cortes(bl) { const t = bl.getBoundingClientRect().top, ys = [];
+    bl.querySelectorAll('tr,.og-c,.pf-card,.cx-card,li,p,h2,h3,h4,.ps-it,.ps-r,.og-h,.rx-ref,.mj-form>label,section>div').forEach((e) => { const r = e.getBoundingClientRect(); if (r.height) ys.push(r.bottom - t); });
+    return [...new Set(ys.map((y) => Math.round(y)))].sort((a, b) => a - b); }
+  async function gerar() { const p = painelAtivo(); if (!p) return; const nome = 'Formiguinha - ' + tituloAba(p) + ' - ' + new Date().toLocaleDateString('pt-BR').replace(/\//g, '-');
+    ov('<h4>Gerando o PDF…</h4><p>Juntando tudo o que tem na aba ' + tituloAba(p) + '.</p>');
+    let out;
+    try { await libs(); out = preparar(p); await new Promise((r) => setTimeout(r, 350));
+      const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: 'mm', format: 'a4' }), W = 190, H = 277, M = 10, pxmm = W / out.offsetWidth;
+      let y = M, pag = 1;
+      const nova = () => { pdf.addPage(); pag++; y = M; };
+      const blocos = [];
+      [...out.children].forEach((b) => { if (b.offsetHeight === 0) return; const inner = b.querySelector(':scope > div, :scope'); blocos.push(b); });
+      const flat = []; const abrir = (b, nv) => { const kids = [...b.children].filter((k) => k.offsetHeight > 0 && !/^(STYLE|SCRIPT)$/.test(k.tagName)); if (nv < 2 && b.offsetHeight * pxmm > H * 0.9 && kids.length > 1 && !b.matches('table,.og-c,.pf-card,.cx-card,details')) kids.forEach((k) => abrir(k, nv + 1)); else flat.push(b); };
+      blocos.forEach((b) => abrir(b, 0));
+      for (const b of flat) { const sc = 1.6, cv = await window.html2canvas(b, { scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false, windowWidth: 800 });
+        const hmm = b.offsetHeight * pxmm, gap = 2;
+        if (hmm <= H - (y - M)) { pdf.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', M, y, W, hmm); y += hmm + gap; continue; }
+        if (hmm <= H && y > M) { nova(); pdf.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', M, y, W, hmm); y += hmm + gap; continue; }
+        // bloco maior que uma página: corta nas linhas
+        const cs = cortes(b), totPx = b.offsetHeight; let ini = 0;
+        while (ini < totPx - 1) { const cabe = (H - (y - M)) / pxmm; let fim = ini + cabe; if (fim < totPx) { const cand = cs.filter((v) => v > ini + 40 && v <= fim); if (cand.length) fim = cand[cand.length - 1]; } else fim = totPx;
+          const sh = Math.max(1, Math.round((fim - ini) * sc)), part = document.createElement('canvas'); part.width = cv.width; part.height = sh; part.getContext('2d').drawImage(cv, 0, Math.round(ini * sc), cv.width, sh, 0, 0, cv.width, sh);
+          const hp = (fim - ini) * pxmm; pdf.addImage(part.toDataURL('image/jpeg', 0.9), 'JPEG', M, y, W, hp); y += hp + gap; ini = fim; if (ini < totPx - 1) nova(); } }
+      const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text('Daniela Carrijo · Fazenda Formiguinha · ' + tituloAba(p) + ' · página ' + i + ' de ' + n, 105, 292, { align: 'center' }); }
+      const blob = pdf.output('blob'), file = new File([blob], nome + '.pdf', { type: 'application/pdf' }), url = URL.createObjectURL(blob);
+      out.remove(); out = null;
+      const o = ov('<h4>PDF pronto</h4><p>' + nome + '.pdf · ' + n + (n > 1 ? ' páginas' : ' página') + '</p>' + (navigator.canShare && navigator.canShare({ files: [file] }) ? '<button class="pri" id="pdf-sh">Salvar ou enviar (WhatsApp, Arquivos…)</button>' : '') + '<button id="pdf-ab"' + (navigator.canShare && navigator.canShare({ files: [file] }) ? '' : ' class="pri"') + '>Abrir o PDF</button><button id="pdf-fc">Fechar</button>');
+      const sh = o.querySelector('#pdf-sh'); if (sh) sh.onclick = async () => { try { await navigator.share({ files: [file], title: nome }); } catch (e) {} };
+      o.querySelector('#pdf-ab').onclick = () => { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.download = nome + '.pdf'; document.body.appendChild(a); a.click(); a.remove(); };
+      o.querySelector('#pdf-fc').onclick = () => { fecharOv(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+    } catch (er) { if (out) out.remove(); ov('<h4>Não foi possível gerar o PDF</h4><p>' + (er && er.message ? er.message : er) + '. Confira a internet e tente de novo.</p><button class="pri" id="pdf-fc">Fechar</button>').querySelector('#pdf-fc').onclick = fecharOv; } }
+  fab.addEventListener('click', gerar);
+  window.pfGerarPDF = gerar;
 })();
 </script>
 </body></html>
