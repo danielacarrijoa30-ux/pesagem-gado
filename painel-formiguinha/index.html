@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226134808">
+<meta name="painel-versao" content="20261226154334">
 <script>
 (function(){
-  var V='20261226134808';
+  var V='20261226154334';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1550,6 +1550,10 @@ window.dash={
     </form>
     <datalist id="mj-lotes"><option value="Vacas paridas"><option value="Vacas solteiras"><option value="Novilhas"><option value="Bezerros desmamados"><option value="Bezerras desmamadas"><option value="Touros"></datalist>
   </div>
+  <div class="pf-card" id="mj-imp" hidden style="border:2px solid #C79A2E"><h3 style="margin-top:0">Varjão desde 20/12 · lista do caderno</h3>
+    <p style="font-size:12.5px;margin:4px 0">48 vacas paridas (43 com bezerro + 5 sem bezerro: 58, 74, 23, 92, 53) · 20 bezerros ♂ · 23 bezerras ♀ · <b>91 cabeças</b>.</p>
+    <p class="rx-ref" style="margin:4px 0">Atualiza o lançamento do Varjão de 20/12 com os números das vacas, o sexo do bezerro de cada uma e as quantidades por categoria. O histórico do pasto continua a partir de 20/12.</p>
+    <button type="button" class="mj-bt" id="mj-imp-ok" style="margin-top:6px">Atualizar o Varjão de 20/12</button> <button type="button" class="mj-ed" id="mj-imp-nao" style="margin-top:6px">agora não</button><p class="mj-st" id="mj-imp-st"></p></div>
   <div class="pf-card" id="mj-troca"><style>#mj-troca .tf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#mj-troca label{font-size:11.5px;color:var(--color-fg-muted);display:grid;gap:3px;min-width:0}#mj-troca select,#mj-troca input{font:16px inherit;padding:7px 8px;border:1px solid #C79A2E;border-radius:8px;background:#FFFDF6;color:var(--color-fg);width:100%;box-sizing:border-box;min-width:0}#mj-troca p{font-size:12px;margin:6px 0 0}</style>
     <h3 style="margin-top:0">Trocar de pasto</h3>
     <div class="tf"><label>Sai do pasto<select id="tp-de"></select></label><label>Vai para o pasto<select id="tp-para"></select></label><label>Data<input type="date" id="tp-data"></label><label>Quem lançou<input id="tp-quem" placeholder="nome"></label></div>
@@ -1707,6 +1711,26 @@ window.dash={
     if (ant) { catAdd(CAT_PAR(a), -1); catAdd(CAT_BZ(ant), -1); delete bez[k]; }
     if (sx && sx !== ant) { bez[k] = sx; catAdd(CAT_PAR(a), 1); catAdd(CAT_BZ(sx), 1); } }
   window.pfNumTx = (r, n) => { const sx = r && r.bez && r.bez[nrm(n)]; return sx ? n + (sx === 'F' ? '+♀' : '+♂') : n; };
+  // ---- lista do caderno: Varjão desde 20/12 ----
+  (function () { const FLAG = 'manejo|imp|varjao-2012', card = document.getElementById('mj-imp'); if (!card) return;
+    let feito = false; try { feito = !!localStorage.getItem(FLAG); } catch (e) {} if (!feito) card.hidden = false;
+    const PAR = ['96','105','203','64','23','85','87','34','28','25','92','39','88','76','30','84','83','19','145','82','60','16','32','80','97','54','04','10','99','59','33','66','58','36','13','126','128','03','11','67','26','53','49','72','Azul','78','110','74'];
+    const M = ['64','59','83','203','82','13','126','80','36','39','96','25','54','128','28','26','19','145','Azul','04'];
+    const F = ['88','87','32','97','105','76','84','60','67','03','30','78','99','11','110','49','33','66','85','10','34','16','72'];
+    const OBS = 'Lista do caderno: vacas sem bezerro 58, 74, 23, 92, 53 · 28 e 19 Guzerá · 30 Rajada · bezerros marcados com N: 80, 88, 39, 25, 54, Azul, 84, 99, 110, 85, 16, 72.';
+    document.getElementById('mj-imp-nao').addEventListener('click', () => { card.hidden = true; });
+    document.getElementById('mj-imp-ok').addEventListener('click', () => { const st = document.getElementById('mj-imp-st'), IM = iaMap(), nn = (n) => IM[nrm(n)] ? IM[nrm(n)].n : n;
+      const o = rows.filter((x) => x.pasto === 'Varjão' && x.data === '2026-12-20' && !x.mov).sort((a, b) => (b.criado || '').localeCompare(a.criado || ''))[0];
+      if (o) editar(o.id); else { sairEdicao(); form.data.value = '2026-12-20'; form.pasto.value = 'Varjão'; form.insumo.value = 'Movimentação de animais'; form.insumo.dispatchEvent(new Event('change')); form.kg.value = ''; form.valor.value = ''; }
+      setModo('total');
+      const b = {}; M.forEach((n) => { b[nrm(n)] = 'M'; }); F.forEach((n) => { b[nrm(n)] = 'F'; }); bezSet(b);
+      document.getElementById('mj-an-nums').value = PAR.map(nn).join(', ');
+      const c = {}, add = (k, v) => { c[k] = (c[k] || 0) + v; };
+      PAR.forEach((n) => { const a = IM[nrm(n)], pr = a && a.cl === 'Prenha'; if (b[nrm(n)]) add(pr ? 'Vacas prenhas com bezerro ao pé' : 'Vacas paridas (vazias, com bezerro)', 1); else add(pr ? 'Vacas prenhas' : 'Vacas vazias', 1); });
+      add('Bezerros ao pé', M.length); add('Bezerras ao pé', F.length); setCats(c); anAtualizar(true); form.cab.value = PAR.length + M.length + F.length;
+      if (!form.lote.value) form.lote.value = 'Vacas paridas'; if ((form.obs.value || '').indexOf('Lista do caderno') < 0) form.obs.value = ((form.obs.value || '').trim() + ' ' + OBS).trim();
+      try { localStorage.setItem(FLAG, '1'); } catch (e) {} card.hidden = true; form.requestSubmit(); });
+  })();
   const GRUPOS = [['vaz', 'Vazias', (a) => a.cl !== 'Prenha'], ['cic', 'Vazias ciclando', (a) => a.cl === 'Vazia Ciclando'], ['ane', 'Vazias em anestro', (a) => a.cl === 'Vazia Anestro'], ['pre', 'Prenhas', (a) => a.cl === 'Prenha'], ['lt1', 'LT 1', (a) => a.l === 'LT1'], ['nov', 'Novilhas e paridas', (a) => a.l === 'NOV'], ['tod', 'Todas da IATF', () => true]];
   function compAnimais(nums) {
     const M = iaMap(), comp = {}, dg = {}, sem = [];
@@ -4824,7 +4848,7 @@ window.dash={
   function texto(p) { const c = calc(p.itens, p.data, p.id); return 'Pesagem dos bezerros · Fazenda Formiguinha\n' + fd(p.data) + ' · ' + p.pasto + (p.quem ? ' · ' + p.quem : '') + '\n' + c.n + ' bezerros · total ' + nf(c.tot) + ' kg · média ' + nf(c.med, 1) + ' kg · ' + nf(c.arr, 1) + ' @' + '\n♂ ' + c.nM + (c.nM ? ' (média ' + nf(c.mM, 1) + ' kg)' : '') + ' · ♀ ' + c.nF + (c.nF ? ' (média ' + nf(c.mF, 1) + ' kg)' : '') + (c.gmd != null ? '\nGanho médio: ' + nf(c.gmd, 3) + ' kg/dia' : '') + '\n\n' + p.itens.filter((i) => +i.kg > 0).slice().sort(ord).map((i) => sxN(i.sx) + ' da ' + i.mae + ': ' + nf(+i.kg, 1) + ' kg').join('\n'); }
   function hist() { const el = $('ps-hist'); if (!pes.length) { el.innerHTML = '<p class="rx-ref">Nenhuma pesagem salva ainda.</p>'; return; }
     const L = pes.slice().sort((a, b) => (b.data + b.criado).localeCompare(a.data + a.criado)), g = {}; L.forEach((p) => { (g[p.data] = g[p.data] || []).push(p); });
-    el.innerHTML = Object.keys(g).map((d) => '<div class="ps-d">' + fd(d) + ' · ' + g[d].length + (g[d].length > 1 ? ' pesagens' : ' pesagem') + '</div>' + g[d].map((p) => { const c = calc(p.itens, p.data, p.id); return '<div class="ps-it"><h4><span>' + esc(p.pasto) + '</span><span>' + nf(c.med, 1) + ' kg</span></h4><p>' + c.n + ' bezerros · ' + nf(c.tot) + ' kg · ' + nf(c.arr, 1) + ' @ · ♂ ' + c.nM + ' · ♀ ' + c.nF + (c.gmd != null ? ' · ' + nf(c.gmd, 3) + ' kg/dia' : '') + (p.quem ? ' · ' + esc(p.quem) : '') + '</p>' +
+    el.innerHTML = Object.keys(g).map((d) => '<div class="ps-d">' + fd(d) + ' · ' + g[d].length + (g[d].length > 1 ? ' pesagens' : ' pesagem') + '</div>' + g[d].map((p) => { const c = calc(p.itens, p.data, p.id); return '<div class="ps-it"><h4><span>' + esc(p.pasto) + '</span><span>' + nf(c.med, 1) + ' kg</span></h4><p>' + c.n + (c.n === 1 ? ' bezerro · ' : ' bezerros · ') + nf(c.tot) + ' kg · ' + nf(c.arr, 1) + ' @ · ♂ ' + c.nM + ' · ♀ ' + c.nF + (c.gmd != null ? ' · ' + nf(c.gmd, 3) + ' kg/dia' : '') + (p.quem ? ' · ' + esc(p.quem) : '') + '</p>' +
       (abertos[p.id] ? '<table><tr><th>Bezerro</th><th>kg</th><th>kg/dia</th></tr>' + p.itens.filter((i) => +i.kg > 0).slice().sort(ord).map((i) => { const a = anterior(i.mae, p.data, p.id), dd = a ? dias(a.data, p.data) : 0; return '<tr><td>' + sx(i.sx) + ' da ' + esc(i.mae) + '</td><td>' + nf(+i.kg, 1) + '</td><td>' + (a && dd > 0 ? nf((i.kg - a.kg) / dd, 3) : '—') + '</td></tr>'; }).join('') + '</table>' : '') +
       '<div class="ps-bts"><button type="button" data-ver="' + p.id + '">' + (abertos[p.id] ? 'Esconder' : 'Ver os bezerros') + '</button><button type="button" data-cp="' + p.id + '">Copiar resumo</button><button type="button" class="del" data-del="' + p.id + '">' + (delArm === p.id ? 'toque de novo para apagar' : 'apagar') + '</button></div></div>'; }).join('')).join(''); }
   $('ps-data').value = r.data || hoje(); try { $('ps-quem').value = localStorage.getItem(K + '|quem') || ''; } catch (e) {}
