@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226163315">
+<meta name="painel-versao" content="20261226163459">
 <script>
 (function(){
-  var V='20261226163315';
+  var V='20261226163459';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -918,7 +918,16 @@ window.dash={
       cx('nascimentos', 'Nascimentos 2026', 'planilha + grupo Operação Faz Formiguinha', n0(k.nasc) + ' bez.', nas);
   }
 
+  // 0 a 6 meses: bezerros e bezerras ao pé lançados no Manejo de pasto (lista do caderno de 26/12)
+  const AT0 = G.atualizado, B0 = { M: (G.total.Macho || [])[0] || 0, F: (G.total['Fêmea'] || [])[0] || 0 };
+  function aplicar06() { const ult = {}; (window.pfManejoRows || []).slice().sort((a, b) => ((a.data || '') + (a.criado || '')).localeCompare((b.data || '') + (b.criado || ''))).forEach((r) => { ult[r.pasto] = r; });
+    let m = 0, f = 0, dt = ''; Object.values(ult).forEach((r) => { if (!r.cab || !r.cats) return; m += (r.cats['Bezerros ao pé'] || 0); f += (r.cats['Bezerras ao pé'] || 0); if ((r.data || '') > dt) dt = r.data; });
+    if (!m && !f) { m = 22; f = 26; dt = '2026-12-26'; }
+    [G.total, G.dj].forEach((T) => { if (T && T.Macho) { T.Macho[0] = m; T['Fêmea'][0] = f; } });
+    G.atualizado = AT0 + ' · 0–6 meses: ' + m + ' machos e ' + f + ' fêmeas (manejo de pasto, ' + dt.split('-').reverse().join('/') + ')'; }
+  document.addEventListener('manejo:onde', () => { try { desenhar(true); } catch (e) {} });
   function desenhar(manterAbertos) {
+    try { aplicar06(); } catch (e) {}
     const k = calc();
     window.pfGadoI = (() => { const I = G.iatf || {}; const pr = (I.resultado || {})['Prenha Normal'] || 0; const pc = (f) => { let q = 0, v = 0; Object.entries(k.v26.por).forEach(([c, o]) => { if (f(c)) { q += o.q; v += o.v; } }); return q ? v / q : 0; };
       return { expostas: I.expostas || 0, vazias: Math.max(0, (I.expostas || 0) - pr), partos: k.partosTot || 0, matrizes: k.matrizes || 0,
@@ -1141,6 +1150,7 @@ window.dash={
   { const st = document.createElement('style'); let css = '.rd-rel>summary{font:600 12.5px system-ui,-apple-system,sans-serif;color:#1F3D2E;cursor:pointer;margin:6px 0 2px}.e2-res{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 6px}.e2-res button{font:600 11.5px system-ui,-apple-system,sans-serif;padding:5px 9px;border-radius:999px;border:1px solid #D9CFB8;background:#fff;color:#1F3D2E;cursor:pointer}.e2-res button b{color:#8a6610}.e2-res button[aria-pressed=true]{background:#1F3D2E;color:#fff;border-color:#1F3D2E}.e2-res button[aria-pressed=true] b{color:#E8D29A}.e2-dose{font-size:12px;color:#1F3D2E;background:#F3EEE2;border-radius:8px;padding:6px 8px;margin:0 0 6px}.e2-tb{width:100%;border-collapse:collapse;font:12.5px system-ui,-apple-system,sans-serif}.e2-tb th{font-size:10.5px;font-weight:600;color:#6b6a66;text-align:left;padding:4px 3px;border-bottom:1px solid #E3DCCB;white-space:nowrap}.e2-tb td{padding:4px 3px;border-bottom:1px solid #F1ECE1;vertical-align:middle}.e2-tb tr:nth-child(even) td{background:#FBF8F1}.e2-tb td:first-child a{font-weight:700;color:#1F3D2E;text-decoration:underline;text-decoration-color:#C79A2E;text-underline-offset:3px}.e2-tb small{display:block;color:#8a8170;font-size:10.5px}.e2-tb td.m{color:#2F5D8A;font-weight:700;font-size:15px}.e2-tb td.f{color:#B0437A;font-weight:700;font-size:15px}.e2-tb td.vz{color:#8a8170;font-size:11.5px}.e2-tb td:nth-child(4){text-align:center}.e2-tb th:nth-child(4){text-align:center}.e2-tot td{font-weight:700;font-size:11.5px;background:#F3EEE2!important;color:#1F3D2E}.e2-tag{font-size:10.5px;font-weight:600;border-radius:6px;padding:1px 6px;white-space:nowrap}.e2-pr{background:#F6EBC8;color:#8a6610}.e2-ci{background:#DDEFE2;color:#1F6B3A}.e2-an{background:#E6E9EF;color:#4A5A72}.e2-e2{background:#EAE3F3;color:#5B3E8A}.e2-fx{background:#F1ECE1;color:#8a8170}.e2-tb[data-f]:not([data-f=all]) .e2-tot{display:none}';
     [['vz', 'b'], ['m', 'b'], ['f', 'b'], ['pr', 's'], ['ci', 's'], ['an', 's'], ['e2', 's'], ['nov', 't']].forEach(([k, a]) => { css += '.e2-tb[data-f=' + k + '] tr[data-s]:not([data-' + a + '=' + k + ']){display:none}'; });
     st.textContent = css; document.head.appendChild(st); }
+  window.pfDono = { '112': 'Anna Victória', '113': 'Anna Victória', '104': 'Anna Victória', '86': 'Anna Victória', '119': 'Anna Victória', '111': 'Anna Victória', '118': 'JD', '116': 'PH' };
   window.pfE2Tem = (n) => { const k = String(n).trim().replace(/^0+(?=\d)/, '').toUpperCase(), E = window.pfEtapa2, f = (L) => L.some((x) => String(x).replace(/^0+(?=\d)/, '').toUpperCase() === k); return f(E.nov) ? 'nov' : f(E.par) ? 'par' : null; };
   window.pfIatf26 = { n: A.length, p: A.filter((a) => a.cl === 'Prenha').length }; window.pfIatf26.taxa = window.pfIatf26.p / window.pfIatf26.n * 100;
   const LOTE = { LT1: 'LT 1 · paridas fora da estação e mês 9 e 10', NOV: 'Novilhas e paridas' };
@@ -1296,7 +1306,7 @@ window.dash={
       h += '<div class="fa-card"><h3>IATF 26/27</h3><p class="rx-sub" style="margin:0">Este número não está no relatório da 1ª etapa da FOCO.</p></div>';
       { const e2c = (() => { const t = window.pfE2Tem ? window.pfE2Tem(x.n) : null; if (!t) return ''; const E = window.pfEtapa2, nv = t === 'nov'; return '<div class="fa-card"><h3>IATF 26/27 · 2ª etapa · protocolo</h3><p class="rx-sub" style="margin:0 0 6px">' + (nv ? 'Novilha (Pastinho)' : 'Parida (Varjão · LT 1 / LT 3)') + '</p><div class="fa-g">' + E.passos.map((p) => '<div style="grid-column:1/-1"><span>' + dBR(p.d) + ' · ' + (p.ok ? '✓ realizado' : 'programado') + '</span>' + esc(p.t.replace('{cip}', nv ? '0,3 ml' : '0,5 ml').replace('{ecg}', nv ? '1,0 ml' : '1,5 ml')) + '</div>').join('') + '</div></div>'; })(); if (e2c) h += e2c; }
     }
-    { const pa = window.pfPastoAnimal ? window.pfPastoAnimal(x.n) : null; h += '<div class="fa-card"><h3>Pasto</h3>' + (pa ? '<div class="fa-g"><div><span>Pasto atual</span>' + esc(pa.pasto) + '</div><div><span>Desde</span>' + dBR(pa.data) + '</div></div>' : '<p class="rx-sub" style="margin:0">Ainda não lançado em nenhum pasto no Manejo de pasto.</p>') + '</div>';
+    { const pa = window.pfPastoAnimal ? window.pfPastoAnimal(x.n) : null; const dn = (window.pfDono || {})[String(x.n).replace(/^0+(?=\d)/, '')]; h += '<div class="fa-card"><h3>Pasto</h3>' + (pa ? '<div class="fa-g"><div><span>Pasto atual</span>' + esc(pa.pasto) + '</div><div><span>Desde</span>' + dBR(pa.data) + '</div>' + (dn ? '<div><span>Proprietário</span>' + esc(dn) + '</div>' : '') + '</div>' : '<p class="rx-sub" style="margin:0">Ainda não lançado em nenhum pasto no Manejo de pasto.</p>') + '</div>';
       if (pa) { const R = (window.pfManejoRows || []).filter((r) => r.pasto === pa.pasto).sort((a, b) => ((a.data || '') + (a.criado || '')).localeCompare((b.data || '') + (b.criado || ''))).pop(); const sx = R && R.bez && R.bez[norm(x.n)]; const ob = R && R.obs && R.obs.indexOf(x.n) >= 0 ? R.obs : '';
         h += '<div class="fa-card"><h3>Bezerro ao pé</h3><div class="fa-g"><div><span>Situação</span>' + (sx === 'M' ? '♂ Com bezerro (macho)' : sx === 'F' ? '♀ Com bezerra (fêmea)' : 'Sem bezerro') + '</div><div><span>Lote no pasto</span>' + esc((R && R.lote) || '—') + '</div>' + (ob ? '<div style="grid-column:1/-1"><span>Observação do lançamento</span>' + esc(ob) + '</div>' : '') + '</div></div>'; }
       const P = window.pfPesagens ? window.pfPesagens() : []; const pv = [], pb = []; P.forEach((p) => (p.itens || []).forEach((i) => { if (norm(i.mae) === norm(x.n)) (i.sx === 'V' ? pv : pb).push([p.data, i.kg, i.sx, i.obs]); }));
