@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226200829">
+<meta name="painel-versao" content="20261226202546">
 <script>
 (function(){
-  var V='20261226200829';
+  var V='20261226202546';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1013,6 +1013,7 @@ window.dash={
       <button type="button" class="pf-home-item" data-ir="ficha" style="--pf-c:#6B4E9B"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="2.6"/><path d="M8 17c.6-2 2.2-3 4-3s3.4 1 4 3"/></svg></span><span class="pf-home-t">Ficha do animal</span><span class="pf-home-s">Busca pelo número: IATF, DG e partos</span></button>
       <button type="button" class="pf-home-item" data-ir="manejo" style="--pf-c:#6A994E"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20c0-6 3-10 7-12M12 8c3 1 6 4 7 12M9 20c0-4 1-7 3-9"/></svg></span><span class="pf-home-t">Manejo de pasto</span><span class="pf-home-s">Sal, proteinado e insumos por pasto</span></button>
       <button type="button" class="pf-home-item" data-ir="ronda" style="--pf-c:#2F7A4C"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span><span class="pf-home-t">Ronda de pasto</span><span class="pf-home-s">Mapa, gado por pasto e percurso no GPS</span></button>
+      <button type="button" class="pf-home-item" data-ir="sanidade" style="--pf-c:#A1490F"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/></svg></span><span class="pf-home-t">Sanidade</span><span class="pf-home-s">Medicamentos, custo e relação dos animais</span></button>
       <button type="button" class="pf-home-item" data-ir="mapa" style="--pf-c:#2fa38a"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span class="pf-home-t">Mapa da fazenda</span><span class="pf-home-s">Pastos, áreas e plantas do INCRA</span></button>
       <button type="button" class="pf-home-item" data-ir="projecao" style="--pf-c:#C79A2E"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-6"/><path d="M17 7h3v3"/></svg></span><span class="pf-home-t">Projeção 2027</span><span class="pf-home-s">Custo previsto × realizado por mês</span></button>
       <button type="button" class="pf-home-item" data-ir="semana" style="--pf-c:#4a8fe7"><span class="pf-home-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="pf-home-t">Vencimentos da semana</span><span class="pf-home-s">Próximos 7 dias</span></button>
@@ -1107,6 +1108,7 @@ window.dash={
     <button type="button" role="tab" data-tab="manejo">Manejo de pasto</button>
     <button type="button" role="tab" data-tab="mapa">Mapa da fazenda</button>
     <button type="button" role="tab" data-tab="ronda">Ronda de pasto</button>
+    <button type="button" role="tab" data-tab="sanidade">Sanidade</button>
     <button type="button" role="tab" data-tab="projecao">Projeção 2027</button>
     <button type="button" role="tab" data-tab="iatf">IATF 26/27</button>
     <button type="button" role="tab" data-tab="ficha">Ficha do animal</button>
@@ -1492,6 +1494,36 @@ window.dash={
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(tudo, 600)); else setTimeout(tudo, 600);
 })();
 </script>
+
+  
+<section class="pf-page" id="sanidade" role="tabpanel" hidden>
+<style>
+  #sanidade, #sanidade * { box-sizing:border-box; min-width:0; } #sanidade { max-width:100%; overflow-x:hidden; }
+  #sanidade .sn-k { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:8px 0; }
+  #sanidade .sn-k div { background:#fff; border:1px solid #E3DCCB; border-radius:12px; padding:9px 11px; }
+  #sanidade .sn-k span { display:block; font-size:11.5px; color:var(--color-fg-muted); } #sanidade .sn-k b { font-size:20px; color:#1F3D2E; } #sanidade .sn-k small { display:block; font-size:11px; color:#8a8170; }
+  #sanidade .sn-f { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 8px; }
+  #sanidade .sn-f button { font:600 12px system-ui,-apple-system,sans-serif; padding:6px 10px; border-radius:999px; border:1px solid #D9CFB8; background:#fff; color:#1F3D2E; cursor:pointer; }
+  #sanidade .sn-f button b { color:#8a6610; } #sanidade .sn-f button[aria-pressed="true"] { background:#1F3D2E; color:#fff; border-color:#1F3D2E; } #sanidade .sn-f button[aria-pressed="true"] b { color:#E8D29A; }
+  #sanidade .sn-m { display:grid; gap:6px; }
+  #sanidade .sn-m .it { background:#fff; border:1px solid #E3DCCB; border-radius:12px; padding:8px 10px; display:grid; grid-template-columns:minmax(0,1fr) 108px; gap:6px; align-items:center; }
+  #sanidade .sn-m h4 { margin:0; font-size:13.5px; color:#1F3D2E; } #sanidade .sn-m p { margin:2px 0 0; font-size:11.5px; color:#6b6a66; }
+  #sanidade .sn-m label { font-size:10.5px; color:#8a8170; display:grid; gap:2px; text-align:right; }
+  #sanidade .sn-m input { font:15px inherit; padding:5px 6px; border:1px solid #C79A2E; border-radius:8px; background:#FFFDF6; text-align:right; width:100%; }
+  #sanidade .sn-m .cs { grid-column:1/-1; font-size:12px; color:#1F3D2E; font-weight:600; }
+  #sanidade .e2-tb small { display:block; color:#8a8170; font-size:10.5px; }
+  #sanidade .sn-md { font-size:11.5px; line-height:1.35; color:#1F3D2E; } #sanidade .sn-md i { font-style:normal; color:#8a8170; }
+</style>
+<div class="pf-card">
+  <h2 style="margin-top:0">Sanidade · medicamentos</h2>
+  <p class="pf-muted" style="margin:2px 0 0">Tudo o que foi aplicado no gado: protocolo da IATF, medicamentos do caderno e os tratamentos lançados no Manejo de pasto.</p>
+  <div class="sn-k" id="sn-k"></div>
+  <h3 style="margin:10px 0 2px">Filtros</h3>
+  <div class="sn-f" id="sn-f"></div>
+  <div class="cx-card open" id="sn-cmed"><button type="button" class="cx-h" data-sn-t="cmed"><span class="cx-t">Custo por medicamento<small>digite o preço por ml ou por unidade</small></span><b class="cx-v" id="sn-ctot"></b><i>›</i></button><div class="cx-body"><div class="sn-m" id="sn-m"></div><p class="rx-ref" style="margin-top:6px">O custo é a dose total aplicada × o preço que você digitar. Os tratamentos lançados no Manejo já vêm com o custo calculado pelo cadastro de insumos. Os preços ficam guardados neste aparelho.</p></div></div>
+  <div class="cx-card" id="sn-crel" style="margin-top:10px"><button type="button" class="cx-h" data-sn-t="crel"><span class="cx-t">Relação dos animais<small>cada vaca, novilha, bezerro e bezerra, com os medicamentos</small></span><b class="cx-v" id="sn-rtot"></b><i>›</i></button><div class="cx-body" id="sn-rel"></div></div>
+</div>
+</section>
 
   <!-- CONTROLE DE GADO -->
   <section class="pf-page" id="gado" role="tabpanel" hidden>
@@ -2308,6 +2340,7 @@ window.dash={
       else { t.id = 'lt' + Date.now(); trs.push(t); try { localStorage.setItem(KEYT, JSON.stringify(trs)); } catch (er) {} desenharTr(); tst.textContent = 'Tratamento salvo neste aparelho.'; }
       try { localStorage.setItem(KEYT + '|quem', t.quem); } catch (er) {} tf.animais.value = ''; tf.obs.value = ''; } catch (er) { tst.textContent = 'Não foi possível salvar: ' + (er.message || er); }
   });
+  window.pfTrats = () => trs;
   document.addEventListener('click', (e) => { const b = e.target.closest('.mj-tab'); if (!b) return; document.querySelectorAll('.mj-tab').forEach((x) => { const on = x === b; x.style.background = on ? '#1F3D2E' : ''; x.style.color = on ? '#fff' : ''; }); document.getElementById('mj-sec-pasto').hidden = b.dataset.sec !== 'pasto'; document.getElementById('mj-sec-trat').hidden = b.dataset.sec !== 'trat'; document.getElementById('mj-sec-rel').hidden = b.dataset.sec !== 'rel'; if (b.dataset.sec === 'rel') { try { desenharRel(); } catch (er) { console.error(er); } } });
   form.kg.addEventListener('input', calcValor); form.insumo.addEventListener('change', () => { valorAuto = true; calcValor(); });
   form.valor.addEventListener('input', () => { valorAuto = false; });
@@ -5308,6 +5341,67 @@ window.dash={
   box.addEventListener('change', (e) => { const i = e.target.closest('[data-pp]'); if (!i) return; P[i.dataset.pp] = +i.value || 0; try { localStorage.setItem(K, JSON.stringify(P)); } catch (er) {} abertoP = true; desenhar(); });
   document.addEventListener('gado:calc', () => setTimeout(desenhar, 0)); setTimeout(desenhar, 900);
   const st = document.createElement('style'); st.textContent = '#gd-extra{margin-top:10px;display:grid;gap:10px}#gd-extra .pp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#gd-extra .pp-g label{font-size:11.5px;color:var(--color-fg-muted);display:grid;gap:3px}#gd-extra .pp-g input{font:16px inherit;padding:7px 8px;border:1px solid #C79A2E;border-radius:8px;background:#FFFDF6;text-align:right;width:100%;box-sizing:border-box}'; document.head.appendChild(st);
+})();
+</script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id); if (!$('sanidade')) return;
+  const nrm = (n) => String(n).trim().replace(/^0+(?=\d)/, '').toUpperCase();
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const n0 = (v) => Math.round(v || 0).toLocaleString('pt-BR'), n1 = (v) => (+v || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 }), R0 = (v) => 'R$ ' + n0(v), R2 = (v) => 'R$ ' + (+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fd = (d) => d ? d.split('-').reverse().join('/').replace(/\/20(\d\d)$/, '/$1') : 'ao nascer';
+  const KP = 'sanidade|precos|formiguinha'; let PR = {}; try { PR = JSON.parse(localStorage.getItem(KP)) || {}; } catch (e) {}
+  let filtro = 'all';
+  const STATIC_VACAS = ['96','105','203','64','23','85','87','34','28','25','92','39','88','76','30','84','83','19','145','82','60','16','32','80','97','54','04','10','99','59','33','66','58','36','13','126','128','03','11','67','26','53','49','72','Azul','78','110','74','112','118','81','116','113','104','86','119','89','111','114','115','109','404','63','50','12','02','09','05','47','21','61','43','42','38','57','70','56','162','69','106','117','06','77','102'];
+  function rebanho() { const ult = {}; (window.pfManejoRows || []).slice().sort((a, b) => ((a.data || '') + (a.criado || '')).localeCompare((b.data || '') + (b.criado || ''))).forEach((r) => { ult[r.pasto] = r; });
+    const R = Object.values(ult).filter((r) => r.cab > 0), vacas = [], bez = {}, gu = [];
+    R.forEach((r) => { (r.animais || []).forEach((n) => vacas.push(n)); Object.entries(r.bez || {}).forEach(([k, s]) => { if (s === 'M' || s === 'F') bez[k] = s; }); (r.guachos || []).forEach((g) => gu.push(g)); });
+    if (!vacas.length) return { vacas: STATIC_VACAS.slice(), bez: null, gu: [{ id: '50', sx: 'M' }, { id: '106', sx: 'F' }, { id: '100', sx: 'F' }] };
+    return { vacas: [...new Set(vacas)], bez, gu }; }
+  function eventos() { const E = [], H = rebanho(), add = (o) => E.push(o);
+    // protocolo IATF 2ª etapa
+    const E2 = window.pfEtapa2; if (E2) { const L = E2.par.concat(E2.nov); (E2.passos || []).filter((p) => p.ok).forEach((p) => { L.forEach((n) => { if (p.d === '2026-12-19') { add({ d: p.d, prod: 'Implante (1º uso)', dose: 1, un: 'un', n, alvo: 'v', fonte: 'IATF 2ª etapa' }); add({ d: p.d, prod: 'Syncrogen', dose: 2, un: 'ml', n, alvo: 'v', fonte: 'IATF 2ª etapa' }); } else if (p.d === '2026-12-26') add({ d: p.d, prod: 'Induscio', dose: 2, un: 'ml', n, alvo: 'v', fonte: 'IATF 2ª etapa' }); }); }); }
+    // caderno 26/12
+    const S = window.pfSanidade; if (S) { H.vacas.forEach((n) => add({ d: S.d, prod: 'Bonguard (mosquinha)', dose: 5, un: 'ml', n, alvo: 'v', fonte: 'caderno 26/12' }));
+      const parse = (t) => { const m = t.match(/^(.*?)\s*([\d,]+)?\s*(ml)?$/i), nm = m ? m[1].replace(/·.*$/, '').trim() : t; return { nm, dose: m && m[2] ? +m[2].replace(',', '.') : 1, un: m && m[3] ? 'ml' : 'aplicação' }; };
+      Object.entries(S.vacas).forEach(([n, L]) => L.forEach((t) => { const p = parse(t); add({ d: S.d, prod: p.nm, dose: p.dose, un: p.un, n, alvo: 'v', fonte: 'caderno 26/12' }); }));
+      Object.entries(S.bezerros).forEach(([n, L]) => L.forEach((t) => { const p = parse(t); add({ d: S.d, prod: p.nm, dose: p.dose, un: p.un, n, alvo: 'b', fonte: 'caderno 26/12' }); }));
+      const mae = H.bez ? Object.keys(H.bez) : Object.keys(window.pfBezRaca || {}); const nasc = [['Doramectina 1%', 1, 'ml'], ['Treoxina', 1, 'ml'], ['Umbicura (umbigo)', 1, 'aplicação']];
+      mae.forEach((k) => nasc.forEach(([p, d, u]) => add({ d: '', prod: p, dose: d, un: u, n: k, alvo: 'b', fonte: 'ao nascer' })));
+      (H.gu || []).forEach((g) => nasc.forEach(([p, d, u]) => add({ d: '', prod: p, dose: d, un: u, n: g.id, alvo: 'g', fonte: 'ao nascer' }))); }
+    // tratamentos lançados no Manejo
+    (window.pfTrats ? window.pfTrats() : []).forEach((t) => (t.animais || []).forEach((n) => add({ d: t.data, prod: t.produtoNome || 'Tratamento', dose: t.dose || 0, un: t.un || '', n, alvo: 'v', fonte: 'Manejo', custo: t.custo != null && t.animais.length ? t.custo / t.animais.length : null })));
+    return E; }
+  const BZ_M = ['64','59','83','203','82','13','126','80','36','39','96','25','54','128','28','26','19','145','Azul','04','89','109','42','56','21','61','47','63','162','06','102'], BZ_F = ['88','87','32','97','105','76','84','60','67','03','30','78','99','11','110','49','33','66','85','10','34','16','72','86','81','104','57','02','05','09','43','38','70','404','12','77'];
+  let fCat = 'all';
+  function catDe(e, H) { if (e.alvo === 'g') return (e.gsx === 'F' ? 'bzf' : 'bzm'); if (e.alvo === 'b') { const k = nrm(e.n); const s = H.bez ? H.bez[k] : (BZ_M.some((v) => nrm(v) === k) ? 'M' : BZ_F.some((v) => nrm(v) === k) ? 'F' : ''); return s === 'F' ? 'bzf' : 'bzm'; }
+    const a = (window.pfIatfA || []).find((x) => nrm(x.n) === nrm(e.n)); if (a) return a.c === 'Nulípara Precoce' ? 'n12' : (a.c === 'Nulípara' || a.c === 'Primípara Precoce') ? 'n24' : 'vac'; return window.pfE2Tem && window.pfE2Tem(e.n) === 'nov' ? 'n24' : 'vac'; }
+  const CAT = { vac: 'Vaca +36 m', n24: 'Novilha 24–36 m', n12: 'Novilha 12–24 m', bzm: 'Bezerro 0–6 m', bzf: 'Bezerra 0–6 m' }, CK = { vac: 'vac', n24: 'nov', n12: 'nov', bzm: 'bzm', bzf: 'bzf' };
+  function desenhar() { const H = rebanho(), E0 = eventos(); E0.forEach((e) => { if (e.alvo === 'g') { const g = (H.gu || []).find((x) => x.id === e.n); e.gsx = g ? g.sx : 'M'; } e.cat = catDe(e, H); e.ck = CK[e.cat]; });
+    const E = E0.filter((e) => fCat === 'all' || e.ck === fCat), EF = E.filter((e) => filtro === 'all' || e.prod === filtro);
+    const P = {}; E.forEach((e) => { const k = e.prod; (P[k] = P[k] || { prod: k, un: e.un, ani: new Set(), dose: 0, custoFix: 0, temFix: false, ap: 0 }); const o = P[k]; o.ani.add(e.cat + nrm(e.n)); o.dose += +e.dose || 0; o.ap++; if (e.custo != null) { o.custoFix += e.custo; o.temFix = true; } });
+    const L = Object.values(P).sort((a, b) => b.ap - a.ap), custo = (o) => o.temFix ? o.custoFix : (PR[o.prod] ? o.dose * PR[o.prod] : null);
+    const LF = L.filter((o) => filtro === 'all' || o.prod === filtro), ctot = LF.reduce((t, o) => t + (custo(o) || 0), 0), semPreco = LF.filter((o) => custo(o) == null).length;
+    const animais = new Set(EF.map((e) => e.cat + nrm(e.n)));
+    $('sn-k').innerHTML = '<div><span>Aplicações</span><b>' + n0(EF.length) + '</b><small>' + LF.length + ' medicamento(s)</small></div><div><span>Animais tratados</span><b>' + n0(animais.size) + '</b><small>' + (fCat === 'all' ? 'vacas, novilhas e bezerros' : { vac: 'vacas', nov: 'novilhas', bzm: 'bezerros', bzf: 'bezerras' }[fCat]) + '</small></div><div><span>Custo informado</span><b>' + R0(ctot) + '</b><small>' + (semPreco ? semPreco + ' medicamento(s) sem preço' : 'todos com preço') + '</small></div><div><span>Última aplicação</span><b>' + fd(EF.map((e) => e.d).filter(Boolean).sort().pop() || '') + '</b><small>caderno, IATF e Manejo</small></div>';
+    const cc = (k) => new Set(E0.filter((e) => e.ck === k && (filtro === 'all' || e.prod === filtro)).map((e) => e.cat + nrm(e.n))).size;
+    $('sn-f').innerHTML = '<div style="width:100%;font-size:11px;color:#8a8170">Categoria</div>' + [['all', 'Todos', new Set(E0.filter((e) => filtro === 'all' || e.prod === filtro).map((e) => e.cat + nrm(e.n))).size], ['vac', 'Vacas', cc('vac')], ['nov', 'Novilhas', cc('nov')], ['bzm', 'Bezerros ♂', cc('bzm')], ['bzf', 'Bezerras ♀', cc('bzf')]].map(([k, t, v]) => '<button type="button" data-snc="' + k + '" aria-pressed="' + (fCat === k) + '">' + t + ' <b>' + v + '</b></button>').join('') +
+      '<div style="width:100%;font-size:11px;color:#8a8170;margin-top:4px">Medicamento</div><button type="button" data-snf="all" aria-pressed="' + (filtro === 'all') + '">Todos</button>' + L.map((o) => '<button type="button" data-snf="' + esc(o.prod) + '" aria-pressed="' + (filtro === o.prod) + '">' + esc(o.prod) + ' <b>' + o.ani.size + '</b></button>').join('');
+    $('sn-ctot').textContent = R0(ctot);
+    $('sn-m').innerHTML = LF.map((o) => { const c = custo(o); return '<div class="it"><div><h4>' + esc(o.prod) + '</h4><p>' + o.ani.size + ' animais · ' + n1(o.dose) + ' ' + esc(o.un) + ' no total</p></div>' + (o.temFix ? '<label>custo do Manejo<b style="font-size:14px;color:#1F3D2E">' + R2(o.custoFix) + '</b></label>' : '<label>R$ por ' + esc(o.un === 'ml' ? 'ml' : o.un) + '<input type="number" inputmode="decimal" step="0.01" data-snp="' + esc(o.prod) + '" value="' + (PR[o.prod] || '') + '" placeholder="preço"></label>') + '<div class="cs">' + (c == null ? 'Custo: digite o preço' : 'Custo: ' + R2(c)) + '</div></div>'; }).join('') || '<p class="rx-ref">Nenhum medicamento nessa categoria.</p>';
+    // relação por animal (vaca e bezerro em linhas separadas)
+    const por = {}; EF.forEach((e) => { const k = e.cat + '|' + (e.alvo === 'g' ? 'G' : '') + e.n; (por[k] = por[k] || { cat: e.cat, n: e.n, g: e.alvo === 'g', L: [] }).L.push(e); });
+    const rows = Object.values(por).sort((a, b) => (parseInt(a.n) || 1e9) - (parseInt(b.n) || 1e9) || String(a.n).localeCompare(String(b.n)) || a.cat.localeCompare(b.cat));
+    const txt = (L2) => L2.map((e) => esc(e.prod) + (e.un === 'aplicação' ? '' : ' ' + String(e.dose).replace('.', ',') + ' ' + e.un) + ' <i>' + fd(e.d) + '</i>').join('<br>');
+    const tag = (c) => '<span class="e2-tag ' + ({ vac: 'e2-pr', n24: 'e2-e2', n12: 'e2-e2', bzm: 'e2-an', bzf: 'e2-ds' }[c]) + '">' + CAT[c] + '</span>';
+    $('sn-rel').innerHTML = rows.length ? '<div class="pdf-row"><button type="button" class="pdf-mini" data-pdf-alvo="#sn-crel" data-pdf-t="Sanidade · ' + esc((fCat === 'all' ? 'todos os animais' : { vac: 'vacas', nov: 'novilhas', bzm: 'bezerros', bzf: 'bezerras' }[fCat]) + (filtro === 'all' ? '' : ' · ' + filtro)) + '">⤓ PDF da relação</button></div><table class="e2-tb"><tr><th>Nº</th><th>Categoria</th><th>Medicamentos</th></tr>' +
+      rows.map((r) => '<tr><td>' + (r.g ? '<b>' + esc(r.n) + '</b>' : '<a href="#" class="og-fi" data-fi="' + esc(r.n) + '">' + esc(r.n) + '</a>') + '</td><td>' + tag(r.cat) + (r.cat === 'bzm' || r.cat === 'bzf' ? '<small>' + (r.g ? 'guacho, sem mãe' : 'filho da vaca ' + esc(r.n)) + '</small>' : '') + '</td><td class="sn-md">' + txt(r.L) + '</td></tr>').join('') +
+      '<tr class="e2-tot"><td colspan="3">' + rows.length + ' animais · ' + EF.length + ' aplicações</td></tr></table>' : '<p class="rx-ref">Nenhum animal com esse filtro.</p>';
+    $('sn-rtot').textContent = n0(rows.length) + ' animais'; }
+  $('sanidade').addEventListener('click', (e) => { const f = e.target.closest('[data-snf]'); if (f) { filtro = f.dataset.snf; desenhar(); return; } const c = e.target.closest('[data-snc]'); if (c) { fCat = c.dataset.snc; desenhar(); return; } const t = e.target.closest('[data-sn-t]'); if (t) t.parentNode.classList.toggle('open'); });
+  $('sanidade').addEventListener('change', (e) => { const i = e.target.closest('[data-snp]'); if (!i) return; PR[i.dataset.snp] = +String(i.value).replace(',', '.') || 0; try { localStorage.setItem(KP, JSON.stringify(PR)); } catch (er) {} setTimeout(desenhar, 0); });
+  document.addEventListener('manejo:onde', () => setTimeout(desenhar, 0)); setTimeout(desenhar, 1000);
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-ir="sanidade"],[data-tab="sanidade"]')) setTimeout(desenhar, 50); });
 })();
 </script>
 </body></html>
