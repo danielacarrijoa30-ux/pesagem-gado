@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226163824">
+<meta name="painel-versao" content="20261226164413">
 <script>
 (function(){
-  var V='20261226163824';
+  var V='20261226164413';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -742,7 +742,7 @@ window.dash={
       '<div class="cx-card" id="mp-doc"><button type="button" class="cx-h"><span class="cx-t">Dados do imóvel<small>plantas certificadas no SIGEF</small></span><b class="cx-v">INCRA</b><i>›</i></button><div class="cx-body"><table class="rx-tb">' +
       [['Código INCRA/SNCR', M.incra], ['Matrícula', '372 · ' + M.cartorio], ['Município', M.municipio], ['Proprietário na planta', M.proprietario], ['Certificação', M.certificacao], ['Responsável técnico', M.rt]].map(([a, b]) => '<tr><td>' + a + '</td><td style="white-space:normal">' + b + '</td></tr>').join('') + '</table></div></div>';
   }
-  const infoTxt = (i) => { const P = pastos[i], D = distribuir(), d = D ? D[i] : null; return '<b>' + nome(P.nome) + '</b>: ' + n2(P.ha) + ' ha' + (d ? ' · ' + d.cab + ' cab. · ' + Math.round(d.arr).toLocaleString('pt-BR') + ' @ · ' + n2(d.kg / 450 / P.ha) + ' UA/ha · ' + n1(d.arr / P.ha) + ' @/ha' + (d.manejo ? '<br><small>Cabeças do lançamento do manejo de ' + d.manejo.slice(8, 10) + '/' + d.manejo.slice(5, 7) + '</small>' : d.vazio ? '<br><small>Sem gado lançado neste pasto no manejo</small>' : d.est ? '<br><small>~ estimado pelo inventário (sem lançamento neste pasto)</small>' : '') : '') + (() => { try { const nm = nome(P.nome), R = (window.pfManejoRows || []).filter((r) => r.pasto === nm).sort((a, b) => ((a.data || '') + (a.criado || '')).localeCompare((b.data || '') + (b.criado || ''))).pop(); if (!R || !R.cab || !R.animais || !R.animais.length || !window.pfRelGado) return ''; return '<details class="rd-rel"><summary>Relação do gado (' + R.animais.length + ')</summary>' + window.pfRelGado(R.animais, { reg: R, extra: null }) + '</details>'; } catch (e) { return ''; } })(); };
+  const infoTxt = (i) => { const P = pastos[i], D = distribuir(), d = D ? D[i] : null; return '<b>' + nome(P.nome) + '</b>: ' + n2(P.ha) + ' ha' + (d ? ' · ' + d.cab + ' cab. · ' + Math.round(d.arr).toLocaleString('pt-BR') + ' @ · ' + n2(d.kg / 450 / P.ha) + ' UA/ha · ' + n1(d.arr / P.ha) + ' @/ha' + (d.manejo ? '<br><small>Cabeças do lançamento do manejo de ' + d.manejo.slice(8, 10) + '/' + d.manejo.slice(5, 7) + '</small>' : d.vazio ? '<br><small>Sem gado lançado neste pasto no manejo</small>' : d.est ? '<br><small>~ estimado pelo inventário (sem lançamento neste pasto)</small>' : '') : '') + (() => { try { const nm = nome(P.nome), R = (window.pfManejoRows || []).filter((r) => r.pasto === nm).sort((a, b) => ((a.data || '') + (a.criado || '')).localeCompare((b.data || '') + (b.criado || ''))).pop(); if (!R || !R.cab || !R.animais || !R.animais.length || !window.pfRelGado) return ''; return '<details class="rd-rel"><summary>Relação do gado (' + R.animais.length + ')</summary>' + window.pfRelGado(R.animais, { reg: R, extra: null, titulo: 'Relação do gado · ' + nm }) + '</details>'; } catch (e) { return ''; } })(); };
   function mjMapa() { const el = document.getElementById('mj-mapa'); if (!el) return; el.innerHTML = '<div style="display:flex;justify-content:flex-end">' + visBt() + '</div><div class="mp-wrap" style="margin-top:6px">' + svg('mj', false) + '</div>' + satNota() + '<p class="mp-info" id="mj-mp-info">Escolha o pasto no formulário ou toque nele no mapa.</p>'; }
   window.pfMapaSel = (n) => { const i = pastos.findIndex((p) => nome(p.nome) === n); document.querySelectorAll('.mp-svg .pa[data-mp="mj"]').forEach((x) => x.classList.toggle('on', +x.dataset.i === i)); const sv = document.querySelector('#mj-mapa .mp-svg'); if (sv) sv.classList.toggle('sel', i >= 0); const on = document.querySelector('#mj-mapa .pa.on'); if (on) on.parentNode.insertBefore(on, document.querySelector('#mj-mapa .lim')); const inf = document.getElementById('mj-mp-info'); if (inf) inf.innerHTML = i >= 0 ? infoTxt(i) : (n ? '<b>' + n + '</b>: fora do mapa dos pastos' : 'Escolha o pasto no formulário ou toque nele no mapa.'); };
   document.addEventListener('click', (e) => {
@@ -1143,7 +1143,7 @@ window.dash={
     const c = (f) => L.filter(f).length;
     const ch = [['all', 'Todas', L.length], ['vz', 'Vazias', c((x) => x.b === 'vz' && x.s !== 'pr')], ['m', 'Com bezerro ♂', c((x) => x.b === 'm')], ['f', 'Com bezerra ♀', c((x) => x.b === 'f')], ['pr', 'Prenhas', c((x) => x.s === 'pr')], ['ci', 'Ciclando', c((x) => x.s === 'ci')], ['an', 'Anestro', c((x) => x.s === 'an')], ['e2', '2ª etapa', c((x) => x.s === 'e2')], ['nov', 'Novilhas', c((x) => x.t === 'nov')]].filter((x) => x[0] === 'all' || (x[2] && x[2] < L.length));
     const ex = 'extra' in op ? op.extra : { t: 'Pasto', f: (x) => x.pasto };
-    return '<div class="e2-res">' + ch.map(([k, t, v]) => '<button type="button" data-e2f="' + k + '" aria-pressed="' + (k === 'all') + '">' + t + ' <b>' + v + '</b></button>').join('') + '</div>' + (op.nota ? '<p class="e2-dose">' + op.nota + '</p>' : '') +
+    return (op.titulo ? '<div class="pdf-row"><button type="button" class="pdf-mini" data-pdf-t="' + esc(op.titulo) + '">⤓ PDF da relação</button></div>' : '') + '<div class="e2-res">' + ch.map(([k, t, v]) => '<button type="button" data-e2f="' + k + '" aria-pressed="' + (k === 'all') + '">' + t + ' <b>' + v + '</b></button>').join('') + '</div>' + (op.nota ? '<p class="e2-dose">' + op.nota + '</p>' : '') +
       '<table class="e2-tb" data-f="all"><tr><th>Nº</th><th>IATF</th><th>Categoria</th><th>Bezerro</th>' + (ex ? '<th>' + ex.t + '</th>' : '') + '</tr>' +
       L.map((x) => '<tr data-s="' + x.s + '" data-b="' + (x.b === 'vz' && x.s === 'pr' ? 'sb' : x.b) + '" data-t="' + x.t + '"><td><a href="#" class="og-fi" data-fi="' + esc(x.n) + '">' + esc(x.n) + '</a></td><td><span class="e2-tag e2-' + x.s + '">' + TAG[x.s] + '</span></td><td>' + esc(x.cat) + (x.ecc ? '<small>ECC ' + esc(x.ecc) + '</small>' : '') + '</td><td class="' + x.b + '">' + (x.b === 'm' ? '♂' : x.b === 'f' ? '♀' : (x.s === 'pr' ? '—' : 'vazia')) + (x.b !== 'vz' && (x.rc || x.pz) ? '<small>' + [x.rc, x.pz ? String(x.pz.kg).replace('.', ',') + ' kg' : ''].filter(Boolean).join(' · ') + '</small>' : '') + '</td>' + (ex ? '<td>' + esc(ex.f(x)) + '</td>' : '') + '</tr>').join('') +
       '<tr class="e2-tot"><td colspan="' + (ex ? 5 : 4) + '">' + L.length + ' animais · ' + c((x) => x.b === 'm') + ' bezerros ♂ · ' + c((x) => x.b === 'f') + ' bezerras ♀ · ' + c((x) => x.b === 'vz' && x.s !== 'pr') + ' vazias</td></tr></table>'; };
@@ -1395,7 +1395,7 @@ window.dash={
     const vis = atual ? new Set(atual.visitados) : null;
     document.getElementById('rd-pastos').innerHTML = nomes.map((n) => { const r = G[n], c = r ? (r.cab || 0) : 0;
       return '<div class="rd-card"><h4><span>' + esc(n) + (vis && vis.has(n) ? ' <span style="color:#2F7A4C;font-size:12px">✓ passou</span>' : '') + '</span><span>' + n0(c) + ' cab.</span></h4>' +
-        (r && c ? (r.cats ? '<p>' + Object.entries(r.cats).map(([k, v]) => esc(k) + ' ' + v).join(' · ') + '</p>' : (r.lote ? '<p>' + esc(r.lote) + '</p>' : '')) + (r.animais && r.animais.length ? '<details class="rd-rel"><summary>Relação do gado (' + r.animais.length + ')</summary>' + (window.pfRelGado ? window.pfRelGado(r.animais, { reg: r, extra: null }) : '') + '</details>' : '') : '<p class="m">' + (r ? 'Pasto vazio' : 'Sem lançamento no manejo') + '</p>') +
+        (r && c ? (r.cats ? '<p>' + Object.entries(r.cats).map(([k, v]) => esc(k) + ' ' + v).join(' · ') + '</p>' : (r.lote ? '<p>' + esc(r.lote) + '</p>' : '')) + (r.animais && r.animais.length ? '<details class="rd-rel"><summary>Relação do gado (' + r.animais.length + ')</summary>' + (window.pfRelGado ? window.pfRelGado(r.animais, { reg: r, extra: null, titulo: 'Relação do gado · ' + r.pasto }) : '') + '</details>' : '') : '<p class="m">' + (r ? 'Pasto vazio' : 'Sem lançamento no manejo') + '</p>') +
         (r ? '<p class="m">Lançamento de ' + esc((r.data || '').split('-').reverse().join('/')) + '</p>' : '') + '</div>'; }).join(''); }
   function km(pts) { let d = 0; for (let i = 1; i < pts.length; i++) d += dist(pts[i - 1], pts[i]); return d; }
   function ctrl() { const el = document.getElementById('rd-ctrl'), semGps = !('geolocation' in navigator);
@@ -1963,7 +1963,7 @@ window.dash={
       const fil = (window.__ogF && window.__ogF[r.pasto]) || 'all';
       const cnt = { all: lst.length, vz: lst.filter((n) => kd(n) === 'vz').length, m: col[2][2].length, f: col[3][2].length, pr: lst.filter(isPre).length };
       const chips = lst.length ? '<div class="og-fl" data-ogp="' + esc(r.pasto) + '">' + [['all', 'Todas'], ['vz', 'Vazias'], ['m', 'Com bezerro ♂'], ['f', 'Com bezerra ♀'], ['pr', 'Prenhas']].filter(([k]) => k === 'all' || cnt[k]).map(([k, t]) => '<button type="button" data-of="' + k + '" aria-pressed="' + (fil === k) + '">' + t + ' <b>' + cnt[k] + '</b></button>').join('') + '</div>' : '';
-      const tab = lst.length ? (window.pfRelGado ? window.pfRelGado(lst, { reg: r, extra: null }) : '') : (c ? '<p class="og-aviso">Sem números lançados · toque em "nº dos animais"</p>' : '');
+      const tab = lst.length ? (window.pfRelGado ? window.pfRelGado(lst, { reg: r, extra: null, titulo: 'Relação do gado · ' + r.pasto }) : '') : (c ? '<p class="og-aviso">Sem números lançados · toque em "nº dos animais"</p>' : '');
       return '<details class="og-c' + (c ? '' : ' og-0') + '" data-og="' + esc(r.pasto) + '"' + (window.__ogAb && window.__ogAb[r.pasto] ? ' open' : '') + '><summary><div class="og-h"><b>' + esc(r.pasto) + '</b><span>' + n0(c) + '<small> cab.</small></span></div><div class="og-r">' + res + '</div></summary>' +
         '<div class="og-s" style="margin-top:6px">' + (r.lote ? esc(r.lote) + ' · ' : '') + 'desde ' + fd(r.data) + ' · ' + esc(r.insumo) + '</div>' + tab +
         '<div class="og-b"><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '" data-num="1">nº dos animais</button>' + (c ? '<button type="button" class="mj-ed mj-tp" data-tp="' + esc(r.pasto) + '">trocar de pasto</button>' : '') + '</div></details>'; }).join('') + '</div>';
@@ -5063,9 +5063,9 @@ window.dash={
   const fecharOv = () => { const o = document.getElementById('pdf-ov'); if (o) o.remove(); };
   function painelAtivo() { return [...document.querySelectorAll('[role=tabpanel]')].find((p) => !p.hidden && p.offsetHeight > 0); }
   function tituloAba(p) { const b = p && document.querySelector('[role=tab][data-tab="' + p.id + '"]'); const h = p && p.querySelector('h2'); return ((b && b.textContent) || (h && h.textContent) || 'Painel').trim().replace(/\s+/g, ' '); }
-  function preparar(p) { try { p.querySelectorAll('details.ia-e2').forEach((d) => { if (window.pfE2Fill) window.pfE2Fill(d); }); } catch (e) {} const out = document.createElement('div'); out.id = 'pdf-out';
+  function preparar(p, titulo) { try { p.querySelectorAll('details.ia-e2').forEach((d) => { if (window.pfE2Fill) window.pfE2Fill(d); }); } catch (e) {} const out = document.createElement('div'); out.id = 'pdf-out';
     const d = new Date(), dt = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    out.innerHTML = '<div class="pdf-hd"><b>Daniela Carrijo</b><span>Assessoria Estratégica em Gestão do Agronegócio · (64) 99982-7669</span><i>Fazenda Formiguinha · ' + tituloAba(p) + '</i><span>Gerado em ' + dt + '</span></div>';
+    out.innerHTML = '<div class="pdf-hd"><b>Daniela Carrijo</b><span>Assessoria Estratégica em Gestão do Agronegócio · (64) 99982-7669</span><i>Fazenda Formiguinha · ' + (titulo || tituloAba(p)) + '</i><span>Gerado em ' + dt + '</span></div>';
     const c = p.cloneNode(true); c.removeAttribute('id'); c.hidden = false;
     c.querySelectorAll('#mj-troca,#mj-pes .tf,#ps-lista,#mj-pes .ps-add,#ps-res,#ps-ok,#ps-st,#ps-mo,#mj-pes>.rx-ref,#mj-imp,#mj-imp2,.fa-busca').forEach((x) => x.remove());
     c.querySelectorAll('form').forEach((fm) => { const mp = fm.querySelector('#mj-mapa'); if (mp) fm.replaceWith(mp); else fm.remove(); });
@@ -5077,10 +5077,10 @@ window.dash={
   function cortes(bl) { const t = bl.getBoundingClientRect().top, ys = [];
     bl.querySelectorAll('tr,.og-c,.pf-card,.cx-card,li,p,h2,h3,h4,.ps-it,.ps-r,.og-h,.rx-ref,.mj-form>label,section>div').forEach((e) => { const r = e.getBoundingClientRect(); if (r.height) ys.push(r.bottom - t); });
     return [...new Set(ys.map((y) => Math.round(y)))].sort((a, b) => a - b); }
-  async function gerar() { const p = painelAtivo(); if (!p) return; const nome = 'Formiguinha - ' + tituloAba(p) + ' - ' + new Date().toLocaleDateString('pt-BR').replace(/\//g, '-');
-    ov('<h4>Gerando o PDF…</h4><p>Juntando tudo o que tem na aba ' + tituloAba(p) + '.</p>');
+  async function gerar(alvo, titulo) { const p = (alvo && alvo.nodeType === 1) ? alvo : painelAtivo(); if (!p) return; if (!(alvo && alvo.nodeType === 1)) titulo = ''; const TT = titulo || tituloAba(p); const nome = ('Formiguinha - ' + TT + ' - ' + new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')).replace(/[^\wÀ-ú .-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    ov('<h4>Gerando o PDF…</h4><p>' + TT + '</p>');
     let out;
-    try { await libs(); out = preparar(p); await new Promise((r) => setTimeout(r, 350));
+    try { await libs(); out = preparar(p, titulo); await new Promise((r) => setTimeout(r, 350));
       const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: 'mm', format: 'a4' }), W = 190, H = 277, M = 10, pxmm = W / out.offsetWidth;
       let y = M, pag = 1;
       const nova = () => { pdf.addPage(); pag++; y = M; };
@@ -5097,7 +5097,7 @@ window.dash={
         while (ini < totPx - 1) { const cabe = (H - (y - M)) / pxmm; let fim = ini + cabe; if (fim < totPx) { const cand = cs.filter((v) => v > ini + 40 && v <= fim); if (cand.length) fim = cand[cand.length - 1]; } else fim = totPx;
           const sh = Math.max(1, Math.round((fim - ini) * sc)), part = document.createElement('canvas'); part.width = cv.width; part.height = sh; part.getContext('2d').drawImage(cv, 0, Math.round(ini * sc), cv.width, sh, 0, 0, cv.width, sh);
           const hp = (fim - ini) * pxmm; pdf.addImage(part.toDataURL('image/jpeg', 0.9), 'JPEG', M, y, W, hp); y += hp + gap; ini = fim; if (ini < totPx - 1) nova(); } }
-      const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text('Daniela Carrijo · Fazenda Formiguinha · ' + tituloAba(p) + ' · página ' + i + ' de ' + n, 105, 292, { align: 'center' }); }
+      const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text('Daniela Carrijo · Fazenda Formiguinha · ' + TT + ' · página ' + i + ' de ' + n, 105, 292, { align: 'center' }); }
       const blob = pdf.output('blob'), file = new File([blob], nome + '.pdf', { type: 'application/pdf' }), url = URL.createObjectURL(blob);
       out.remove(); out = null;
       const o = ov('<h4>PDF pronto</h4><p>' + nome + '.pdf · ' + n + (n > 1 ? ' páginas' : ' página') + '</p>' + (navigator.canShare && navigator.canShare({ files: [file] }) ? '<button class="pri" id="pdf-sh">Salvar ou enviar (WhatsApp, Arquivos…)</button>' : '') + '<button id="pdf-ab"' + (navigator.canShare && navigator.canShare({ files: [file] }) ? '' : ' class="pri"') + '>Abrir o PDF</button><button id="pdf-fc">Fechar</button>');
@@ -5105,7 +5105,19 @@ window.dash={
       o.querySelector('#pdf-ab').onclick = () => { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.download = nome + '.pdf'; document.body.appendChild(a); a.click(); a.remove(); };
       o.querySelector('#pdf-fc').onclick = () => { fecharOv(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
     } catch (er) { if (out) out.remove(); ov('<h4>Não foi possível gerar o PDF</h4><p>' + (er && er.message ? er.message : er) + '. Confira a internet e tente de novo.</p><button class="pri" id="pdf-fc">Fechar</button>').querySelector('#pdf-fc').onclick = fecharOv; } }
-  fab.addEventListener('click', gerar);
+  fab.addEventListener('click', () => gerar());
+  window.pfPDF = (el, t) => gerar(el, t);
+  document.addEventListener('click', (e) => { const b = e.target.closest('.pdf-mini'); if (!b) return; e.preventDefault(); e.stopPropagation(); const el = b.closest(b.dataset.pdfAlvo || 'details.og-c, .ia-card, .rd-rel, .cx-card, .pf-card, details') || b.parentNode; gerar(el, b.dataset.pdfT || ''); }, true);
+  { const s3 = document.createElement('style'); s3.textContent = '.pdf-mini{font:700 11.5px system-ui,-apple-system,sans-serif;padding:5px 10px;border-radius:999px;border:1.5px solid #C79A2E;background:#FFF8E6;color:#8a6610;cursor:pointer;white-space:nowrap}.pdf-row{display:flex;justify-content:flex-end;margin:6px 0 0}#pdf-out .pdf-mini,#pdf-out .pdf-row{display:none!important}'; document.head.appendChild(s3); }
+  // botão PDF dentro de cada quadro aberto (cx-card)
+  let agendado = false; const pdfCards = () => { agendado = false; document.querySelectorAll('.cx-card.open > .cx-body').forEach((bd) => { if (bd.querySelector(':scope > .pdf-row')) return; const t = bd.parentNode.querySelector('.cx-t'); const tt = t ? (t.firstChild && t.firstChild.textContent || t.textContent).trim() : ''; const r = document.createElement('div'); r.className = 'pdf-row'; r.innerHTML = '<button type="button" class="pdf-mini" data-pdf-alvo=".cx-card">⤓ PDF deste quadro</button>'; r.firstChild.dataset.pdfT = tt; bd.insertBefore(r, bd.firstChild); }); };
+  new MutationObserver(() => { if (!agendado) { agendado = true; requestAnimationFrame(pdfCards); } }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  setTimeout(pdfCards, 800);
+  // botão no cabeçalho, ao lado do nome da aba
+  (function hdr() { const tt = document.getElementById('tabt'); if (!tt) return; const box = tt.parentNode; if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'pdf-hd'; b.innerHTML = '⤓ PDF'; b.title = 'Gerar PDF desta aba'; box.appendChild(b); b.addEventListener('click', () => gerar());
+    fab.style.display = 'none';
+    const s2 = document.createElement('style'); s2.textContent = '#pdf-hd{position:absolute;right:0;bottom:6px;font:700 13px system-ui,-apple-system,sans-serif;padding:7px 12px;border-radius:999px;border:1.5px solid #C79A2E;background:rgba(199,154,46,.15);color:#E8D29A;cursor:pointer;z-index:3}body.pf-em-menu #pdf-hd{display:none}'; document.head.appendChild(s2); })();
   window.pfGerarPDF = gerar;
 })();
 </script>
@@ -5117,7 +5129,7 @@ window.dash={
     else if (st === '2026-12-19') op = { nota: 'Implante (1º uso) + 2,0 ml de Syncrogen · ' + PR };
     else if (st === '2026-12-26') op = { nota: '✓ Induscio 2,0 ml aplicado em 26/12 · ' + PR };
     else op = { nota: 'IATF às 17:30' };
-    d.querySelector('.ia-e2b').innerHTML = window.pfRelGado(E.par.concat(E.nov), op); }
+    op.titulo = 'IATF 2ª etapa · ' + st.split('-').reverse().join('/') + ' · relação das vacas'; d.querySelector('.ia-e2b').innerHTML = window.pfRelGado(E.par.concat(E.nov), op); }
   window.pfE2Fill = fill;
   document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.matches && d.matches('details.ia-e2') && d.open) fill(d); }, true);
 })();
