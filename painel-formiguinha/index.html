@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226154715">
+<meta name="painel-versao" content="20261226155101">
 <script>
 (function(){
-  var V='20261226154715';
+  var V='20261226155101';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1426,6 +1426,28 @@ window.dash={
   .mj-bt:disabled { opacity: .5; }
   .mj-st { font-size: 12px; color: var(--color-fg-muted); margin: 6px 0 0; min-height: 16px; }
   #mj-onde .rx-tb td:first-child { width: 48%; }
+  .og { display: grid; gap: 8px; }
+  .og-c { border: 1px solid #E3DCCB; border-radius: 12px; padding: 10px 12px; background: #fff; }
+  .og-c.og-0 { opacity: .6; }
+  .og-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .og-h b { font-size: 15px; color: #1F3D2E; }
+  .og-h span { font-size: 20px; font-weight: 700; color: #1F3D2E; white-space: nowrap; }
+  .og-h small { font-size: 12px; font-weight: 500; color: var(--color-fg-muted); }
+  .og-s { font-size: 11.5px; color: var(--color-fg-muted); margin-top: 1px; }
+  .og-t { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 7px; }
+  .og-t > div { background: #F3EEE2; border-radius: 8px; padding: 5px 4px; text-align: center; min-width: 0; }
+  .og-t small { display: block; font-size: 10.5px; color: var(--color-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .og-t b { font-size: 17px; color: #1F3D2E; }
+  .og-t .m b, .og-tn .m i { color: #2F5D8A; } .og-t .f b, .og-tn .f i { color: #B0437A; }
+  .og-tn { align-items: start; margin-top: 6px; }
+  .og-tn > div { background: none; border: 1px solid #EFE9DC; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; padding: 4px 2px; }
+  .og-tn i { font-style: normal; font-size: 12px; font-weight: 600; font-family: system-ui, -apple-system, sans-serif; min-width: 26px; padding: 1px 2px; background: #FBF8F1; border-radius: 5px; }
+  .og-tn span { color: #b9b09c; font-size: 12px; }
+  .og-nums { margin-top: 7px; }
+  .og-nums summary { font-size: 12px; font-weight: 600; color: #1F3D2E; cursor: pointer; }
+  .og-aviso { font-size: 11.5px; color: #8a6610; margin: 6px 0 0; }
+  .og-b { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .og-b .mj-ed { flex: 1; min-width: 0; padding: 6px 4px; }
   #mj-onde .rx-tb td:nth-child(2) div { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
   .mj-ed { font: 600 11px inherit; background: none; border: 1px solid #1F3D2E; color: #1F3D2E; border-radius: 10px; padding: 2px 8px; cursor: pointer; margin: 2px 0; }
   .mj-edbar { background: #FFF6DF; border: 1px solid #E8D29A; border-radius: 10px; padding: 7px 10px; font-size: 12.5px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
@@ -1852,7 +1874,22 @@ window.dash={
     const totKg = rows.reduce((s, r) => s + r.kg, 0), totV = rows.reduce((s, r) => s + (r.valor || 0), 0);
     const cx = (id, t, s, v, c, open) => '<div class="cx-card' + (open ? ' open' : '') + '" id="mj-' + id + '"><button type="button" class="cx-h"><span class="cx-t">' + t + '<small>' + s + '</small></span><b class="cx-v">' + v + '</b><i>›</i></button><div class="cx-body">' + c + '</div></div>';
     if (!rows.length) { setTimeout(() => { try { desenharCusto(); } catch (e) {} }, 0); det.innerHTML = '<div class="pf-card"><p style="margin:0">Nenhum lançamento ainda. Use o formulário acima para lançar o primeiro fornecimento.</p></div>'; return; }
-    const ondeT = '<table class="rx-tb"><tr><th>Pasto</th><th>Último lançamento</th><th>Cab.</th></tr>' + onde.map((r) => '<tr><td>' + esc(r.pasto) + (r.lote ? '<div class="rx-ref">' + esc(r.lote) + '</div>' : '') + (() => { const PA = pastoAtual(), lst = (r.animais || []).filter((n) => { const q = PA[nrm(n)]; return q && q.pasto === r.pasto; }); const cts = r.cats ? '<div class="rx-ref">' + Object.entries(r.cats).map(([k, v]) => esc(k) + ' ' + v).join(' · ') + '</div>' : ''; if (!lst.length) return cts + (r.cab ? '<div class="rx-ref" style="color:#8a6610">Sem números lançados · toque em editar e marque as vacas</div>' : ''); return cts + '<div class="rx-ref">Nº: ' + lst.map((n) => esc(window.pfNumTx(r, n))).join(', ') + '</div>'; })() + '</td><td>' + fd(r.data) + ' · ' + esc(r.insumo) + '<div><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button> <button type="button" class="mj-ed" data-ed="' + esc(r.id) + '" data-num="1">nº dos animais</button>' + (cabAgora(r) ? ' <button type="button" class="mj-ed mj-tp" data-tp="' + esc(r.pasto) + '">trocar de pasto</button>' : '') + '</div></td><td>' + n0(cabAgora(r)) + '</td></tr>').join('') + '</table>';
+    const CAB = { 'Vacas paridas (vazias, com bezerro)': 'paridas c/ bezerro', 'Vacas prenhas com bezerro ao pé': 'prenhas c/ bezerro', 'Bezerros ao pé': 'bezerros ♂', 'Bezerras ao pé': 'bezerras ♀', 'Vacas vazias': 'vacas vazias', 'Vacas prenhas': 'vacas prenhas', 'Novilhas prenhas': 'novilhas prenhas', 'Novilhas vazias': 'novilhas vazias' };
+    const ondeT = '<div class="og">' + onde.map((r) => { const PA = pastoAtual(), lst = (r.animais || []).filter((n) => { const q = PA[nrm(n)]; return q && q.pasto === r.pasto; }), c = cabAgora(r);
+      const C = r.cats || {}, M = iaMap(), sm = (f) => Object.entries(C).filter(([k]) => f(k)).reduce((t, [, v]) => t + v, 0);
+      const isPre = (n) => { const a = M[nrm(n)]; return a && a.cl === 'Prenha'; };
+      const ord = (L) => L.slice().sort((a, b) => (parseInt(a) || 1e9) - (parseInt(b) || 1e9));
+      const col = [
+        ['Vacas', r.cats ? sm((k) => /^(Vacas|Novilhas)/.test(k) && !/prenha/i.test(k)) : lst.filter((n) => !isPre(n)).length, ord(lst.filter((n) => !isPre(n))), ''],
+        ['Prenhas', r.cats ? sm((k) => /prenha/i.test(k)) : lst.filter(isPre).length, ord(lst.filter(isPre)), ''],
+        ['Bezerros ♂', r.cats ? sm((k) => /^Bezerros/.test(k)) : 0, ord(lst.filter((n) => r.bez && r.bez[nrm(n)] === 'M')), 'm'],
+        ['Bezerras ♀', r.cats ? sm((k) => /^Bezerras/.test(k)) : 0, ord(lst.filter((n) => r.bez && r.bez[nrm(n)] === 'F')), 'f']];
+      const outros = Object.entries(C).filter(([k]) => !/^(Vacas|Novilhas|Bezerr)/.test(k));
+      const cats = c ? '<div class="og-t">' + col.map(([t, v, , cl]) => '<div class="' + cl + '"><small>' + t + '</small><b>' + n0(v) + '</b></div>').join('') + '</div>' + (outros.length ? '<div class="og-s" style="margin-top:4px">' + outros.map(([k, v]) => esc(k) + ' ' + v).join(' · ') + '</div>' : '') : '';
+      const nums = lst.length ? '<details class="og-nums"><summary>Ver os números</summary><div class="og-t og-tn">' + col.map(([, , L, cl]) => '<div class="' + cl + '">' + (L.length ? L.map((n) => '<i>' + esc(n) + '</i>').join('') : '<span>—</span>') + '</div>').join('') + '</div><p class="og-s" style="margin-top:4px">Bezerros e bezerras pelo número da mãe.</p></details>' : (c ? '<p class="og-aviso">Sem números lançados · toque em "nº dos animais"</p>' : '');
+      return '<div class="og-c' + (c ? '' : ' og-0') + '"><div class="og-h"><b>' + esc(r.pasto) + '</b><span>' + n0(c) + '<small> cab.</small></span></div>' +
+        '<div class="og-s">' + (r.lote ? esc(r.lote) + ' · ' : '') + fd(r.data) + ' · ' + esc(r.insumo) + '</div>' + cats + nums +
+        '<div class="og-b"><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '" data-num="1">nº dos animais</button>' + (c ? '<button type="button" class="mj-ed mj-tp" data-tp="' + esc(r.pasto) + '">trocar de pasto</button>' : '') + '</div></div>'; }).join('') + '</div>';
     const ppT = '<table class="rx-tb"><tr><th>Pasto · insumo</th><th>kg</th><th>g/cab./dia</th></tr>' + Object.values(pp).sort((a, b) => a.pasto.localeCompare(b.pasto)).map((o) => '<tr><td>' + esc(o.pasto) + '<div class="rx-ref">' + esc(o.insumo) + ' · ' + o.n + ' lanç.' + (o.v ? ' · ' + R0(o.v) : '') + '</div></td><td>' + n1(o.kg) + '</td><td>' + (o.g.length ? n0(o.g.reduce((s, x) => s + x, 0) / o.g.length) : '–') + '</td></tr>').join('') + '</table><p class="rx-ref">g/cab./dia aparece quando há um próximo lançamento do mesmo insumo no mesmo pasto.</p>';
     const insT = '<table class="rx-tb"><tr><th>Insumo</th><th>kg</th><th>R$</th></tr>' + Object.entries(porIns).sort((a, b) => b[1].kg - a[1].kg).map(([i, o]) => '<tr><td>' + esc(i) + '</td><td>' + n1(o.kg) + '</td><td>' + (o.v ? R0(o.v) : '–') + '</td></tr>').join('') + '<tr class="t"><td>Total</td><td>' + n1(totKg) + '</td><td>' + (totV ? R0(totV) : '–') + '</td></tr></table>';
     const lisT = '<table class="rx-tb"><tr><th>Data · pasto</th><th>Insumo</th><th>kg</th><th></th></tr>' + R.map((r) => '<tr><td>' + fd(r.data) + ' · ' + esc(r.pasto) + '<div class="rx-ref">' + (r.delta ? (r.delta > 0 ? '+' : '−') + n0(Math.abs(r.delta)) + ' cab. → ' : '') + n0(r.cab) + ' cab.' + (r.lote ? ' · ' + esc(r.lote) : '') + (r.quem ? ' · ' + esc(r.quem) : '') + (r.obs ? ' · ' + esc(r.obs) : '') + (cons[r.id] ? ' · <span class="mj-pill">' + n0(cons[r.id].g) + ' g/cab./dia em ' + cons[r.id].d + ' dias</span>' : '') + '</div></td><td style="white-space:normal">' + esc(r.insumo) + (r.valor ? '<div class="rx-ref">' + R0(r.valor) + '</div>' : '') + '</td><td>' + n3(r.kg) + '</td><td><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button> <button type="button" class="mj-del" data-id="' + esc(r.id) + '">apagar</button></td></tr>').join('') + '</table>';
