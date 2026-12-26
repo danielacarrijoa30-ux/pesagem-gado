@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226192430">
+<meta name="painel-versao" content="20261226193222">
 <script>
 (function(){
-  var V='20261226192430';
+  var V='20261226193222';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1155,7 +1155,7 @@ window.dash={
   window.pfBezRaca = Object.assign(window.pfBezRaca || {}, { '57': 'Nelore', '70': 'Nelore', '42': 'Angus', '56': 'Angus', '21': 'Angus', '61': 'Angus', '47': 'Angus', '63': 'Angus', '2': 'Angus', '5': 'Angus', '9': 'Angus', '43': 'Angus', '38': 'Angus', '404': 'Angus', '12': 'Angus' });
   window.pfPrenhasExtra = ['404','63','50','12','02','09','05','47','55','21','61','43','42','38','57','70','56'];
   window.pfDescarte = ['69'];
-  window.pfBezRaca = Object.assign(window.pfBezRaca || {}, { '6': 'Angus', '77': 'Nelore', '100': 'Angus' });
+  window.pfBezRaca = Object.assign(window.pfBezRaca || {}, { '6': 'Angus', '77': 'Nelore', '102': 'Angus' });
   window.pfSanidade = { d: '2026-12-26',
     vacas: { '47': ['Agrovet 3 ml', 'Prata (spray)'], '56': ['Doramectina 1,5 ml'], '404': ['Agrovet 3 ml', 'Doramectina 1,5 ml'] },
     bezerros: { '6': ['Kinetomax 5 ml', 'Dexaforce 3 ml'], '77': ['Dexaforce 8 ml'] },
@@ -1673,7 +1673,7 @@ window.dash={
     <p style="font-size:12.5px;margin:4px 0">18 vacas (17 prenhas com bezerro + a 69, descarte) · 7 bezerros ♂ · 10 bezerras ♀ · <b>35 cabeças</b>. 2 bezerros ficam marcados para verificar de qual vaca são (50 e 55).</p>
     <button type="button" class="mj-bt" id="mj-imp3-ok" style="margin-top:6px">Atualizar a Prainha</button> <button type="button" class="mj-ed" id="mj-imp3-nao" style="margin-top:6px">agora não</button><p class="mj-st" id="mj-imp3-st"></p></div>
   <div class="pf-card" id="mj-imp4" hidden style="border:2px solid #C79A2E"><h3 style="margin-top:0">Do Curral · porta e curral (lista do caderno)</h3>
-    <p style="font-size:12.5px;margin:4px 0">Porta: vacas 06 (bezerro ♂ Angus) e 77 (bezerra ♀ Nelore) · Curral, leiteiras: 102 (bezerro ♂) e 100 (bezerra ♀ Angus) · guachos: ♂ 50 Angus e ♀ 106 Angus · <b>10 cabeças</b>.</p>
+    <p style="font-size:12.5px;margin:4px 0">Porta: vacas 06 (bezerro ♂ Angus) e 77 (bezerra ♀ Nelore) · Curral, leiteira: 102 (bezerro ♂ Angus) · guachos, sem vaca: ♂ 50, ♀ 106 e ♀ 100, todos Angus · <b>9 cabeças</b>.</p>
     <button type="button" class="mj-bt" id="mj-imp4-ok" style="margin-top:6px">Atualizar o Do Curral</button> <button type="button" class="mj-ed" id="mj-imp4-nao" style="margin-top:6px">agora não</button><p class="mj-st" id="mj-imp4-st"></p></div>
   <div class="pf-card" id="mj-imp5" hidden style="border:2px solid #C79A2E"><h3 style="margin-top:0">Juntar o gado da Lagoa na Prainha</h3>
     <p style="font-size:12.5px;margin:4px 0">Leva todo o gado da Lagoa para a Prainha Ribeirão em 26/12, com os números e as categorias. A Lagoa fica vazia.</p>
@@ -1848,11 +1848,11 @@ window.dash={
       try { localStorage.setItem(FLAG, '1'); } catch (e) {} card.hidden = true; document.getElementById('tp-ok').click(); });
   })();
   // ---- lista do caderno: Do Curral (porta + curral + guachos) ----
-  (function () { const FLAG = 'manejo|imp|curral-2612', card = document.getElementById('mj-imp4'); if (!card) return;
+  (function () { const FLAG = 'manejo|imp|curral-2612-v2', card = document.getElementById('mj-imp4'); if (!card) return;
     let feito = false; try { feito = !!localStorage.getItem(FLAG); } catch (e) {} if (!feito) card.hidden = false;
-    const PA = 'Do Curral', VACAS = ['06', '77', '102', '100'], BZ = { '06': 'M', '77': 'F', '102': 'M', '100': 'F' };
-    const GU = [{ id: '50', sx: 'M', raca: 'Angus' }, { id: '106', sx: 'F', raca: 'Angus' }];
-    const OBS = 'Lista do caderno: porta 06 e 77 · curral (leiteiras) 102 e 100 · guachos: bezerro 50 ♂ Angus e bezerra 106 ♀ Angus.';
+    const PA = 'Do Curral', VACAS = ['06', '77', '102'], BZ = { '06': 'M', '77': 'F', '102': 'M' };
+    const GU = [{ id: '50', sx: 'M', raca: 'Angus' }, { id: '106', sx: 'F', raca: 'Angus' }, { id: '100', sx: 'F', raca: 'Angus' }];
+    const OBS = 'Lista do caderno: porta 06 e 77 · curral (leiteira) 102 · guachos, sem vaca: bezerro 50 ♂ Angus, bezerras 106 ♀ e 100 ♀ Angus.';
     document.getElementById('mj-imp4-nao').addEventListener('click', () => { card.hidden = true; });
     document.getElementById('mj-imp4-ok').addEventListener('click', () => { const IM = iaMap(), nn = (n) => IM[nrm(n)] ? IM[nrm(n)].n : n;
       const o = rows.filter((x) => x.pasto === PA && !x.mov).sort((a, b) => ((b.data || '') + (b.criado || '')).localeCompare((a.data || '') + (a.criado || '')))[0];
@@ -1861,8 +1861,8 @@ window.dash={
       document.getElementById('mj-an-nums').value = VACAS.map(nn).join(', ');
       const c = {}, add = (k, v) => { c[k] = (c[k] || 0) + v; };
       VACAS.forEach((n) => { const a = IM[nrm(n)], pr = a && a.cl === 'Prenha'; add(pr ? 'Vacas prenhas com bezerro ao pé' : 'Vacas paridas (vazias, com bezerro)', 1); });
-      add('Bezerros ao pé', 3); add('Bezerras ao pé', 3); setCats(c); anAtualizar(true); form.cab.value = 10;
-      if (!form.lote.value) form.lote.value = 'Porta, leiteiras e guachos'; if ((form.obs.value || '').indexOf('Lista do caderno') < 0) form.obs.value = ((form.obs.value || '').trim() + ' ' + OBS).trim();
+      add('Bezerros ao pé', 3); add('Bezerras ao pé', 3); setCats(c); anAtualizar(true); form.cab.value = 9;
+      if (!form.lote.value) form.lote.value = 'Porta, leiteiras e guachos'; form.obs.value = ((form.obs.value || '').replace(/Lista do caderno: porta[^]*$/, '').trim() + ' ' + OBS).trim();
       window.__guachos = GU; try { localStorage.setItem(FLAG, '1'); } catch (e) {} card.hidden = true; form.requestSubmit(); });
   })();
   // ---- lista do caderno: Prainha ----
