@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226155240">
+<meta name="painel-versao" content="20261226155649">
 <script>
 (function(){
-  var V='20261226155240';
+  var V='20261226155649';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1540,8 +1540,9 @@ window.dash={
     <div id="mj-ins-lista"></div>
   </div></div>
   <div class="pf-card">
-    <h3 style="margin-top:0">Novo lançamento</h3>
-    <form id="mj-form" class="mj-form" autocomplete="off">
+    <style>.mj-ftop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.mj-ftop h3{margin:0}.mj-ftop button{font:600 12.5px inherit;padding:7px 11px;border-radius:10px;border:1px solid #1F3D2E;background:#1F3D2E;color:#fff;cursor:pointer;white-space:nowrap}.mj-ftop button.ab{background:#fff;color:#1F3D2E}#mj-form.mj-fech>*:not(#mj-mapa){display:none!important}#mj-form.mj-fech #mj-mapa{grid-column:1/-1}</style>
+    <div class="mj-ftop"><h3 id="mj-ftit">Mapa do gado</h3><button type="button" id="mj-ftog">+ Novo lançamento</button></div>
+    <form id="mj-form" class="mj-form mj-fech" autocomplete="off">
       <div class="full mj-edbar" id="mj-edbar" hidden><span id="mj-edtxt">Editando lançamento</span><button type="button" id="mj-edcancel">Cancelar edição</button></div>
       <label>Data<input type="date" name="data" required></label>
       <label>Pasto<select name="pasto" required></select></label>
@@ -1592,14 +1593,14 @@ window.dash={
   <div class="pf-card" id="mj-imp2" hidden style="border:2px solid #C79A2E"><h3 style="margin-top:0">Pastinho · lista do caderno</h3>
     <p style="font-size:12.5px;margin:4px 0">15 novilhas (5 paridas com bezerro) · 2 bezerros ♂ · 3 bezerras ♀ · <b>20 cabeças</b>. As prenhas <b>106 e 117</b> vão para a <b>Lagoa</b> em 26/12, e o Pastinho fica com 18. Os pesos de 10 novilhas entram na Pesagem.</p>
     <button type="button" class="mj-bt" id="mj-imp2-ok" style="margin-top:6px">Atualizar o Pastinho e levar as prenhas para a Lagoa</button> <button type="button" class="mj-ed" id="mj-imp2-nao" style="margin-top:6px">agora não</button><p class="mj-st" id="mj-imp2-st"></p></div>
-  <div class="pf-card" id="mj-troca"><style>#mj-troca .tf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#mj-troca label{font-size:11.5px;color:var(--color-fg-muted);display:grid;gap:3px;min-width:0}#mj-troca select,#mj-troca input{font:16px inherit;padding:7px 8px;border:1px solid #C79A2E;border-radius:8px;background:#FFFDF6;color:var(--color-fg);width:100%;box-sizing:border-box;min-width:0}#mj-troca p{font-size:12px;margin:6px 0 0}</style>
+  <div class="pf-card pf-fold" id="mj-troca"><style>#mj-troca .tf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#mj-troca label{font-size:11.5px;color:var(--color-fg-muted);display:grid;gap:3px;min-width:0}#mj-troca select,#mj-troca input{font:16px inherit;padding:7px 8px;border:1px solid #C79A2E;border-radius:8px;background:#FFFDF6;color:var(--color-fg);width:100%;box-sizing:border-box;min-width:0}#mj-troca p{font-size:12px;margin:6px 0 0}</style>
     <h3 style="margin-top:0">Trocar de pasto</h3>
     <div class="tf"><label>Sai do pasto<select id="tp-de"></select></label><label>Vai para o pasto<select id="tp-para"></select></label><label>Data<input type="date" id="tp-data"></label><label>Quem lançou<input id="tp-quem" placeholder="nome"></label></div>
     <p id="tp-info" style="color:#1F3D2E;font-weight:600"></p>
     <button type="button" class="mj-bt" id="tp-ok" style="margin-top:8px">Trocar todo o gado de pasto</button><p class="mj-st" id="tp-st"></p>
     <p class="rx-ref" style="margin-top:4px">Leva todo o gado do pasto de origem, com as categorias e os números, para o pasto de destino. O de origem fica vazio. Se o destino já tiver gado, os animais são somados. Para levar só parte do gado, use − Retirar e + Adicionar no lançamento.</p>
   </div>
-<div class="pf-card" id="mj-pes"><style>#mj-pes .tf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#mj-pes label{font-size:11.5px;color:var(--color-fg-muted);display:grid;gap:3px;min-width:0}#mj-pes select,#mj-pes input{font:16px inherit;padding:7px 8px;border:1px solid #C79A2E;border-radius:8px;background:#FFFDF6;color:var(--color-fg);width:100%;box-sizing:border-box;min-width:0}#mj-pes .ps-l{margin-top:8px;border-top:1px solid #E3DCCB}#mj-pes .ps-r{display:grid;grid-template-columns:minmax(0,1fr) 96px 26px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #EFE9DC}#mj-pes .ps-r b{font-size:13.5px;color:#1F3D2E}#mj-pes .ps-r small{display:block;font-size:11px;color:#8a8170;font-weight:400}#mj-pes .ps-r input{text-align:right;padding:6px 8px}#mj-pes .ps-x{border:0;background:none;color:#B3261E;font-size:18px;cursor:pointer;padding:0}#mj-pes .ps-add{display:grid;grid-template-columns:minmax(0,1fr) 70px auto;gap:6px;margin-top:8px}#mj-pes .ps-add button,#mj-pes .ps-b{font:600 13px inherit;padding:7px 10px;border-radius:9px;border:1px solid #1F3D2E;background:#fff;color:#1F3D2E;cursor:pointer}#mj-pes .ps-mo{display:flex;gap:6px;margin:0 0 8px}#mj-pes .ps-mo button{flex:1;font:600 13px inherit;padding:8px;border-radius:10px;border:1px solid #1F3D2E;background:#fff;color:#1F3D2E;cursor:pointer}#mj-pes .ps-mo button[aria-pressed="true"]{background:#1F3D2E;color:#fff}#mj-pes .ps-res{margin-top:8px;background:#1F3D2E;color:#fff;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45}#mj-pes .ps-res b{font-size:16px}#mj-pes .ps-res span{color:#E8D29A}#mj-pes .ps-h{margin-top:10px}#mj-pes .ps-d{font-size:12px;font-weight:700;color:#1F3D2E;margin:10px 0 4px}#mj-pes .ps-it{border:1px solid #E3DCCB;border-radius:12px;padding:8px 10px;margin-bottom:6px;background:#fff}#mj-pes .ps-it h4{margin:0;font-size:13.5px;display:flex;justify-content:space-between;gap:6px}#mj-pes .ps-it p{margin:2px 0;font-size:12px;color:var(--color-fg-muted)}#mj-pes .ps-bts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#mj-pes .ps-bts button{font:600 12px inherit;padding:5px 9px;border-radius:9px;border:1px solid #1F3D2E;background:#fff;color:#1F3D2E;cursor:pointer}#mj-pes .ps-bts .del{border-color:#B3261E;color:#B3261E}#mj-pes table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}#mj-pes td,#mj-pes th{padding:3px 4px;border-bottom:1px solid #EFE9DC;text-align:right}#mj-pes td:first-child,#mj-pes th:first-child{text-align:left}</style>
+<div class="pf-card pf-fold" id="mj-pes"><style>#mj-pes .tf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#mj-pes label{font-size:11.5px;color:var(--color-fg-muted);display:grid;gap:3px;min-width:0}#mj-pes select,#mj-pes input{font:16px inherit;padding:7px 8px;border:1px solid #C79A2E;border-radius:8px;background:#FFFDF6;color:var(--color-fg);width:100%;box-sizing:border-box;min-width:0}#mj-pes .ps-l{margin-top:8px;border-top:1px solid #E3DCCB}#mj-pes .ps-r{display:grid;grid-template-columns:minmax(0,1fr) 96px 26px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #EFE9DC}#mj-pes .ps-r b{font-size:13.5px;color:#1F3D2E}#mj-pes .ps-r small{display:block;font-size:11px;color:#8a8170;font-weight:400}#mj-pes .ps-r input{text-align:right;padding:6px 8px}#mj-pes .ps-x{border:0;background:none;color:#B3261E;font-size:18px;cursor:pointer;padding:0}#mj-pes .ps-add{display:grid;grid-template-columns:minmax(0,1fr) 70px auto;gap:6px;margin-top:8px}#mj-pes .ps-add button,#mj-pes .ps-b{font:600 13px inherit;padding:7px 10px;border-radius:9px;border:1px solid #1F3D2E;background:#fff;color:#1F3D2E;cursor:pointer}#mj-pes .ps-mo{display:flex;gap:6px;margin:0 0 8px}#mj-pes .ps-mo button{flex:1;font:600 13px inherit;padding:8px;border-radius:10px;border:1px solid #1F3D2E;background:#fff;color:#1F3D2E;cursor:pointer}#mj-pes .ps-mo button[aria-pressed="true"]{background:#1F3D2E;color:#fff}#mj-pes .ps-res{margin-top:8px;background:#1F3D2E;color:#fff;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45}#mj-pes .ps-res b{font-size:16px}#mj-pes .ps-res span{color:#E8D29A}#mj-pes .ps-h{margin-top:10px}#mj-pes .ps-d{font-size:12px;font-weight:700;color:#1F3D2E;margin:10px 0 4px}#mj-pes .ps-it{border:1px solid #E3DCCB;border-radius:12px;padding:8px 10px;margin-bottom:6px;background:#fff}#mj-pes .ps-it h4{margin:0;font-size:13.5px;display:flex;justify-content:space-between;gap:6px}#mj-pes .ps-it p{margin:2px 0;font-size:12px;color:var(--color-fg-muted)}#mj-pes .ps-bts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#mj-pes .ps-bts button{font:600 12px inherit;padding:5px 9px;border-radius:9px;border:1px solid #1F3D2E;background:#fff;color:#1F3D2E;cursor:pointer}#mj-pes .ps-bts .del{border-color:#B3261E;color:#B3261E}#mj-pes table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}#mj-pes td,#mj-pes th{padding:3px 4px;border-bottom:1px solid #EFE9DC;text-align:right}#mj-pes td:first-child,#mj-pes th:first-child{text-align:left}</style>
     <h3 style="margin-top:0">Pesagem</h3><div class="ps-mo" id="ps-mo"><button type="button" data-mo="bz" aria-pressed="true">Bezerros</button><button type="button" data-mo="v" aria-pressed="false">Vacas e novilhas</button></div>
     <div class="tf"><label>Pasto<select id="ps-pasto"></select></label><label>Data<input type="date" id="ps-data"></label><label style="grid-column:1/-1">Quem pesou<input id="ps-quem" placeholder="nome"></label></div>
     <div class="ps-l" id="ps-lista"></div>
@@ -1611,7 +1612,7 @@ window.dash={
   </div>
   <div id="mj-det"></div>
   </div>
-  <div class="cx-card open" id="cp-card" style="margin-top:12px"><button type="button" class="cx-h" id="cp-h"><span class="cx-t">Custo do pasto e custo total do rebanho<small>desembolsado + pasto (não desembolsado)</small></span><b class="cx-v" id="cp-v">–</b><i>›</i></button><div class="cx-body">
+  <div class="cx-card" id="cp-card" style="margin-top:12px"><button type="button" class="cx-h" id="cp-h"><span class="cx-t">Custo do pasto e custo total do rebanho<small>desembolsado + pasto (não desembolsado)</small></span><b class="cx-v" id="cp-v">–</b><i>›</i></button><div class="cx-body">
     <div class="mj-form" style="margin-top:6px">
       <label class="full">Método do custo do pasto<select id="cp-met"><option value="alug">Aluguel de pasto (R$ por cabeça/mês)</option><option value="pct">% da arroba por cabeça/mês (Embrapa: 10% a 15%)</option><option value="dep">Reforma do pasto: depreciação + juros (R$/ha/ano)</option></select></label>
       <label>Aluguel (R$/cab./mês)<input id="cp-alug" type="number" inputmode="decimal" step="0.01"></label>
@@ -1686,7 +1687,7 @@ window.dash={
     if (com.includes(dv)) de.value = dv; if (pv) pa.value = pv; tpInfo(); }
   function tpInfo() { const el = document.getElementById('tp-info'), de = document.getElementById('tp-de').value, pa = document.getElementById('tp-para').value, d = document.getElementById('tp-data').value || hoje(); if (!de) { el.textContent = ''; return; }
     const b = baseDe(de, d, null, null), bd = pa ? baseDe(pa, d, null, null) : null; el.textContent = de + ': ' + (b ? b.cab : 0) + ' cab.' + (b && b.cats ? ' (' + Object.entries(b.cats).map(([k, v]) => k + ' ' + v).join(' · ') + ')' : '') + (b && b.animais ? ' · ' + b.animais.length + ' com número' : '') + (pa ? ' → ' + pa + ' ficará com ' + ((bd ? bd.cab : 0) + (b ? b.cab : 0)) + ' cab.' : ''); }
-  window.pfTrocarPasto = (de) => { const c = document.getElementById('mj-troca'); if (!c) return; document.getElementById('tp-data').value = document.getElementById('tp-data').value || hoje(); tpOpcoes(); document.getElementById('tp-de').value = de; tpInfo(); c.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  window.pfTrocarPasto = (de) => { const c = document.getElementById('mj-troca'); if (!c) return; c.classList.add('open'); document.getElementById('tp-data').value = document.getElementById('tp-data').value || hoje(); tpOpcoes(); document.getElementById('tp-de').value = de; tpInfo(); c.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   ['tp-de', 'tp-para'].forEach((id) => document.getElementById(id).addEventListener('change', tpInfo));
   document.getElementById('tp-data').addEventListener('change', tpOpcoes);
   document.getElementById('tp-ok').addEventListener('click', async () => { const st = document.getElementById('tp-st'), de = document.getElementById('tp-de').value, pa = document.getElementById('tp-para').value, d = document.getElementById('tp-data').value || hoje(), quem = (document.getElementById('tp-quem').value || '').trim();
@@ -1727,7 +1728,7 @@ window.dash={
     catch (er) { st.textContent = 'Não foi possível salvar: ' + (er.message || er); }
     b.disabled = false; });
   function sairEdicao() { editId = null; setModo('total'); document.getElementById('mj-edbar').hidden = true; document.getElementById('mj-salvar').textContent = 'Salvar lançamento'; }
-  function editar(id) { const r = rows.find((x) => x.id === id); if (!r) return; editId = id;
+  function editar(id) { const r = rows.find((x) => x.id === id); if (!r) return; editId = id; if (window.pfMjForm) window.pfMjForm(true);
     form.data.value = r.data || ''; form.pasto.value = r.pasto || ''; if (window.pfMapaSel) window.pfMapaSel(form.pasto.value); form.lote.value = r.lote || ''; form.cab.value = r.cab || '';
     if (![...form.insumo.options].some((o) => o.value === r.insumo)) form.insumo.insertAdjacentHTML('beforeend', '<option>' + esc(r.insumo) + '</option>'); form.insumo.value = r.insumo;
     form.kg.value = r.kg || ''; form.valor.value = r.valor || ''; valorAuto = false; form.quem.value = r.quem || ''; form.obs.value = r.obs || '';
@@ -2152,7 +2153,7 @@ window.dash={
       else if (col && !local) { const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await col.doc(id).set(r); st.textContent = 'Lançamento salvo.'; }
       else { r.id = 'l' + Date.now(); rows.push(r); salvarLocal(); desenhar(); st.textContent = 'Salvo só neste aparelho (banco do painel indisponível).'; }
       try { localStorage.setItem(KEY + '|quem', r.quem); } catch (er) {}
-      form.kg.value = ''; form.valor.value = ''; form.obs.value = ''; document.getElementById('mj-an-nums').value = ''; bezSet({}); setCats({}); anAtualizar(false); setModo('total');
+      form.kg.value = ''; form.valor.value = ''; form.obs.value = ''; document.getElementById('mj-an-nums').value = ''; bezSet({}); setCats({}); anAtualizar(false); setModo('total'); if (window.pfMjForm) window.pfMjForm(false);
     } catch (er) { st.textContent = 'Não foi possível salvar: ' + (er && er.message ? er.message : er); }
     bt.disabled = false;
   });
@@ -4963,6 +4964,26 @@ window.dash={
   function tudo() { opcoes(); if (r.pasto) carregarPasto(r.pasto); else lista(); }
   document.addEventListener('manejo:onde', () => { opcoes(); if (r.pasto && !r.itens.some((i) => i.kg !== '' && i.kg != null)) carregarPasto(r.pasto); });
   setTimeout(tudo, 600); hist();
+})();
+</script>
+<script>
+(function(){ const f = document.getElementById('mj-form'), b = document.getElementById('mj-ftog'), t = document.getElementById('mj-ftit'); if (!f || !b) return;
+  function info() { const i = document.getElementById('mj-mp-info'); if (i && f.classList.contains('mj-fech') && /Escolha o pasto/.test(i.textContent)) i.textContent = 'Toque num pasto do mapa para lançar, editar ou mexer no gado.'; }
+  window.pfMjForm = (abrir) => { f.classList.toggle('mj-fech', !abrir); b.textContent = abrir ? 'Fechar' : '+ Novo lançamento'; b.classList.toggle('ab', !!abrir); t.textContent = abrir ? 'Lançamento' : 'Mapa do gado'; if (abrir && f.data && !f.data.value) { const d = new Date(); f.data.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); } setTimeout(info, 0); };
+  b.addEventListener('click', () => { const ab = f.classList.contains('mj-fech'); if (!ab) { const c = document.getElementById('mj-edcancel'); const bar = document.getElementById('mj-edbar'); if (bar && !bar.hidden && c) c.click(); } window.pfMjForm(ab); if (ab) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  document.getElementById('mj-mapa').addEventListener('click', (e) => { if (e.target.closest('.pa') && f.classList.contains('mj-fech')) setTimeout(() => window.pfMjForm(true), 0); });
+  document.addEventListener('click', (e) => { if (e.target.id === 'mj-edcancel') setTimeout(() => window.pfMjForm(false), 0); });
+  document.addEventListener('manejo:onde', () => setTimeout(info, 50)); setTimeout(info, 800);
+})();
+</script>
+<script>
+(function(){ const sec = document.getElementById('mj-sec-pasto'), f = document.getElementById('mj-form'); if (!sec || !f) return;
+  const st = document.createElement('style'); st.textContent = '.pf-fold>h3{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0!important}.pf-fold>h3::after{content:"›";font-size:22px;color:#C79A2E;transition:transform .2s}.pf-fold.open>h3::after{transform:rotate(90deg)}.pf-fold:not(.open)>*:not(h3):not(style){display:none!important}.pf-fold.open>h3{margin-bottom:8px!important}'; document.head.appendChild(st);
+  document.querySelectorAll('.pf-fold>h3').forEach((h) => h.addEventListener('click', () => h.parentNode.classList.toggle('open')));
+  const mapa = f.closest('.pf-card'), det = document.getElementById('mj-det'), ins = document.getElementById('mj-insumos-card');
+  let ref = mapa; ['mj-imp', 'mj-imp2'].forEach((id) => { const c = document.getElementById(id); if (c) { sec.insertBefore(c, ref.nextSibling); ref = c; } });
+  if (det) sec.insertBefore(det, ref.nextSibling);
+  if (ins) sec.appendChild(ins);
 })();
 </script>
 </body></html>
