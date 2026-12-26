@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226193222">
+<meta name="painel-versao" content="20261226193419">
 <script>
 (function(){
-  var V='20261226193222';
+  var V='20261226193419';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1152,8 +1152,8 @@ window.dash={
     [['vz', 'b'], ['m', 'b'], ['f', 'b'], ['d', 'b'], ['pr', 's'], ['ci', 's'], ['an', 's'], ['e2', 's'], ['nov', 't']].forEach(([k, a]) => { css += '.e2-tb[data-f=' + k + '] tr[data-s]:not([data-' + a + '=' + k + ']){display:none}'; });
     st.textContent = css; document.head.appendChild(st); }
   window.pfBezRaca = (() => { const o = {}; ["80", "36", "39", "25", "54", "Azul", "84", "99", "110", "85", "16", "72", "89", "86", "81", "104"].forEach((n) => { o[String(n).replace(/^0+(?=\d)/, '').toUpperCase()] = 'Nelore'; }); ["96", "105", "203", "64", "87", "34", "28", "88", "76", "30", "83", "19", "145", "82", "60", "32", "97", "04", "10", "59", "33", "66", "13", "126", "128", "03", "11", "67", "26", "49", "78", "109"].forEach((n) => { o[String(n).replace(/^0+(?=\d)/, '').toUpperCase()] = 'Angus'; }); return o; })();
-  window.pfBezRaca = Object.assign(window.pfBezRaca || {}, { '57': 'Nelore', '70': 'Nelore', '42': 'Angus', '56': 'Angus', '21': 'Angus', '61': 'Angus', '47': 'Angus', '63': 'Angus', '2': 'Angus', '5': 'Angus', '9': 'Angus', '43': 'Angus', '38': 'Angus', '404': 'Angus', '12': 'Angus' });
-  window.pfPrenhasExtra = ['404','63','50','12','02','09','05','47','55','21','61','43','42','38','57','70','56'];
+  window.pfBezRaca = Object.assign(window.pfBezRaca || {}, { '57': 'Nelore', '70': 'Nelore', '162': 'Nelore', '42': 'Angus', '56': 'Angus', '21': 'Angus', '61': 'Angus', '47': 'Angus', '63': 'Angus', '2': 'Angus', '5': 'Angus', '9': 'Angus', '43': 'Angus', '38': 'Angus', '404': 'Angus', '12': 'Angus' });
+  window.pfPrenhasExtra = ['404','63','50','12','02','09','05','47','55','21','61','43','42','38','57','70','56','162'];
   window.pfDescarte = ['69'];
   window.pfBezRaca = Object.assign(window.pfBezRaca || {}, { '6': 'Angus', '77': 'Nelore', '102': 'Angus' });
   window.pfSanidade = { d: '2026-12-26',
@@ -1670,7 +1670,7 @@ window.dash={
     <p style="font-size:12.5px;margin:4px 0">15 novilhas (5 paridas com bezerro) · 2 bezerros ♂ · 3 bezerras ♀ · <b>20 cabeças</b>. As prenhas <b>106 e 117</b> vão para a <b>Lagoa</b> em 26/12, e o Pastinho fica com 18. Os pesos de 10 novilhas entram na Pesagem.</p>
     <button type="button" class="mj-bt" id="mj-imp2-ok" style="margin-top:6px">Atualizar o Pastinho e levar as prenhas para a Lagoa</button> <button type="button" class="mj-ed" id="mj-imp2-nao" style="margin-top:6px">agora não</button><p class="mj-st" id="mj-imp2-st"></p></div>
   <div class="pf-card" id="mj-imp3" hidden style="border:2px solid #C79A2E"><h3 style="margin-top:0">Prainha · lista do caderno</h3>
-    <p style="font-size:12.5px;margin:4px 0">18 vacas (17 prenhas com bezerro + a 69, descarte) · 7 bezerros ♂ · 10 bezerras ♀ · <b>35 cabeças</b>. 2 bezerros ficam marcados para verificar de qual vaca são (50 e 55).</p>
+    <p style="font-size:12.5px;margin:4px 0">19 vacas (18 prenhas com bezerro + a 69, descarte) · 7 bezerros ♂ · 10 bezerras ♀ · <b>36 cabeças</b>. A bezerra sem número fica marcada para verificar se é da 50 ou da 55.</p>
     <button type="button" class="mj-bt" id="mj-imp3-ok" style="margin-top:6px">Atualizar a Prainha</button> <button type="button" class="mj-ed" id="mj-imp3-nao" style="margin-top:6px">agora não</button><p class="mj-st" id="mj-imp3-st"></p></div>
   <div class="pf-card" id="mj-imp4" hidden style="border:2px solid #C79A2E"><h3 style="margin-top:0">Do Curral · porta e curral (lista do caderno)</h3>
     <p style="font-size:12.5px;margin:4px 0">Porta: vacas 06 (bezerro ♂ Angus) e 77 (bezerra ♀ Nelore) · Curral, leiteira: 102 (bezerro ♂ Angus) · guachos, sem vaca: ♂ 50, ♀ 106 e ♀ 100, todos Angus · <b>9 cabeças</b>.</p>
@@ -1678,6 +1678,9 @@ window.dash={
   <div class="pf-card" id="mj-imp5" hidden style="border:2px solid #C79A2E"><h3 style="margin-top:0">Juntar o gado da Lagoa na Prainha</h3>
     <p style="font-size:12.5px;margin:4px 0">Leva todo o gado da Lagoa para a Prainha Ribeirão em 26/12, com os números e as categorias. A Lagoa fica vazia.</p>
     <button type="button" class="mj-bt" id="mj-imp5-ok" style="margin-top:6px">Juntar na Prainha</button> <button type="button" class="mj-ed" id="mj-imp5-nao" style="margin-top:6px">agora não</button><p class="mj-st" id="mj-imp5-st"></p></div>
+  <div class="pf-card" id="mj-imp6" hidden style="border:2px solid #C79A2E"><h3 style="margin-top:0">Prainha · incluir a vaca 162</h3>
+    <p style="font-size:12.5px;margin:4px 0">A vaca 162 (prenha, com bezerro ♂ Nelore) também está na Prainha. Inclui a 162 nos lançamentos da Prainha desde 20/12: +1 cabeça.</p>
+    <button type="button" class="mj-bt" id="mj-imp6-ok" style="margin-top:6px">Incluir a 162 na Prainha</button> <p class="mj-st" id="mj-imp6-st"></p></div>
   <div class="pf-card pf-fold" id="mj-troca"><style>#mj-troca .tf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#mj-troca label{font-size:11.5px;color:var(--color-fg-muted);display:grid;gap:3px;min-width:0}#mj-troca select,#mj-troca input{font:16px inherit;padding:7px 8px;border:1px solid #C79A2E;border-radius:8px;background:#FFFDF6;color:var(--color-fg);width:100%;box-sizing:border-box;min-width:0}#mj-troca p{font-size:12px;margin:6px 0 0}</style>
     <h3 style="margin-top:0">Trocar de pasto</h3>
     <div class="tf"><label>Sai do pasto<select id="tp-de"></select></label><label>Vai para o pasto<select id="tp-para"></select></label><label>Data<input type="date" id="tp-data"></label><label>Quem lançou<input id="tp-quem" placeholder="nome"></label></div>
@@ -1836,6 +1839,18 @@ window.dash={
     if (sx && sx !== ant) { bez[k] = sx; catAdd(CAT_PAR(a), 1); catAdd(CAT_BZ(sx), 1); } }
   window.__ogAb = window.__ogAb || {}; window.__ogF = window.__ogF || {}; document.addEventListener('click', (e) => { const a = e.target.closest('a.og-fi[data-fi]'); if (!a) return; e.preventDefault(); if (window.pfFichaSheet) window.pfFichaSheet(a.dataset.fi); else if (window.pfAbrirFicha) window.pfAbrirFicha(a.dataset.fi); }); document.addEventListener('click', (e) => { const b = e.target.closest('.og-fl button[data-of]'); if (!b) return; e.preventDefault(); const w = b.parentNode, k = b.dataset.of; window.__ogF[w.dataset.ogp] = k; w.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); const t = w.nextElementSibling; if (t) t.dataset.fil = k; }); document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.dataset && d.dataset.og) window.__ogAb[d.dataset.og] = d.open; }, true);
   window.pfNumTx = (r, n) => { const sx = r && r.bez && r.bez[nrm(n)]; return sx ? n + (sx === 'F' ? '+♀' : sx === 'D' ? '+?' : '+♂') : n; };
+  // ---- Prainha: incluir a 162 (quem já tinha atualizado) ----
+  (function () { const FLAG = 'manejo|imp|prainha-162', card = document.getElementById('mj-imp6'); if (!card) return;
+    let feito = false, pr = false; try { feito = !!localStorage.getItem(FLAG); pr = !!localStorage.getItem('manejo|imp|prainha-2612'); } catch (e) {}
+    const precisa = () => rows.some((x) => x.pasto === 'Prainha Ribeirão' && x.cab > 0 && x.bez && Object.keys(x.bez).length && !(x.animais || []).some((n) => nrm(n) === '162'));
+    const ver = () => { card.hidden = feito || !pr || !precisa(); }; setTimeout(ver, 900); document.addEventListener('manejo:onde', ver);
+    async function gravar(r, id) { const old = rows.find((x) => x.id === id) || {}; r.criado = old.criado || r.criado; r.editado = new Date().toISOString(); if (col && !local && !String(id).startsWith('l')) await col.doc(id).set(r); else { r.id = id; rows = rows.map((x) => x.id === id ? r : x); salvarLocal(); desenhar(); } }
+    document.getElementById('mj-imp6-ok').addEventListener('click', async () => { const st = document.getElementById('mj-imp6-st'), IM = iaMap(), n162 = IM['162'] ? IM['162'].n : '162';
+      try { const L = rows.filter((x) => x.pasto === 'Prainha Ribeirão' && x.cab > 0 && x.bez && Object.keys(x.bez).length && !(x.animais || []).some((n) => nrm(n) === '162'));
+        for (const o of L) { const r = JSON.parse(JSON.stringify(o)); delete r.id; r.animais = (r.animais || []).concat([n162]); r.bez = Object.assign({}, r.bez, { '162': 'M' }); r.cab = (r.cab || 0) + 1; r.cats = Object.assign({}, r.cats || {}); r.cats['Vacas prenhas com bezerro ao pé'] = (r.cats['Vacas prenhas com bezerro ao pé'] || 0) + 1; r.obs = (r.obs || '').replace('um ♂ anotado como da 162 e uma ♀ sem número (verificar se são da 50 ou da 55)', '162 ♂ e uma ♀ sem número (verificar se é da 50 ou da 55)'); await gravar(r, o.id); }
+        feito = true; try { localStorage.setItem(FLAG, '1'); } catch (e) {} card.hidden = true; const s0 = document.getElementById('mj-st'); if (s0) s0.textContent = 'Vaca 162 incluída na Prainha (' + L.length + (L.length === 1 ? ' lançamento' : ' lançamentos') + ').';
+      } catch (er) { st.textContent = 'Não foi possível salvar: ' + (er && er.message ? er.message : er); } });
+  })();
   // ---- Lagoa -> Prainha (26/12) ----
   (function () { const FLAG = 'manejo|imp|lagoa-prainha-2612', card = document.getElementById('mj-imp5'); if (!card) return;
     let feito = false; try { feito = !!localStorage.getItem(FLAG); } catch (e) {} if (!feito) card.hidden = false;
@@ -1869,9 +1884,9 @@ window.dash={
   (function () { const FLAG = 'manejo|imp|prainha-2612', card = document.getElementById('mj-imp3'); if (!card) return;
     let feito = false; try { feito = !!localStorage.getItem(FLAG); } catch (e) {} if (!feito) card.hidden = false;
     const PA = 'Prainha Ribeirão';
-    const VACAS = ['404','63','50','12','02','09','05','47','55','21','61','43','42','38','57','70','56','69'];
-    const M = ['42','56','21','61','47','63'], F = ['57','02','05','09','43','38','70','404','12'], D = ['50','55'];
-    const OBS = 'Lista do caderno: as 17 vacas estão prenhas · 69 descarte, não vai inseminar · bezerros Nelore: 57 ♀, 70 ♀, um ♂ anotado como da 162 e uma ♀ sem número (verificar se são da 50 ou da 55) · os demais Angus.';
+    const VACAS = ['404','63','50','12','02','09','05','47','55','21','61','43','42','38','57','70','56','162','69'];
+    const M = ['42','56','21','61','47','63','162'], F = ['57','02','05','09','43','38','70','404','12'], D = ['50','55'];
+    const OBS = 'Lista do caderno: as vacas estão prenhas · 69 descarte, não vai inseminar · bezerros Nelore: 162 ♂, 57 ♀, 70 ♀ e uma ♀ sem número (verificar se é da 50 ou da 55) · os demais Angus.';
     document.getElementById('mj-imp3-nao').addEventListener('click', () => { card.hidden = true; });
     document.getElementById('mj-imp3-ok').addEventListener('click', () => { const IM = iaMap(), nn = (n) => IM[nrm(n)] ? IM[nrm(n)].n : n;
       const o = rows.filter((x) => x.pasto === PA && !x.mov).sort((a, b) => ((b.data || '') + (b.criado || '')).localeCompare((a.data || '') + (a.criado || '')))[0];
@@ -1881,7 +1896,7 @@ window.dash={
       document.getElementById('mj-an-nums').value = VACAS.map(nn).join(', ');
       const c = {}, add = (k, v) => { c[k] = (c[k] || 0) + v; };
       VACAS.forEach((n) => { const a = IM[nrm(n)], pr = a && a.cl === 'Prenha'; if (b[nrm(n)]) add(pr ? 'Vacas prenhas com bezerro ao pé' : 'Vacas paridas (vazias, com bezerro)', 1); else add(pr ? 'Vacas prenhas' : 'Vacas vazias', 1); });
-      Object.keys(c).forEach((k) => delete c[k]); add('Vacas prenhas com bezerro ao pé', 17); add('Vacas de descarte', 1); add('Bezerros ao pé', 7); add('Bezerras ao pé', 10); setCats(c); anAtualizar(true); form.cab.value = VACAS.length + 17;
+      Object.keys(c).forEach((k) => delete c[k]); add('Vacas prenhas com bezerro ao pé', 18); add('Vacas de descarte', 1); add('Bezerros ao pé', 7); add('Bezerras ao pé', 10); setCats(c); anAtualizar(true); form.cab.value = VACAS.length + 17;
       if (!form.lote.value) form.lote.value = 'Vacas paridas'; if ((form.obs.value || '').indexOf('Lista do caderno') < 0) form.obs.value = ((form.obs.value || '').trim() + ' ' + OBS).trim();
       try { localStorage.setItem(FLAG, '1'); } catch (e) {} card.hidden = true; form.requestSubmit(); });
   })();
@@ -5120,7 +5135,7 @@ window.dash={
   const st = document.createElement('style'); st.textContent = '.pf-fold>h3{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0!important}.pf-fold>h3::after{content:"›";font-size:22px;color:#C79A2E;transition:transform .2s}.pf-fold.open>h3::after{transform:rotate(90deg)}.pf-fold:not(.open)>*:not(h3):not(style){display:none!important}.pf-fold.open>h3{margin-bottom:8px!important}'; document.head.appendChild(st);
   document.querySelectorAll('.pf-fold>h3').forEach((h) => h.addEventListener('click', () => h.parentNode.classList.toggle('open')));
   const mapa = f.closest('.pf-card'), det = document.getElementById('mj-det'), ins = document.getElementById('mj-insumos-card');
-  let ref = mapa; ['mj-imp', 'mj-imp2', 'mj-imp3', 'mj-imp4', 'mj-imp5'].forEach((id) => { const c = document.getElementById(id); if (c) { sec.insertBefore(c, ref.nextSibling); ref = c; } });
+  let ref = mapa; ['mj-imp', 'mj-imp2', 'mj-imp3', 'mj-imp6', 'mj-imp4', 'mj-imp5'].forEach((id) => { const c = document.getElementById(id); if (c) { sec.insertBefore(c, ref.nextSibling); ref = c; } });
   if (det) sec.insertBefore(det, ref.nextSibling);
   if (ins) sec.appendChild(ins);
 })();
@@ -5145,7 +5160,7 @@ window.dash={
     const d = new Date(), dt = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     out.innerHTML = '<div class="pdf-hd"><b>Daniela Carrijo</b><span>Assessoria Estratégica em Gestão do Agronegócio · (64) 99982-7669</span><i>Fazenda Formiguinha · ' + (titulo || tituloAba(p)) + '</i><span>Gerado em ' + dt + '</span></div>';
     const c = p.cloneNode(true); c.removeAttribute('id'); c.hidden = false;
-    c.querySelectorAll('#mj-troca,#mj-pes .tf,#ps-lista,#mj-pes .ps-add,#ps-res,#ps-ok,#ps-st,#ps-mo,#mj-pes>.rx-ref,#mj-imp,#mj-imp2,#mj-imp3,#mj-imp4,#mj-imp5,.fa-busca').forEach((x) => x.remove());
+    c.querySelectorAll('#mj-troca,#mj-pes .tf,#ps-lista,#mj-pes .ps-add,#ps-res,#ps-ok,#ps-st,#ps-mo,#mj-pes>.rx-ref,#mj-imp,#mj-imp2,#mj-imp3,#mj-imp4,#mj-imp5,#mj-imp6,.fa-busca').forEach((x) => x.remove());
     c.querySelectorAll('form').forEach((fm) => { const mp = fm.querySelector('#mj-mapa'); if (mp) fm.replaceWith(mp); else fm.remove(); });
     c.querySelectorAll('details').forEach((x) => { x.open = true; });
     c.querySelectorAll('.cx-card,.pf-fold').forEach((x) => x.classList.add('open'));
