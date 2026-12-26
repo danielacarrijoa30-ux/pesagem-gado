@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226200536">
+<meta name="painel-versao" content="20261226200829">
 <script>
 (function(){
-  var V='20261226200536';
+  var V='20261226200829';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -932,7 +932,15 @@ window.dash={
       const vac = Object.entries(C).filter(([k]) => /^Vacas/.test(k)).reduce((t, [, v]) => t + v, 0), nov = Object.entries(C).filter(([k]) => /^Novilhas/.test(k)).reduce((t, [, v]) => t + v, 0);
       const sobra = Math.max(0, vac + nov - nums.length); if (sobra) { const sn = Math.min(sobra, Math.max(0, nov - nums.filter((n) => faixa(n) < 4).length)); tot['Fêmea'][3] += sn; tot['Fêmea'][4] += sobra - sn; } });
     const soma = (T) => T.Macho.concat(T['Fêmea']).reduce((a, b) => a + b, 0);
-    if (!soma(tot)) { G.total = JSON.parse(JSON.stringify(T0.total)); G.dj = JSON.parse(JSON.stringify(T0.dj)); G.total.Macho[0] = G.dj.Macho[0] = 22; G.total['Fêmea'][0] = G.dj['Fêmea'][0] = 26; G.atualizado = AT0 + ' · 0–6 meses pela lista do caderno de 26/12/26'; return; }
+    if (!soma(tot)) { // sem lançamentos neste aparelho: usa a contagem de 26/12/2026 (listas do caderno)
+      G.total = { Macho: [32, 0, 0, 0, 0], 'Fêmea': [39, 0, 5, 7, 72] }; G.av = { Macho: [0, 0, 0, 0, 0], 'Fêmea': [0, 0, 3, 2, 1] }; G.ph = 1;
+      G.dj = { Macho: [32, 0, 0, 0, 0], 'Fêmea': [39, 0, 2, 4, 71] };
+      const pr = ['02','05','09','12','21','38','42','43','47','50','56','57','61','63','70','162','404','106','117','89','109','77'], P = {};
+      pr.forEach((n) => { const a = IM[nrm(n)], m = a && a.pp ? a.pp.slice(0, 7) : 'sem data'; P[m] = (P[m] || 0) + 1; });
+      const P2 = {}; Object.keys(P).sort((x, y) => x === 'sem data' ? 1 : y === 'sem data' ? -1 : x.localeCompare(y)).forEach((k2) => { P2[k2] = P[k2]; }); G.partos = P2; window.__prenhas = pr;
+      window.__bez0 = { m: 32, f: 39, dt: '2026-12-26' };
+      const PZ = { MA: 4140.61, MN: 3614.99, FN: 2817.07, FA: 3226.67 }, c = { MA: 24, MN: 8, FA: 26, FN: 13 }, v = c.MA * PZ.MA + c.MN * PZ.MN + c.FA * PZ.FA + c.FN * PZ.FN; window.__bez06 = { q: 71, p: v / 71, v, c, PZ };
+      G.atualizado = 'contagem de 26/12/2026 (listas do caderno) · 155 cabeças · idade pela categoria da ficha de IATF'; return; }
     const dj = Z(); ['Macho', 'Fêmea'].forEach((sx) => tot[sx].forEach((v, i) => { dj[sx][i] = v - av[sx][i]; })); if (ph) { const i = tot['Fêmea'].findIndex((v, k) => k === 3); dj['Fêmea'][3] = Math.max(0, dj['Fêmea'][3] - ph); }
     G.total = tot; G.dj = dj; G.av = av; G.ph = ph;
     { const pr = [], P = {}; const inL = (L, n) => (L || []).some((v) => nrm(v) === nrm(n));
