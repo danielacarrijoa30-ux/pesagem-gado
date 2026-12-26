@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226164413">
+<meta name="painel-versao" content="20261226165051">
 <script>
 (function(){
-  var V='20261226164413';
+  var V='20261226165051';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -5049,7 +5049,7 @@ window.dash={
 </script>
 <script>
 (function(){
-  const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+  const CDN = ['https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.11/dist/html2canvas-pro.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
   const st = document.createElement('style');
   st.textContent = '#pdf-fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9990;width:52px;height:52px;border-radius:50%;border:2px solid #C79A2E;background:#1F3D2E;color:#fff;font:700 13px system-ui,-apple-system,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;line-height:1.05}#pdf-fab small{display:block;font-size:9px;font-weight:600;color:#E8D29A}' +
     '#pdf-ov{position:fixed;inset:0;z-index:100000;background:rgba(20,30,24,.72);display:flex;align-items:center;justify-content:center;padding:20px}#pdf-ov .bx{background:#fff;border-radius:16px;padding:18px;max-width:340px;width:100%;text-align:center;font-family:system-ui,-apple-system,sans-serif;color:#1F3D2E}#pdf-ov h4{margin:0 0 6px;font-size:16px}#pdf-ov p{margin:0 0 12px;font-size:13px;color:#6b6a66}#pdf-ov button{display:block;width:100%;margin-top:8px;font:700 14px inherit;padding:12px;border-radius:12px;border:1px solid #1F3D2E;background:#fff;color:#1F3D2E;cursor:pointer}#pdf-ov button.pri{background:#1F3D2E;color:#fff}' +
@@ -5100,9 +5100,11 @@ window.dash={
       const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text('Daniela Carrijo · Fazenda Formiguinha · ' + TT + ' · página ' + i + ' de ' + n, 105, 292, { align: 'center' }); }
       const blob = pdf.output('blob'), file = new File([blob], nome + '.pdf', { type: 'application/pdf' }), url = URL.createObjectURL(blob);
       out.remove(); out = null;
-      const o = ov('<h4>PDF pronto</h4><p>' + nome + '.pdf · ' + n + (n > 1 ? ' páginas' : ' página') + '</p>' + (navigator.canShare && navigator.canShare({ files: [file] }) ? '<button class="pri" id="pdf-sh">Salvar ou enviar (WhatsApp, Arquivos…)</button>' : '') + '<button id="pdf-ab"' + (navigator.canShare && navigator.canShare({ files: [file] }) ? '' : ' class="pri"') + '>Abrir o PDF</button><button id="pdf-fc">Fechar</button>');
-      const sh = o.querySelector('#pdf-sh'); if (sh) sh.onclick = async () => { try { await navigator.share({ files: [file], title: nome }); } catch (e) {} };
-      o.querySelector('#pdf-ab').onclick = () => { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.download = nome + '.pdf'; document.body.appendChild(a); a.click(); a.remove(); };
+      // no iPhone, abrir o PDF por endereço blob: faz o WhatsApp enviar um link que dá 404; por isso lá só se envia o arquivo
+      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), podeEnviar = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      const o = ov('<h4>PDF pronto</h4><p>' + nome + '.pdf · ' + n + (n > 1 ? ' páginas' : ' página') + '</p>' + (podeEnviar ? '<button class="pri" id="pdf-sh">Salvar ou enviar (WhatsApp, Arquivos…)</button>' : '') + (ios && podeEnviar ? '' : '<button id="pdf-ab"' + (podeEnviar ? '' : ' class="pri"') + '>Baixar o PDF</button>') + '<button id="pdf-fc">Fechar</button>');
+      const sh = o.querySelector('#pdf-sh'); if (sh) sh.onclick = async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name !== 'AbortError') { const m = o.querySelector('p'); if (m) m.textContent = 'O envio não abriu. Toque de novo no botão.'; } } };
+      const ab = o.querySelector('#pdf-ab'); if (ab) ab.onclick = () => { const a = document.createElement('a'); a.href = url; a.download = nome + '.pdf'; document.body.appendChild(a); a.click(); a.remove(); };
       o.querySelector('#pdf-fc').onclick = () => { fecharOv(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
     } catch (er) { if (out) out.remove(); ov('<h4>Não foi possível gerar o PDF</h4><p>' + (er && er.message ? er.message : er) + '. Confira a internet e tente de novo.</p><button class="pri" id="pdf-fc">Fechar</button>').querySelector('#pdf-fc').onclick = fecharOv; } }
   fab.addEventListener('click', () => gerar());
