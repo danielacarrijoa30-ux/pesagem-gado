@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226155101">
+<meta name="painel-versao" content="20261226155148">
 <script>
 (function(){
-  var V='20261226155101';
+  var V='20261226155148';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1440,6 +1440,14 @@ window.dash={
   .og-t b { font-size: 17px; color: #1F3D2E; }
   .og-t .m b, .og-tn .m i { color: #2F5D8A; } .og-t .f b, .og-tn .f i { color: #B0437A; }
   .og-tn { align-items: start; margin-top: 6px; }
+  .og-tb { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12.5px; font-family: system-ui, -apple-system, sans-serif; }
+  .og-tb th { font-size: 11px; font-weight: 600; color: var(--color-fg-muted); text-align: center; padding: 4px 2px; border-bottom: 1px solid #E3DCCB; }
+  .og-tb td { text-align: center; padding: 3px 2px; border-bottom: 1px solid #F1ECE1; }
+  .og-tb td:first-child, .og-tb th:first-child { text-align: left; font-weight: 700; color: #1F3D2E; padding-left: 4px; }
+  .og-tb .og-vz { color: #8a8170; font-size: 11.5px; letter-spacing: .3px; } .og-tb .og-pr { font-size: 10px; font-weight: 600; color: #8a6610; background: #F6EBC8; border-radius: 6px; padding: 0 4px; }
+  .og-tb .m { color: #2F5D8A; } .og-tb .f { color: #B0437A; }
+  .og-tb tr:nth-child(even) td { background: #FBF8F1; }
+  .og-tb .og-tot td { font-weight: 700; border-top: 1px solid #E3DCCB; background: #F3EEE2; }
   .og-tn > div { background: none; border: 1px solid #EFE9DC; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; padding: 4px 2px; }
   .og-tn i { font-style: normal; font-size: 12px; font-weight: 600; font-family: system-ui, -apple-system, sans-serif; min-width: 26px; padding: 1px 2px; background: #FBF8F1; border-radius: 5px; }
   .og-tn span { color: #b9b09c; font-size: 12px; }
@@ -1886,7 +1894,7 @@ window.dash={
         ['Bezerras ♀', r.cats ? sm((k) => /^Bezerras/.test(k)) : 0, ord(lst.filter((n) => r.bez && r.bez[nrm(n)] === 'F')), 'f']];
       const outros = Object.entries(C).filter(([k]) => !/^(Vacas|Novilhas|Bezerr)/.test(k));
       const cats = c ? '<div class="og-t">' + col.map(([t, v, , cl]) => '<div class="' + cl + '"><small>' + t + '</small><b>' + n0(v) + '</b></div>').join('') + '</div>' + (outros.length ? '<div class="og-s" style="margin-top:4px">' + outros.map(([k, v]) => esc(k) + ' ' + v).join(' · ') + '</div>' : '') : '';
-      const nums = lst.length ? '<details class="og-nums"><summary>Ver os números</summary><div class="og-t og-tn">' + col.map(([, , L, cl]) => '<div class="' + cl + '">' + (L.length ? L.map((n) => '<i>' + esc(n) + '</i>').join('') : '<span>—</span>') + '</div>').join('') + '</div><p class="og-s" style="margin-top:4px">Bezerros e bezerras pelo número da mãe.</p></details>' : (c ? '<p class="og-aviso">Sem números lançados · toque em "nº dos animais"</p>' : '');
+      const nums = lst.length ? '<details class="og-nums"><summary>Ver os números (' + lst.length + ')</summary><table class="og-tb"><tr><th>Nº vaca</th><th class="m">Bezerro ♂</th><th class="f">Bezerra ♀</th></tr>' + ord(lst).map((n) => { const s = r.bez && r.bez[nrm(n)]; return '<tr><td>' + esc(n) + (isPre(n) ? ' <small class="og-pr">prenha</small>' : '') + '</td>' + (s ? '<td class="m">' + (s === 'M' ? '●' : '') + '</td><td class="f">' + (s === 'F' ? '●' : '') + '</td>' : '<td colspan="2" class="og-vz">' + (isPre(n) ? 'sem bezerro' : 'vazia') + '</td>') + '</tr>'; }).join('') + '<tr class="og-tot"><td>' + lst.length + ' vacas</td><td class="m">' + col[2][2].length + '</td><td class="f">' + col[3][2].length + '</td></tr></table></details>' : (c ? '<p class="og-aviso">Sem números lançados · toque em "nº dos animais"</p>' : '');
       return '<div class="og-c' + (c ? '' : ' og-0') + '"><div class="og-h"><b>' + esc(r.pasto) + '</b><span>' + n0(c) + '<small> cab.</small></span></div>' +
         '<div class="og-s">' + (r.lote ? esc(r.lote) + ' · ' : '') + fd(r.data) + ' · ' + esc(r.insumo) + '</div>' + cats + nums +
         '<div class="og-b"><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '" data-num="1">nº dos animais</button>' + (c ? '<button type="button" class="mj-ed mj-tp" data-tp="' + esc(r.pasto) + '">trocar de pasto</button>' : '') + '</div></div>'; }).join('') + '</div>';
