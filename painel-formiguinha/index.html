@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226155649">
+<meta name="painel-versao" content="20261226161441">
 <script>
 (function(){
-  var V='20261226155649';
+  var V='20261226161441';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1452,6 +1452,14 @@ window.dash={
   .og-tb .og-vz { color: #8a8170; font-size: 11.5px; letter-spacing: .3px; } .og-tb .og-pr { font-size: 10px; font-weight: 600; color: #8a6610; background: #F6EBC8; border-radius: 6px; padding: 0 4px; }
   .og-tb .m { color: #2F5D8A; } .og-tb .f { color: #B0437A; }
   .og-tb tr:nth-child(even) td { background: #FBF8F1; }
+  .og-fl { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .og-fl button { font: 600 11.5px system-ui, -apple-system, sans-serif; padding: 5px 9px; border-radius: 999px; border: 1px solid #D9CFB8; background: #fff; color: #1F3D2E; cursor: pointer; }
+  .og-fl button b { font-weight: 700; color: #8a6610; }
+  .og-fl button[aria-pressed="true"] { background: #1F3D2E; border-color: #1F3D2E; color: #fff; } .og-fl button[aria-pressed="true"] b { color: #E8D29A; }
+  .og-tb[data-fil="vz"] tr[data-k]:not([data-k="vz"]), .og-tb[data-fil="m"] tr[data-k]:not([data-k="m"]), .og-tb[data-fil="f"] tr[data-k]:not([data-k="f"]), .og-tb[data-fil="pr"] tr[data-k]:not([data-p]) { display: none; }
+  .og-tb[data-fil]:not([data-fil="all"]) .og-tot { display: none; }
+  .og-ia { font-size: 10px; font-weight: 600; border-radius: 6px; padding: 1px 5px; margin-left: 2px; white-space: nowrap; }
+  .og-ia.og-pr { background: #F6EBC8; color: #8a6610; } .og-ia.og-ci { background: #DDEFE2; color: #1F6B3A; } .og-ia.og-an { background: #E6E9EF; color: #4A5A72; } .og-ia.og-fx { background: #F1ECE1; color: #8a8170; font-weight: 500; }
   .og-tb .og-tot td { font-weight: 700; border-top: 1px solid #E3DCCB; background: #F3EEE2; }
   .og-tn > div { background: none; border: 1px solid #EFE9DC; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; padding: 4px 2px; }
   .og-tn i { font-style: normal; font-size: 12px; font-weight: 600; font-family: system-ui, -apple-system, sans-serif; min-width: 26px; padding: 1px 2px; background: #FBF8F1; border-radius: 5px; }
@@ -1749,7 +1757,7 @@ window.dash={
   function bezMarca(n, sx) { const k = nrm(n), a = iaMap()[k], ant = bez[k];
     if (ant) { catAdd(CAT_PAR(a), -1); catAdd(CAT_BZ(ant), -1); delete bez[k]; }
     if (sx && sx !== ant) { bez[k] = sx; catAdd(CAT_PAR(a), 1); catAdd(CAT_BZ(sx), 1); } }
-  window.__ogAb = window.__ogAb || {}; document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.dataset && d.dataset.og) window.__ogAb[d.dataset.og] = d.open; }, true);
+  window.__ogAb = window.__ogAb || {}; window.__ogF = window.__ogF || {}; document.addEventListener('click', (e) => { const b = e.target.closest('.og-fl button[data-of]'); if (!b) return; e.preventDefault(); const w = b.parentNode, k = b.dataset.of; window.__ogF[w.dataset.ogp] = k; w.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); const t = w.nextElementSibling; if (t) t.dataset.fil = k; }); document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.dataset && d.dataset.og) window.__ogAb[d.dataset.og] = d.open; }, true);
   window.pfNumTx = (r, n) => { const sx = r && r.bez && r.bez[nrm(n)]; return sx ? n + (sx === 'F' ? '+♀' : '+♂') : n; };
   // ---- lista do caderno: Pastinho, prenhas para a Lagoa ----
   (function () { const FLAG = 'manejo|imp|pastinho-2612', card = document.getElementById('mj-imp2'); if (!card) return;
@@ -1902,7 +1910,12 @@ window.dash={
       const outros = Object.entries(C).filter(([k]) => !/^(Vacas|Novilhas|Bezerr)/.test(k));
       const pl = (v, a, b) => n0(v) + ' ' + (v === 1 ? a : b);
       const res = c ? [col[0][1] ? pl(col[0][1], 'vaca vazia', 'vacas vazias') : '', col[1][1] ? pl(col[1][1], 'prenha', 'prenhas') : '', col[2][1] ? pl(col[2][1], 'bezerro', 'bezerros') : '', col[3][1] ? pl(col[3][1], 'bezerra', 'bezerras') : ''].concat(outros.map(([k, v]) => v + ' ' + k.toLowerCase())).filter(Boolean).join(' · ') : 'Pasto vazio';
-      const tab = lst.length ? '<table class="og-tb"><tr><th>Nº vaca</th><th class="m">Bezerro ♂</th><th class="f">Bezerra ♀</th></tr>' + ord(lst).map((n) => { const s = r.bez && r.bez[nrm(n)]; return '<tr><td>' + esc(n) + (isPre(n) ? ' <small class="og-pr">prenha</small>' : '') + '</td>' + (s ? '<td class="m">' + (s === 'M' ? '●' : '') + '</td><td class="f">' + (s === 'F' ? '●' : '') + '</td>' : '<td colspan="2" class="og-vz">' + (isPre(n) ? 'sem bezerro' : 'vazia') + '</td>') + '</tr>'; }).join('') + '<tr class="og-tot"><td>' + lst.length + ' vacas</td><td class="m">' + col[2][2].length + '</td><td class="f">' + col[3][2].length + '</td></tr></table>' : (c ? '<p class="og-aviso">Sem números lançados · toque em "nº dos animais"</p>' : '');
+      const iaTag = (n) => { const a = M[nrm(n)]; if (!a) return '<small class="og-ia og-fx">fora da IATF</small>'; const t = a.cl === 'Prenha' ? ['pr', 'prenha'] : /Ciclando/.test(a.cl) ? ['ci', 'ciclando'] : /Anestro/.test(a.cl) ? ['an', 'anestro'] : ['fx', (a.cl || '').toLowerCase()]; return '<small class="og-ia og-' + t[0] + '">' + t[1] + '</small>'; };
+      const kd = (n) => { const s = r.bez && r.bez[nrm(n)]; return s === 'M' ? 'm' : s === 'F' ? 'f' : (isPre(n) ? 'sb' : 'vz'); };
+      const fil = (window.__ogF && window.__ogF[r.pasto]) || 'all';
+      const cnt = { all: lst.length, vz: lst.filter((n) => kd(n) === 'vz').length, m: col[2][2].length, f: col[3][2].length, pr: lst.filter(isPre).length };
+      const chips = lst.length ? '<div class="og-fl" data-ogp="' + esc(r.pasto) + '">' + [['all', 'Todas'], ['vz', 'Vazias'], ['m', 'Com bezerro ♂'], ['f', 'Com bezerra ♀'], ['pr', 'Prenhas']].filter(([k]) => k === 'all' || cnt[k]).map(([k, t]) => '<button type="button" data-of="' + k + '" aria-pressed="' + (fil === k) + '">' + t + ' <b>' + cnt[k] + '</b></button>').join('') + '</div>' : '';
+      const tab = lst.length ? chips + '<table class="og-tb" data-fil="' + fil + '"><tr><th>Nº vaca · IATF</th><th class="m">Bezerro ♂</th><th class="f">Bezerra ♀</th></tr>' + ord(lst).map((n) => { const s = r.bez && r.bez[nrm(n)]; return '<tr data-k="' + kd(n) + '"' + (isPre(n) ? ' data-p="1"' : '') + '><td>' + esc(n) + ' ' + iaTag(n) + '</td>' + (s ? '<td class="m">' + (s === 'M' ? '●' : '') + '</td><td class="f">' + (s === 'F' ? '●' : '') + '</td>' : '<td colspan="2" class="og-vz">' + (isPre(n) ? 'sem bezerro' : 'vazia') + '</td>') + '</tr>'; }).join('') + '<tr class="og-tot"><td>' + lst.length + ' vacas</td><td class="m">' + col[2][2].length + '</td><td class="f">' + col[3][2].length + '</td></tr></table>' : (c ? '<p class="og-aviso">Sem números lançados · toque em "nº dos animais"</p>' : '');
       return '<details class="og-c' + (c ? '' : ' og-0') + '" data-og="' + esc(r.pasto) + '"' + (window.__ogAb && window.__ogAb[r.pasto] ? ' open' : '') + '><summary><div class="og-h"><b>' + esc(r.pasto) + '</b><span>' + n0(c) + '<small> cab.</small></span></div><div class="og-r">' + res + '</div></summary>' +
         '<div class="og-s" style="margin-top:6px">' + (r.lote ? esc(r.lote) + ' · ' : '') + 'desde ' + fd(r.data) + ' · ' + esc(r.insumo) + '</div>' + tab +
         '<div class="og-b"><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '">editar</button><button type="button" class="mj-ed" data-ed="' + esc(r.id) + '" data-num="1">nº dos animais</button>' + (c ? '<button type="button" class="mj-ed mj-tp" data-tp="' + esc(r.pasto) + '">trocar de pasto</button>' : '') + '</div></details>'; }).join('') + '</div>';
