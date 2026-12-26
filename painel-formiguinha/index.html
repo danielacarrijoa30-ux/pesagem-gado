@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226195946">
+<meta name="painel-versao" content="20261226200536">
 <script>
 (function(){
-  var V='20261226195946';
+  var V='20261226200536';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -619,7 +619,7 @@ window.dash={
 </style>
 <section class="pf-card" id="raiox" aria-labelledby="rx-tit">
   <h2 id="rx-tit">Raio X da fazenda · pecuária de corte</h2>
-  <p class="rx-sub"><span class="rx-sis">Cria e recria</span>Fazenda Formiguinha · rebanho da planilha Controle de gado 2026</p>
+  <p class="rx-sub"><span class="rx-sis">Cria e recria</span>Fazenda Formiguinha · rebanho da contagem de 26/12/2026 (manejo de pasto)</p>
   <p class="pf-muted">Retrato da fazenda: rebanho por idade e sexo (inventário da planilha Controle de gado 2026), estoque em arrobas pelas suas premissas de peso, resultado da IATF 25/26, partos previstos e nascimentos. O custo por cabeça e por arroba usa as despesas lançadas neste painel; enquanto as suas notas do FSist não entram, essas despesas são de exemplo (marcadas com "exemplo"). Toque num cartão para abrir o detalhe na aba Controle de gado (o de IATF abre a aba IATF 26/27).</p>
   <div class="rx-grid" id="rx-tiles"></div>
   <div id="rx-precos"></div>
@@ -830,9 +830,9 @@ window.dash={
       ['premissas', 'Estoque em @', n0(k.arr) + ' @', n0(k.cab) + ' cab. · ' + n1(k.arr / k.cab) + ' @/cab.', '#C79A2E'],
       ['rebanho', 'Matrizes', n0(k.matrizes) + ' vacas', '+ ' + n0(k.novilhas) + ' novilhas de reposição', '#d0608f'],
       ['premissas', 'Lotação', (window.pfMapa ? n2(k.kg / 450 / window.pfMapa.haPasto) : '–') + ' UA/ha', n0(k.kg / 450) + ' UA em ' + (window.pfMapa ? n0(window.pfMapa.haPasto) : '–') + ' ha de pasto', '#43AA8B'],
-      (window.pfIatf26 ? ['iatf26', 'Prenhez IATF 26/27', '<span class="' + (window.pfIatf26.taxa >= 50 ? 'rx-ok' : window.pfIatf26.taxa >= 40 ? 'rx-at' : 'rx-ru') + '">' + n0(window.pfIatf26.taxa) + '%</span>', '1ª etapa · ' + n0(window.pfIatf26.p) + ' de ' + n0(window.pfIatf26.n) + ' prenhas', '#4a8fe7'] : ['iatf', 'Prenhez IATF 25/26', '<span class="' + (k.taxa >= 75 ? 'rx-ok' : k.taxa >= 65 ? 'rx-at' : 'rx-ru') + '">' + n0(k.taxa) + '%</span>', n0(k.prenhas) + ' prenhas de ' + n0(k.I.expostas) + ' expostas', '#4a8fe7']),
-      ['partos', 'Partos previstos', n0(k.partosTot) + ' bezerros', k.partos.map(([m, v]) => fm(m) + ' ' + v).join(' · '), '#2fa38a'],
-      ['nascimentos', 'Nascidos 2026', n0(k.nasc) + ' bezerros', G.nascimentos.length + ' na planilha + ' + ((G.nasc_grupo || {}).partos || []).length + ' no grupo', '#8b6fd6'],
+      (window.pfIatf26 ? ['iatf26', 'Prenhez IATF 26/27', '<span class="' + (window.pfIatf26.taxa >= 50 ? 'rx-ok' : window.pfIatf26.taxa >= 40 ? 'rx-at' : 'rx-ru') + '">' + n0(window.pfIatf26.taxa) + '%</span>', '1ª etapa · ' + n0(window.pfIatf26.p) + ' de ' + n0(window.pfIatf26.n) + ' prenhas' + (window.pfEtapa2 ? ' · 2ª etapa: ' + (window.pfEtapa2.par.length + window.pfEtapa2.nov.length) + ' em protocolo, IATF 30/12' : ''), '#4a8fe7'] : ['iatf', 'Prenhez IATF 25/26', '<span class="' + (k.taxa >= 75 ? 'rx-ok' : k.taxa >= 65 ? 'rx-at' : 'rx-ru') + '">' + n0(k.taxa) + '%</span>', n0(k.prenhas) + ' prenhas de ' + n0(k.I.expostas) + ' expostas', '#4a8fe7']),
+      ['partos', window.__prenhas ? 'Partos previstos 2027' : 'Partos previstos', n0(k.partosTot) + ' bezerros', (window.__prenhas ? n0(k.partosTot) + ' vacas prenhas · ' : '') + Object.entries(G.partos).map(([m, v]) => fm(m) + ' ' + v).join(' · '), '#2fa38a'],
+      (window.__bez0 && (window.__bez0.m + window.__bez0.f) ? ['nascimentos', 'Nascidos 2026', n0(window.__bez0.m + window.__bez0.f) + ' bezerros', 'contagem de 26/12 · ' + window.__bez0.m + ' ♂ · ' + window.__bez0.f + ' ♀', '#8b6fd6'] : ['nascimentos', 'Nascidos 2026', n0(k.nasc) + ' bezerros', G.nascimentos.length + ' na planilha + ' + ((G.nasc_grupo || {}).partos || []).length + ' no grupo', '#8b6fd6']),
       ['vendas', 'Preço médio de venda 2026', R0(k.v26.val / (k.v26.cab || 1)) + '/cab.', '≈ ' + R2(k.v26.val / (k.arr26 || 1)) + '/@ · ' + n0(k.v26.cab) + ' cab. · ' + R0(k.v26.val), '#2fa38a'],
       ['custo', 'Custo por cab./mês' + ex(), R2(k.custoCabMes), R0(k.custo) + ' em 12 meses', '#A65F3F'],
       ['custo', 'Custo por @ no ano' + ex(), R2(k.custoArr), 'sobre ' + n0(k.arr) + ' @ · ' + n0(k.cab) + ' cab.', '#e07f3c']
@@ -914,8 +914,8 @@ window.dash={
       cx('vendas', 'Vendas de gado · ' + VANO, 'SIDAGO · por categoria e nota', R0(V.val), ven) +
       cx('custo', 'Custo sobre o rebanho' + ex(), R2(k.custoCabMes) + ' por cab./mês', R2(k.custoArr) + '/@', cus) +
       cx('iatf', 'IATF 2025/26', 'DG em ' + I.dg_data + ' · ' + n0(I.expostas) + ' expostas', n0(k.taxa) + '%', iatf) +
-      cx('partos', 'Partos previstos', 'pela previsão do DG', n0(k.partosTot) + ' bez.', par) +
-      cx('nascimentos', 'Nascimentos 2026', 'planilha + grupo Operação Faz Formiguinha', n0(k.nasc) + ' bez.', nas);
+      cx('partos', window.__prenhas ? 'Partos previstos 2027' : 'Partos previstos', window.__prenhas ? 'só as vacas prenhas · previsão do DG da IATF' : 'pela previsão do DG', n0(k.partosTot) + ' bez.', par + (window.__prenhas && window.pfRelGado ? '<p class="rx-ref" style="margin:8px 0 0">' + (G.partos['sem data'] ? G.partos['sem data'] + ' prenhas sem previsão de parto: estão fora do relatório da FOCO (confirmadas na contagem de 26/12).' : '') + '</p><details class="rd-rel"><summary>Relação das vacas prenhas (' + window.__prenhas.length + ')</summary>' + window.pfRelGado(window.__prenhas, { titulo: 'Partos previstos 2027 · vacas prenhas', extra: { t: 'Parto previsto', f: (x) => x.a && x.a.pp ? x.a.pp.split('-').reverse().join('/') : 'sem data' } }) + '</details>' : '')) +
+      cx('nascimentos', 'Nascimentos 2026', window.__bez0 && (window.__bez0.m + window.__bez0.f) ? 'contagem de 26/12 · ' + window.__bez0.m + ' ♂ · ' + window.__bez0.f + ' ♀' : 'planilha + grupo Operação Faz Formiguinha', n0(window.__bez0 && (window.__bez0.m + window.__bez0.f) ? window.__bez0.m + window.__bez0.f : k.nasc) + ' bez.', nas);
   }
 
   // 0 a 6 meses: bezerros e bezerras ao pé lançados no Manejo de pasto (lista do caderno de 26/12)
@@ -935,6 +935,20 @@ window.dash={
     if (!soma(tot)) { G.total = JSON.parse(JSON.stringify(T0.total)); G.dj = JSON.parse(JSON.stringify(T0.dj)); G.total.Macho[0] = G.dj.Macho[0] = 22; G.total['Fêmea'][0] = G.dj['Fêmea'][0] = 26; G.atualizado = AT0 + ' · 0–6 meses pela lista do caderno de 26/12/26'; return; }
     const dj = Z(); ['Macho', 'Fêmea'].forEach((sx) => tot[sx].forEach((v, i) => { dj[sx][i] = v - av[sx][i]; })); if (ph) { const i = tot['Fêmea'].findIndex((v, k) => k === 3); dj['Fêmea'][3] = Math.max(0, dj['Fêmea'][3] - ph); }
     G.total = tot; G.dj = dj; G.av = av; G.ph = ph;
+    { const pr = [], P = {}; const inL = (L, n) => (L || []).some((v) => nrm(v) === nrm(n));
+      R.forEach((r) => (r.animais || []).forEach((n) => { if (inL(window.pfDescarte, n)) return; const a = IM[nrm(n)]; if ((a && a.cl === 'Prenha') || inL(window.pfPrenhasExtra, n)) pr.push(n); }));
+      pr.forEach((n) => { const a = IM[nrm(n)], m = a && a.pp ? a.pp.slice(0, 7) : 'sem data'; P[m] = (P[m] || 0) + 1; });
+      const ord = Object.keys(P).sort((x, y) => x === 'sem data' ? 1 : y === 'sem data' ? -1 : x.localeCompare(y)), P2 = {}; ord.forEach((k2) => { P2[k2] = P[k2]; });
+      if (pr.length) { G.partos = P2; window.__prenhas = pr; } }
+    window.__bez0 = { m: tot.Macho[0], f: tot['Fêmea'][0], dt };
+    { // bezerros 0-6 por sexo e raça (Angus = cruzamento industrial) · preços Scot Consultoria GO 23/12/2026
+      const PZ = { MA: 4140.61, MN: 3614.99, FN: 2817.07, FA: 3226.67 }, c = { MA: 0, MN: 0, FA: 0, FN: 0 }, RC = window.pfBezRaca || {};
+      R.forEach((r) => { Object.entries(r.bez || {}).forEach(([k2, sx]) => { if (sx !== 'M' && sx !== 'F') return; const ra = RC[k2] === 'Nelore' ? 'N' : 'A'; c[sx + ra]++; }); (r.guachos || []).forEach((g) => { c[(g.sx === 'F' ? 'F' : 'M') + (g.raca === 'Nelore' ? 'N' : 'A')]++; }); });
+      const conh = c.MA + c.MN + c.FA + c.FN, falta = { M: Math.max(0, tot.Macho[0] - c.MA - c.MN), F: Math.max(0, tot['Fêmea'][0] - c.FA - c.FN) };
+      // bezerros sem a mãe identificada (ex.: a bezerra sem número): Nelore
+      c.MN += falta.M; c.FN += falta.F;
+      const q = c.MA + c.MN + c.FA + c.FN, v = c.MA * PZ.MA + c.MN * PZ.MN + c.FA * PZ.FA + c.FN * PZ.FN;
+      window.__bez06 = q ? { q, p: v / q, v, c, PZ } : null; }
     G.atualizado = 'contagem de ' + (dt ? dt.split('-').reverse().join('/') : '26/12/2026') + ' no manejo de pasto · ' + soma(tot) + ' cabeças · idade pela categoria da ficha de IATF'; }
   document.addEventListener('manejo:onde', () => { try { desenhar(true); } catch (e) {} });
   function desenhar(manterAbertos) {
@@ -942,7 +956,7 @@ window.dash={
     const k = calc();
     window.pfGadoI = (() => { const I = G.iatf || {}; const pr = (I.resultado || {})['Prenha Normal'] || 0; const pc = (f) => { let q = 0, v = 0; Object.entries(k.v26.por).forEach(([c, o]) => { if (f(c)) { q += o.q; v += o.v; } }); return q ? v / q : 0; };
       return { expostas: I.expostas || 0, vazias: Math.max(0, (I.expostas || 0) - pr), partos: k.partosTot || 0, matrizes: k.matrizes || 0,
-        pVaca: pc((c) => c.startsWith('F|36+')), pBez: pc((c) => c.split('|')[1] === '0-12') }; })();
+        pVaca: pc((c) => c.startsWith('F|36+')), pBez: pc((c) => c.split('|')[1] === '0-12'), bez06: window.__bez06 ? window.__bez06.q : 0, pBez06: window.__bez06 ? window.__bez06.p : 0, bez06Det: window.__bez06 || null }; })();
     window.pfGado = { cats: k.cats.map((c) => ({ n: c.n, cab: c.cab, kgU: c.kgU, arrU: c.kgU / (+P.kgArroba || 30) })), cab: k.cab, arr: k.arr, kg: k.kg, preco: +P.preco || 0 };
     try { document.dispatchEvent(new Event('gado:calc')); } catch (e) {}
     const t = document.getElementById('rx-tiles'); if (t) t.innerHTML = tiles(k);
@@ -1476,7 +1490,7 @@ window.dash={
     <h2 class="gd-h">Controle de gado · Fazenda Formiguinha</h2>
     <p class="rx-sub">Inventário de <span id="gd-atual">—</span> · planilha Controle de gado 2026</p>
     <p class="pf-muted">Premissas primeiro: informe o peso médio de cada categoria e o preço da arroba. O painel calcula o estoque em arrobas (peso vivo ÷ kg por @) e o custo por cabeça e por arroba sobre esse rebanho. As premissas ficam salvas neste aparelho. Rebanho, IATF, partos e nascimentos vêm da planilha Controle de gado 2026; para atualizar, mande a planilha nova. Despesas marcadas "exemplo" mudam quando as suas notas do FSist forem lançadas.</p>
-    <div id="gd-det"></div>
+    <div id="gd-det"></div><div id="gd-extra"></div>
   </section>
 
   <!-- MAPA DA FAZENDA -->
@@ -2429,9 +2443,9 @@ window.dash={
     const kgM = MKT.desmamaGOkg * ajuste * f, kgF = MKT.bezerraGOkg * ajuste * f;
     const cab = pm * (+S.bPesoM || 0) * kgM + (1 - pm) * (+S.bPesoF || 0) * kgF; const kgMed = pm * (+S.bPesoM || 0) + (1 - pm) * (+S.bPesoF || 0);
     return { arr: kgMed / 30, preco: cab / (kgMed / 30 || 1), cab, kgM, kgF, base: 'desmama GO ' + R2(MKT.desmamaGOkg) + '/kg e bezerra GO ' + R2(MKT.bezerraGOkg) + '/kg × B3 ' + MESES[v.m - 1] + '/físico (' + (ajuste >= 1 ? '+' : '') + ((ajuste - 1) * 100).toFixed(1).replace('.', ',') + '%)' }; };
-  const VD = [['Vacas vazias da IATF de dezembro (engordadas)', 'vaca'], ['Bezerros e bezerras Angus', 'bez'], ['Vacas vazias após a desmama', 'vaca']];
-  const vend = () => VD.map((d, j) => { const o = (P.vd || [])[j] || {}; const pPad = d[1] === 'vaca' ? GI().pVaca : GI().pBez;
-    const qPad = j === 0 ? GI().vazias : j === 1 ? Math.round((GI().partos || 0) * (+P.desmama || 0) / 100) : 0;
+  const VD = [['Vacas vazias da IATF de dezembro (engordadas)', 'vaca'], ['Bezerros e bezerras (desmama em maio)', 'bez'], ['Vacas vazias após a desmama', 'vaca']];
+  const vend = () => VD.map((d, j) => { const o = (P.vd || [])[j] || {}; const pPad = d[1] === 'vaca' ? GI().pVaca : (GI().pBez06 || GI().pBez);
+    const qPad = j === 0 ? GI().vazias : j === 1 ? (GI().bez06 || Math.round((GI().partos || 0) * (+P.desmama || 0) / 100)) : 0;
     const q = o.q === '' || o.q == null ? qPad : +o.q, pr = o.p === '' || o.p == null ? pPad : +o.p;
     return { nome: d[0], tipo: d[1], m: +o.m || [3, 5, 6][j], q: q || 0, p: pr || 0, qPad, pPad, v: (q || 0) * (pr || 0) }; });
   const cabMes = (i) => { if (+P.cab[i]) return +P.cab[i]; let c = G().cab || 0; vend().forEach((v) => { if (v.tipo === 'vaca' && v.m - 1 < i) c -= v.q; }); return Math.max(0, c); };
@@ -5257,6 +5271,35 @@ window.dash={
     bg.addEventListener('click', (e) => { if (e.target === bg || e.target.id === 'fs-x') fechar(); if (e.target.id === 'fs-ab') { fechar(); window.pfAbrirFicha && window.pfAbrirFicha(n); } });
   };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fechar(); });
+})();
+</script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id), box = $('gd-extra'); if (!box) return;
+  const n0 = (v) => Math.round(v || 0).toLocaleString('pt-BR'), n1 = (v) => (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), R0 = (v) => 'R$ ' + n0(v), R2 = (v) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const K = 'gado|proteinado|formiguinha'; let P = { gA: 0.5, gS: 1.0, ini: 5, fim: 10, saco: 30, rsA: 3.40, rsS: 3.40 }; try { Object.assign(P, JSON.parse(localStorage.getItem(K)) || {}); } catch (e) {}
+  const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], DIAS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  let abertoP = false, abertoR = false;
+  function desenhar() { const G = window.pfGado; if (!G) return; const B = window.__bez06;
+    const ad = (G.cats || []).filter((c) => !/0-6/.test(c.n)), pv = ad.reduce((t, c) => t + c.cab * c.kgU, 0), cab = ad.reduce((t, c) => t + c.cab, 0);
+    const bz = (G.cats || []).filter((c) => /0-6/.test(c.n)), pvB = bz.reduce((t, c) => t + c.cab * c.kgU, 0);
+    const L = MES.map((m, i) => { const seca = i + 1 >= +P.ini && i + 1 <= +P.fim, g = seca ? +P.gS : +P.gA, dia = pv * g / 1000, kg = dia * DIAS[i], rs = kg * (seca ? +P.rsS : +P.rsA); return { m, seca, g, dia, kg, sacos: kg / (+P.saco || 30), rs }; });
+    const tA = L.filter((x) => !x.seca), tS = L.filter((x) => x.seca), sm = (A, k) => A.reduce((t, x) => t + x[k], 0);
+    const inp = (k, lab, st) => '<label>' + lab + '<input type="number" inputmode="decimal" step="' + (st || '0.1') + '" data-pp="' + k + '" value="' + P[k] + '"></label>';
+    const prot = '<div class="cx-card' + (abertoP ? ' open' : '') + '" id="pp-card"><button type="button" class="cx-h" data-pp-t="1"><span class="cx-t">Proteinado de baixo consumo · estimativa 2027<small>águas e seca · ' + n0(cab) + ' cab. adultas · ' + n0(pv) + ' kg de peso vivo</small></span><b class="cx-v">' + R0(sm(L, 'rs')) + '</b><i>›</i></button><div class="cx-body">' +
+      '<div class="pp-g">' + inp('gA', 'Águas · g por kg PV/dia', '0.05') + inp('gS', 'Seca · g por kg PV/dia', '0.05') + inp('ini', 'Seca começa no mês', '1') + inp('fim', 'Seca termina no mês', '1') + inp('rsA', 'Águas · R$ por kg', '0.01') + inp('rsS', 'Seca · R$ por kg', '0.01') + inp('saco', 'Kg por saca', '1') + '</div>' +
+      '<div class="gd-res" style="margin-top:8px"><div><span>Águas (' + tA.length + ' meses)</span><b>' + n0(sm(tA, 'kg')) + ' kg</b><small>' + n1(sm(tA, 'sacos')) + ' sacas · ' + R0(sm(tA, 'rs')) + '</small></div><div><span>Seca (' + tS.length + ' meses, a partir de ' + MES[+P.ini - 1] + ')</span><b>' + n0(sm(tS, 'kg')) + ' kg</b><small>' + n1(sm(tS, 'sacos')) + ' sacas · ' + R0(sm(tS, 'rs')) + '</small></div><div><span>Total no ano</span><b>' + n0(sm(L, 'kg')) + ' kg</b><small>' + n1(sm(L, 'sacas' in L[0] ? 'sacas' : 'sacos')) + ' sacas · ' + R0(sm(L, 'rs')) + '</small></div></div>' +
+      '<table class="rx-tb" style="margin-top:8px"><tr><th>Mês</th><th>Tipo</th><th>kg/dia</th><th>kg no mês</th><th>Sacas</th><th>R$</th></tr>' + L.map((x) => '<tr><td>' + x.m + '</td><td>' + (x.seca ? 'seca' : 'águas') + '</td><td>' + n0(x.dia) + '</td><td>' + n0(x.kg) + '</td><td>' + n1(x.sacos) + '</td><td>' + R0(x.rs) + '</td></tr>').join('') + '<tr class="t"><td>Total</td><td></td><td></td><td>' + n0(sm(L, 'kg')) + '</td><td>' + n1(sm(L, 'sacos')) + '</td><td>' + R0(sm(L, 'rs')) + '</td></tr></table>' +
+      '<p class="rx-ref" style="margin-top:6px">Conta: peso vivo do rebanho adulto (vacas e novilhas da contagem de 26/12, pesos das Premissas do rebanho) × consumo em gramas por kg de peso vivo por dia × dias do mês. Águas: 0,5 g/kg PV (≈ ' + n0(430 * 0.5) + ' g por vaca de 430 kg); seca: 1 g/kg PV (≈ ' + n0(430) + ' g por vaca). Os ' + n0(bz.reduce((t, c) => t + c.cab, 0)) + ' bezerros ao pé não entram: saem na desmama de maio. Preço inicial de R$ 3,40/kg (saca de 30 kg ≈ R$ 102; referência de mercado de 2026); troque pelo preço da sua cotação. Os valores ficam guardados neste aparelho.</p></div></div>';
+    let rec = ''; if (B) { const c = B.c, PZ = B.PZ, ln = (t, q, p) => '<tr><td>' + t + '</td><td>' + q + '</td><td>' + R0(p) + '</td><td>' + R0(q * p) + '</td></tr>';
+      rec = '<div class="cx-card' + (abertoR ? ' open' : '') + '" id="pr-card"><button type="button" class="cx-h" data-pr-t="1"><span class="cx-t">Receita prevista · venda dos bezerros em maio/2027<small>' + n0(B.q) + ' bezerros de 0 a 6 meses · preço de desmama em Goiás</small></span><b class="cx-v">' + R0(B.v) + '</b><i>›</i></button><div class="cx-body">' +
+        '<table class="rx-tb"><tr><th>Categoria</th><th>Cab.</th><th>R$/cab.</th><th>Total</th></tr>' + ln('Machos Angus (cruzamento industrial, 225 kg)', c.MA, PZ.MA) + ln('Machos Nelore (195 kg)', c.MN, PZ.MN) + ln('Fêmeas Angus (estimado*)', c.FA, PZ.FA) + ln('Fêmeas Nelore (180 kg)', c.FN, PZ.FN) + '<tr class="t"><td>Total</td><td>' + B.q + '</td><td>' + R0(B.p) + '</td><td>' + R0(B.v) + '</td></tr></table>' +
+        '<p class="rx-ref" style="margin-top:6px">Preços de desmama da Scot Consultoria para Goiás em 23/12/2026. Não existe mercado futuro de bezerro; como referência para 2027, o boi gordo na B3 está perto de R$ 400/@ (dez/26 a R$ 395 e out/27 acima de R$ 410), o que sustenta o bezerro firme até maio. *A Scot não publica a fêmea de cruzamento industrial: estimada pela mesma relação fêmea/macho do Nelore. A bezerra sem número entrou como Nelore. Esta receita alimenta a linha "Bezerros e bezerras (desmama em maio)" da Projeção 2027.</p></div></div>'; }
+    box.innerHTML = rec + prot; }
+  box.addEventListener('click', (e) => { if (e.target.closest('[data-pp-t]')) { abertoP = !abertoP; desenhar(); } if (e.target.closest('[data-pr-t]')) { abertoR = !abertoR; desenhar(); } });
+  box.addEventListener('change', (e) => { const i = e.target.closest('[data-pp]'); if (!i) return; P[i.dataset.pp] = +i.value || 0; try { localStorage.setItem(K, JSON.stringify(P)); } catch (er) {} abertoP = true; desenhar(); });
+  document.addEventListener('gado:calc', () => setTimeout(desenhar, 0)); setTimeout(desenhar, 900);
+  const st = document.createElement('style'); st.textContent = '#gd-extra{margin-top:10px;display:grid;gap:10px}#gd-extra .pp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#gd-extra .pp-g label{font-size:11.5px;color:var(--color-fg-muted);display:grid;gap:3px}#gd-extra .pp-g input{font:16px inherit;padding:7px 8px;border:1px solid #C79A2E;border-radius:8px;background:#FFFDF6;text-align:right;width:100%;box-sizing:border-box}'; document.head.appendChild(st);
 })();
 </script>
 </body></html>
