@@ -1,8 +1,8 @@
 <!doctype html><html><head>
-<meta name="painel-versao" content="20261226133148">
+<meta name="painel-versao" content="20261226134808">
 <script>
 (function(){
-  var V='20261226133148';
+  var V='20261226134808';
   function checar(){ try{ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/name="painel-versao" content="(\d+)"/); if(m&&m[1]!==V){ location.replace(location.pathname+'?v='+m[1]); } }).catch(function(){}); }catch(e){} }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checar(); });
   window.addEventListener('pageshow',function(){ checar(); });
@@ -1556,6 +1556,16 @@ window.dash={
     <p id="tp-info" style="color:#1F3D2E;font-weight:600"></p>
     <button type="button" class="mj-bt" id="tp-ok" style="margin-top:8px">Trocar todo o gado de pasto</button><p class="mj-st" id="tp-st"></p>
     <p class="rx-ref" style="margin-top:4px">Leva todo o gado do pasto de origem, com as categorias e os números, para o pasto de destino. O de origem fica vazio. Se o destino já tiver gado, os animais são somados. Para levar só parte do gado, use − Retirar e + Adicionar no lançamento.</p>
+  </div>
+<div class="pf-card" id="mj-pes"><style>#mj-pes .tf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#mj-pes label{font-size:11.5px;color:var(--color-fg-muted);display:grid;gap:3px;min-width:0}#mj-pes select,#mj-pes input{font:16px inherit;padding:7px 8px;border:1px solid #C79A2E;border-radius:8px;background:#FFFDF6;color:var(--color-fg);width:100%;box-sizing:border-box;min-width:0}#mj-pes .ps-l{margin-top:8px;border-top:1px solid #E3DCCB}#mj-pes .ps-r{display:grid;grid-template-columns:minmax(0,1fr) 96px 26px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #EFE9DC}#mj-pes .ps-r b{font-size:13.5px;color:#1F3D2E}#mj-pes .ps-r small{display:block;font-size:11px;color:#8a8170;font-weight:400}#mj-pes .ps-r input{text-align:right;padding:6px 8px}#mj-pes .ps-x{border:0;background:none;color:#B3261E;font-size:18px;cursor:pointer;padding:0}#mj-pes .ps-add{display:grid;grid-template-columns:minmax(0,1fr) 70px auto;gap:6px;margin-top:8px}#mj-pes .ps-add button,#mj-pes .ps-b{font:600 13px inherit;padding:7px 10px;border-radius:9px;border:1px solid #1F3D2E;background:#fff;color:#1F3D2E;cursor:pointer}#mj-pes .ps-res{margin-top:8px;background:#1F3D2E;color:#fff;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45}#mj-pes .ps-res b{font-size:16px}#mj-pes .ps-res span{color:#E8D29A}#mj-pes .ps-h{margin-top:10px}#mj-pes .ps-d{font-size:12px;font-weight:700;color:#1F3D2E;margin:10px 0 4px}#mj-pes .ps-it{border:1px solid #E3DCCB;border-radius:12px;padding:8px 10px;margin-bottom:6px;background:#fff}#mj-pes .ps-it h4{margin:0;font-size:13.5px;display:flex;justify-content:space-between;gap:6px}#mj-pes .ps-it p{margin:2px 0;font-size:12px;color:var(--color-fg-muted)}#mj-pes .ps-bts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#mj-pes .ps-bts button{font:600 12px inherit;padding:5px 9px;border-radius:9px;border:1px solid #1F3D2E;background:#fff;color:#1F3D2E;cursor:pointer}#mj-pes .ps-bts .del{border-color:#B3261E;color:#B3261E}#mj-pes table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}#mj-pes td,#mj-pes th{padding:3px 4px;border-bottom:1px solid #EFE9DC;text-align:right}#mj-pes td:first-child,#mj-pes th:first-child{text-align:left}</style>
+    <h3 style="margin-top:0">Pesagem dos bezerros</h3>
+    <div class="tf"><label>Pasto<select id="ps-pasto"></select></label><label>Data<input type="date" id="ps-data"></label><label style="grid-column:1/-1">Quem pesou<input id="ps-quem" placeholder="nome"></label></div>
+    <div class="ps-l" id="ps-lista"></div>
+    <div class="ps-add"><input id="ps-mae" inputmode="numeric" placeholder="Bezerro da vaca nº"><select id="ps-sx"><option value="M">♂</option><option value="F">♀</option></select><button type="button" id="ps-addb">+ incluir</button></div>
+    <div class="ps-res" id="ps-res"></div>
+    <button type="button" class="mj-bt" id="ps-ok" style="margin-top:8px">Salvar pesagem</button><p class="mj-st" id="ps-st"></p>
+    <p class="rx-ref" style="margin-top:4px">Os bezerros vêm das vacas paridas marcadas no pasto (o bezerro é identificado pelo número da mãe). Digite o peso de cada um: o total, a média e as arrobas (30 kg de peso vivo por @) são calculados na hora. Se o bezerro já tiver sido pesado antes, aparece o ganho por dia. O que for digitado fica guardado no aparelho até salvar.</p>
+    <div class="ps-h"><h3 style="margin:0">Histórico de pesagens</h3><div id="ps-hist"></div></div>
   </div>
   <div id="mj-det"></div>
   </div>
@@ -4778,4 +4788,64 @@ window.dash={
 })();
 </script>
 
+<script>
+(function(){
+  const K = 'pesagem|formiguinha', KR = K + '|rasc', $ = (id) => document.getElementById(id);
+  if (!$('mj-pes')) return;
+  const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const nrm = (n) => String(n).trim().replace(/^0+(?=\d)/, '').toUpperCase();
+  const nf = (v, d) => (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  const fd = (d) => (d || '').split('-').reverse().join('/');
+  const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const dias = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+  const ord = (a, b) => (parseInt(a.mae) || 1e9) - (parseInt(b.mae) || 1e9) || String(a.mae).localeCompare(String(b.mae));
+  let pes = ld(K, []), r = ld(KR, null) || { pasto: '', data: hoje(), itens: [] }, abertos = {}, delArm = null;
+  const sx = (s) => s === 'F' ? '♀' : '♂', sxN = (s) => s === 'F' ? 'bezerra' : 'bezerro';
+  function atual() { const u = {}; (window.pfManejoRows || []).slice().sort((a, b) => ((a.data || '') + (a.criado || '')).localeCompare((b.data || '') + (b.criado || ''))).forEach((x) => { u[x.pasto] = x; }); return u; }
+  function bezDoPasto(p) { const x = atual()[p]; if (!x || !x.cab || !x.bez) return []; const nm = {}; (x.animais || []).forEach((n) => { nm[nrm(n)] = n; }); return Object.entries(x.bez).map(([k, s]) => ({ mae: nm[k] || k, sx: s })).sort(ord); }
+  function anterior(mae, data, excl) { let b = null; pes.forEach((p) => { if (p.id === excl || p.data >= data) return; const it = p.itens.find((i) => nrm(i.mae) === nrm(mae) && i.kg > 0); if (it && (!b || p.data > b.data)) b = { data: p.data, kg: it.kg }; }); return b; }
+  function opcoes() { const u = atual(), sel = $('ps-pasto'), v = r.pasto; const L = Object.values(u).filter((x) => x.cab > 0).sort((a, b) => a.pasto.localeCompare(b.pasto));
+    sel.innerHTML = '<option value="">Escolha o pasto</option>' + L.map((x) => { const n = x.bez ? Object.keys(x.bez).length : 0; return '<option value="' + esc(x.pasto) + '">' + esc(x.pasto) + ' (' + (n ? n + ' bezerros' : x.cab + ' cab.') + ')</option>'; }).join('');
+    if (v && !L.some((x) => x.pasto === v)) sel.insertAdjacentHTML('beforeend', '<option value="' + esc(v) + '">' + esc(v) + '</option>'); sel.value = v || ''; }
+  function carregarPasto(p) { const ant = {}; r.itens.forEach((i) => { ant[nrm(i.mae)] = i; }); r.pasto = p; const L = bezDoPasto(p).map((b) => ({ mae: b.mae, sx: b.sx, kg: ant[nrm(b.mae)] ? ant[nrm(b.mae)].kg : '' })); r.itens.forEach((i) => { if (i.extra && !L.some((x) => nrm(x.mae) === nrm(i.mae))) L.push(i); }); r.itens = L.sort(ord); sv(KR, r); lista(); }
+  function lista() { const el = $('ps-lista');
+    if (!r.pasto) { el.innerHTML = '<p class="rx-ref" style="margin:8px 0 0">Escolha o pasto para aparecerem os bezerros.</p>'; resumo(); return; }
+    if (!r.itens.length) { el.innerHTML = '<p class="rx-ref" style="margin:8px 0 0">Nenhuma vaca parida com bezerro marcada neste pasto. Marque no lançamento (Parida + bezerro) ou inclua abaixo pelo número da mãe.</p>'; resumo(); return; }
+    el.innerHTML = r.itens.map((i, ix) => { const a = anterior(i.mae, r.data || hoje()); return '<div class="ps-r"><div><b>' + sx(i.sx) + ' ' + esc(sxN(i.sx)) + ' da ' + esc(i.mae) + '</b><small id="ps-g' + ix + '">' + (a ? 'Última: ' + nf(a.kg) + ' kg em ' + fd(a.data) : 'Primeira pesagem') + '</small></div><input type="number" inputmode="decimal" min="0" step="0.5" placeholder="kg" data-ix="' + ix + '" value="' + esc(i.kg) + '"><button type="button" class="ps-x" data-rm="' + ix + '" aria-label="tirar">×</button></div>'; }).join('');
+    r.itens.forEach((i, ix) => ganho(ix)); resumo(); }
+  function ganho(ix) { const i = r.itens[ix], el = $('ps-g' + ix); if (!el) return; const a = anterior(i.mae, r.data || hoje()); if (!a) { el.textContent = 'Primeira pesagem'; return; } const d = dias(a.data, r.data || hoje()), kg = +i.kg; el.textContent = 'Última: ' + nf(a.kg) + ' kg em ' + fd(a.data) + (kg > 0 && d > 0 ? ' · ' + (kg >= a.kg ? '+' : '') + nf((kg - a.kg) / d, 3) + ' kg/dia em ' + d + ' dias' : ''); }
+  function calc(itens, data, excl) { const P = itens.filter((i) => +i.kg > 0), soma = (L) => L.reduce((s, i) => s + +i.kg, 0), M = P.filter((i) => i.sx !== 'F'), F = P.filter((i) => i.sx === 'F');
+    const G = P.map((i) => { const a = anterior(i.mae, data, excl); const d = a ? dias(a.data, data) : 0; return a && d > 0 ? (i.kg - a.kg) / d : null; }).filter((g) => g != null);
+    return { n: P.length, tot: soma(P), med: P.length ? soma(P) / P.length : 0, nM: M.length, mM: M.length ? soma(M) / M.length : 0, nF: F.length, mF: F.length ? soma(F) / F.length : 0, arr: soma(P) / 30, gmd: G.length ? G.reduce((s, g) => s + g, 0) / G.length : null, nG: G.length }; }
+  function resumo() { const c = calc(r.itens, r.data || hoje()), el = $('ps-res'); const falta = r.itens.length - c.n;
+    el.innerHTML = c.n ? '<b>' + c.n + ' pesados · ' + nf(c.tot) + ' kg</b>' + (falta > 0 ? ' <span>(faltam ' + falta + ')</span>' : '') + '<br>Média <b>' + nf(c.med, 1) + ' kg</b> · ' + nf(c.arr, 1) + ' @' + '<br><span>♂ ' + c.nM + (c.nM ? ' · média ' + nf(c.mM, 1) + ' kg' : '') + ' &nbsp; ♀ ' + c.nF + (c.nF ? ' · média ' + nf(c.mF, 1) + ' kg' : '') + '</span>' + (c.gmd != null ? '<br>Ganho médio: <b>' + nf(c.gmd, 3) + ' kg/dia</b> <span>(' + c.nG + ' com pesagem anterior)</span>' : '') : (r.itens.length ? r.itens.length + ' bezerros na lista · digite os pesos' : 'Sem bezerros na lista'); }
+  function texto(p) { const c = calc(p.itens, p.data, p.id); return 'Pesagem dos bezerros · Fazenda Formiguinha\n' + fd(p.data) + ' · ' + p.pasto + (p.quem ? ' · ' + p.quem : '') + '\n' + c.n + ' bezerros · total ' + nf(c.tot) + ' kg · média ' + nf(c.med, 1) + ' kg · ' + nf(c.arr, 1) + ' @' + '\n♂ ' + c.nM + (c.nM ? ' (média ' + nf(c.mM, 1) + ' kg)' : '') + ' · ♀ ' + c.nF + (c.nF ? ' (média ' + nf(c.mF, 1) + ' kg)' : '') + (c.gmd != null ? '\nGanho médio: ' + nf(c.gmd, 3) + ' kg/dia' : '') + '\n\n' + p.itens.filter((i) => +i.kg > 0).slice().sort(ord).map((i) => sxN(i.sx) + ' da ' + i.mae + ': ' + nf(+i.kg, 1) + ' kg').join('\n'); }
+  function hist() { const el = $('ps-hist'); if (!pes.length) { el.innerHTML = '<p class="rx-ref">Nenhuma pesagem salva ainda.</p>'; return; }
+    const L = pes.slice().sort((a, b) => (b.data + b.criado).localeCompare(a.data + a.criado)), g = {}; L.forEach((p) => { (g[p.data] = g[p.data] || []).push(p); });
+    el.innerHTML = Object.keys(g).map((d) => '<div class="ps-d">' + fd(d) + ' · ' + g[d].length + (g[d].length > 1 ? ' pesagens' : ' pesagem') + '</div>' + g[d].map((p) => { const c = calc(p.itens, p.data, p.id); return '<div class="ps-it"><h4><span>' + esc(p.pasto) + '</span><span>' + nf(c.med, 1) + ' kg</span></h4><p>' + c.n + ' bezerros · ' + nf(c.tot) + ' kg · ' + nf(c.arr, 1) + ' @ · ♂ ' + c.nM + ' · ♀ ' + c.nF + (c.gmd != null ? ' · ' + nf(c.gmd, 3) + ' kg/dia' : '') + (p.quem ? ' · ' + esc(p.quem) : '') + '</p>' +
+      (abertos[p.id] ? '<table><tr><th>Bezerro</th><th>kg</th><th>kg/dia</th></tr>' + p.itens.filter((i) => +i.kg > 0).slice().sort(ord).map((i) => { const a = anterior(i.mae, p.data, p.id), dd = a ? dias(a.data, p.data) : 0; return '<tr><td>' + sx(i.sx) + ' da ' + esc(i.mae) + '</td><td>' + nf(+i.kg, 1) + '</td><td>' + (a && dd > 0 ? nf((i.kg - a.kg) / dd, 3) : '—') + '</td></tr>'; }).join('') + '</table>' : '') +
+      '<div class="ps-bts"><button type="button" data-ver="' + p.id + '">' + (abertos[p.id] ? 'Esconder' : 'Ver os bezerros') + '</button><button type="button" data-cp="' + p.id + '">Copiar resumo</button><button type="button" class="del" data-del="' + p.id + '">' + (delArm === p.id ? 'toque de novo para apagar' : 'apagar') + '</button></div></div>'; }).join('')).join(''); }
+  $('ps-data').value = r.data || hoje(); try { $('ps-quem').value = localStorage.getItem(K + '|quem') || ''; } catch (e) {}
+  $('ps-pasto').addEventListener('change', (e) => carregarPasto(e.target.value));
+  $('ps-data').addEventListener('change', (e) => { r.data = e.target.value; sv(KR, r); lista(); });
+  $('ps-lista').addEventListener('input', (e) => { const ix = e.target.dataset.ix; if (ix == null) return; r.itens[ix].kg = e.target.value === '' ? '' : +e.target.value; sv(KR, r); ganho(+ix); resumo(); });
+  $('ps-lista').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (!b) return; r.itens.splice(+b.dataset.rm, 1); sv(KR, r); lista(); });
+  $('ps-addb').addEventListener('click', () => { const m = $('ps-mae').value.trim(); if (!m) { $('ps-mae').focus(); return; } if (!r.pasto) { $('ps-st').textContent = 'Escolha o pasto primeiro.'; return; } if (r.itens.some((i) => nrm(i.mae) === nrm(m))) { $('ps-st').textContent = 'O bezerro da ' + m + ' já está na lista.'; return; } r.itens.push({ mae: m, sx: $('ps-sx').value, kg: '', extra: true }); r.itens.sort(ord); $('ps-mae').value = ''; $('ps-st').textContent = ''; sv(KR, r); lista(); });
+  $('ps-ok').addEventListener('click', () => { const st = $('ps-st'), itens = r.itens.filter((i) => +i.kg > 0).map((i) => ({ mae: i.mae, sx: i.sx, kg: +i.kg }));
+    if (!r.pasto || !itens.length) { st.textContent = 'Escolha o pasto e digite o peso de pelo menos um bezerro.'; return; }
+    const quem = $('ps-quem').value.trim(); try { localStorage.setItem(K + '|quem', quem); } catch (e) {}
+    const p = { id: 'p' + Date.now().toString(36), data: r.data || hoje(), pasto: r.pasto, quem, itens, criado: new Date().toISOString() }; pes.push(p); sv(K, pes);
+    const c = calc(itens, p.data, p.id); st.textContent = 'Pesagem salva: ' + c.n + ' bezerros, média ' + nf(c.med, 1) + ' kg.'; r = { pasto: p.pasto, data: p.data, itens: [] }; carregarPasto(p.pasto); hist(); });
+  $('ps-hist').addEventListener('click', async (e) => { const v = e.target.closest('[data-ver]'), c = e.target.closest('[data-cp]'), d = e.target.closest('[data-del]');
+    if (v) { abertos[v.dataset.ver] = !abertos[v.dataset.ver]; hist(); }
+    if (c) { const p = pes.find((x) => x.id === c.dataset.cp); try { await navigator.clipboard.writeText(texto(p)); c.textContent = 'Copiado ✓'; } catch (er) { prompt('Copie o resumo:', texto(p)); } }
+    if (d) { if (delArm !== d.dataset.del) { delArm = d.dataset.del; hist(); setTimeout(() => { if (delArm === d.dataset.del) { delArm = null; hist(); } }, 4000); return; } pes = pes.filter((x) => x.id !== d.dataset.del); sv(K, pes); delArm = null; hist(); lista(); } });
+  window.pfPesagens = () => pes;
+  function tudo() { opcoes(); if (r.pasto) carregarPasto(r.pasto); else lista(); }
+  document.addEventListener('manejo:onde', () => { opcoes(); if (r.pasto && !r.itens.some((i) => i.kg !== '' && i.kg != null)) carregarPasto(r.pasto); });
+  setTimeout(tudo, 600); hist();
+})();
+</script>
 </body></html>
